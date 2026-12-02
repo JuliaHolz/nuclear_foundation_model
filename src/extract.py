@@ -39,8 +39,8 @@ import scipy.sparse as sp
 import tifffile
 import yaml
 import zarr
-from scipy.ndimage import map_coordinates
-from skimage.morphology import binary_dilation, disk
+from scipy.ndimage import binary_dilation, map_coordinates
+from skimage.morphology import disk
 
 from src.boxsize import polygon_stats
 
@@ -174,7 +174,7 @@ class Cropper:
         lab_o = map_coordinates(wl, coords, order=0, mode="nearest")
         own = lab_o == label
         other = (lab_o != label) & (lab_o != 0)
-        m = binary_dilation(own, self.selem) & ~other
+        m = binary_dilation(own, structure=self.selem) & ~other
         im = np.clip(im / scale, 0, 1) * m
         return dict(img=np.round(im * 255).astype(np.uint8), mask=m.astype(np.uint8), cy=cy, cx=cx,
                     npx=len(yy), clipped=bool(own[0].any() or own[-1].any() or own[:, 0].any() or own[:, -1].any())), "ok"
