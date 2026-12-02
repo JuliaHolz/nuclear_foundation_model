@@ -76,6 +76,27 @@ def forward_losses(encoder, heads, batch, gen):
     return out
 
 
+def time_budget_steps(encoder, heads, data, device, bs, hours, seed, aug, n=60, skip=10):
+    rng = np.random.default_rng(seed)
+    t0 = None
+    for i in range(n):
+        if i == skip:
+            torch.cuda.synchronize()
+            t0 = time.time()
+        gen = torch.Generator().manual_seed(stable_seed(seed, "probe", i))
+        batch = data.batch(rng.choice(data.train_idx, bs, replace=False), device)
+        if aug:
+            batch = augment(batch, gen)
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            outs = forward_losses(encoder, heads, batch, gen)
+        sum((ps * v).sum() / v.sum().clamp(min=1) for ps, v, _ in outs.values()).backward()
+    torch.cuda.synchronize()
+    rate = (n - skip) * bs / (time.time() - t0)
+    for m in (encoder, heads):
+        m.zero_grad(set_to_none=True)
+    return int(hours * 3600 * rate / bs), rate
+
+
 # ------------------------------------------------------------------ baselines / validation
 def fit_intercept_baseline(data, device, steps=400, bs=4096, seed=0):
     """Intercept-only NB (brief, pilot check 3): logits = b_{g,p}, theta_{g,p}; same masking and NLL as the head.
@@ -223,11 +244,20 @@ def main():
     weights = cfg.get("head_weights", {})
     o = cfg["optim"]
     lr = o["lr_base"] * o["batch"] / 256
-    total = int(cfg["budget"]["total_steps"])
+    sampler = EpochSampler(data.train_idx, o["batch"], cfg["seed"])
+    b = cfg["budget"]
+    if resuming:
+        total = torch.load(state_path, map_location="cpu", weights_only=False)["total_steps"]
+    elif "total_steps" in b:
+        total = int(b["total_steps"])
+    elif "epochs" in b:
+        total = int(b["epochs"] * len(data.train_idx) / o["batch"])
+    else:  # "hours": GPU-time budget; steps set from a timing probe (forward + backward, no update, weights unchanged)
+        total, rate = time_budget_steps(encoder, heads, data, device, o["batch"], b["hours"], cfg["seed"], cfg.get("augment", True))
+        log(f"timing probe: {rate:.0f} img/s -> {total} steps for {b['hours']} h")
     warmup = max(1, int(o.get("warmup_frac", 0.05) * total))
     opt = torch.optim.AdamW(param_groups([encoder, heads], o["weight_decay"]), lr=lr, betas=tuple(o.get("betas", (0.9, 0.95))))
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda(total, warmup))
-    sampler = EpochSampler(data.train_idx, o["batch"], cfg["seed"])
     step, elapsed, ckpt_done = 0, 0.0, []
     baseline = None
     if "expression" in heads:
@@ -259,7 +289,7 @@ def main():
     def save_state():
         atomic_save({"encoder": encoder.state_dict(), "heads": heads.state_dict(), "opt": opt.state_dict(),
                      "sched": sched.state_dict(), "sampler": sampler.state(), "step": step, "elapsed": elapsed,
-                     "ckpt_done": ckpt_done}, state_path)
+                     "ckpt_done": ckpt_done, "total_steps": total}, state_path)
 
     def save_encoder(tag):
         atomic_save({"state_dict": encoder.state_dict(), "arch": "vit_s8_112_1ch", "run": cfg["name"], "step": step,
