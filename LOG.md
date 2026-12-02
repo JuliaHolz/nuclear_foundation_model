@@ -5,9 +5,9 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 
 ## CURRENT STATUS / HANDOFF
 
-**2026-12-02 (afternoon).** Mapping approved. Boundary/metadata files for all 21 tier-1 sections fetched (0.4 GB, CRC-checked).
-Image/matrix/transcript fetch running as Slurm job 31357679 (`slurm/fetch_images.sbatch`, ~37 GB, resumable).
-Next: run `src/boxsize.py` (radius R, excluded fraction), then **⛔ checkpoint: excluded fraction for the 20 µm crop.**
+**2026-12-02 (afternoon).** Boundary files fetched; `src/boxsize.py` run (Slurm 31358323, git 0de8ed5).
+**⛔ Checkpoint: excluded fraction for the 20 µm crop. Waiting for the student.** No tissue loses more than 1% (lung is highest at 0.98%).
+Image fetch running as 5 parallel Slurm jobs, 31358448–31358456 (`slurm/fetch_images_group.sbatch`).
 
 ## 2026-12-02 — Day 1
 
@@ -63,6 +63,21 @@ Next: run `src/boxsize.py` (radius R, excluded fraction), then **⛔ checkpoint:
   The expectation that all 13 multi-tissue sections share one 377-gene panel may not hold.
   (Correction: an earlier version of this entry put lung cancer in the heart group. That grouping was written from the order of the
   download output before it was checked; the md5 check above replaced it.)
+
+### Nucleus radius / crop exclusion (`src/boxsize.py` → `results/boxsize/`)
+- [AI] R = max distance from the polygon area centroid to any boundary vertex; a nucleus is excluded if R > 10 µm.
+  Every cell in `cells.parquet` has exactly one nucleus polygon, and pixel size is 0.2125 µm in all 21 sections.
+- [AI] Excluded fraction per tissue: lung 0.98%, heart 0.62%, breast 0.48%, skin 0.35%, kidney 0.25%, pancreatic cancer 0.10%,
+  liver 0.04%, pancreas 0.03%, tonsil 0.03%, mouse brain 0.03%, lymph node 0.01%. Highest single section: lung cancer 0.985%.
+  Gallery: the excluded nuclei are mostly elongated or irregular shapes, plus some that look like merged segmentations.
+- [AI] Polygon area / `cells.parquet` `nucleus_area` ≈ 0.91–0.93 in every section, consistent with the brief's note that the
+  boundary polygons are simplified (the stored area is computed from the full mask).
+- [AI] Side check (lung, breast rep1): 42% and 48% of R-excluded nuclei would still fit entirely inside the axis-aligned 20 µm
+  square, because R > 10 tests a circle. The brief's R rule is kept unless the student decides otherwise.
+  (A first version of this check reported 0 because of a row-alignment bug in the ad hoc script; R was recomputed independently
+  and matches `boxsize.py` exactly.)
+- Caveat to examine once labels exist: excluded nuclei are probably enriched for elongated cell types (fibroblasts, smooth muscle),
+  so exclusion is not random by cell type, though it is under 1%.
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
