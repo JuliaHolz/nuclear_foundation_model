@@ -8,7 +8,7 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 **2026-12-02 (afternoon).** `src/extract.py` written and tested on 2,000 nuclei of `Mouse_brain_coronal_xenium_25`
 (spot check passed: `scratch/spot_mouse25/`). Extraction running for the 4 pilot sections + held-out `Mouse_brain_coronal_xenium_57`
 (Slurm 31365574–31365582). Next: spot-check each, choose the min-area threshold from the area histograms, then extract the remaining
-tier-1 sections. Raw bundles are **not** deleted yet (see Extraction).
+tier-1 sections. Raw bundles are kept permanently (student decision).
 
 ## Required checks (deferred until their inputs exist)
 - [ ] **Exclusion by cell type** (student, 2026-12-02): once held-out sections have coarse and fine labels, report the R > 10 µm
@@ -112,8 +112,8 @@ tier-1 sections. Raw bundles are **not** deleted yet (see Extraction).
   mask is 0; native mask area equals XOA `nucleus_area` (median 40.8 µm²); 0.4% of in-mask pixels saturate at 255 (expected above
   p99.5); 1 of 2,240 candidates was dropped for crossing the image edge. Visually: crops are centred and neighbours removed.
   Upstream segmentation sometimes merges two touching nuclei, which is left as is.
-- Raw bundles kept for now (38 GB on 5.3 TB free). The brief says delete after extraction and spot check; that is deferred until the
-  student confirms, because re-downloading is the only way back if extraction has to be redone.
+- [Student] Raw bundles are **kept permanently** (deviation from the brief, which says delete after extraction and spot check):
+  "we have plenty of space and I might want to use these datasets for another project later." 38 GB in `data/raw/`; never delete.
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
