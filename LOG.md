@@ -5,10 +5,9 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 
 ## CURRENT STATUS / HANDOFF
 
-**2026-12-02 (afternoon).** `src/extract.py` written and tested on 2,000 nuclei of `Mouse_brain_coronal_xenium_25`
-(spot check passed: `scratch/spot_mouse25/`). Extraction running for the 4 pilot sections + held-out `Mouse_brain_coronal_xenium_57`
-(Slurm 31365574–31365582). Next: spot-check each, choose the min-area threshold from the area histograms, then extract the remaining
-tier-1 sections. Raw bundles are kept permanently (student decision).
+**2026-12-02 (afternoon).** Pilot sections + held-out mouse 5.7 mo extracted and spot-checked (`results/extract/`).
+Remaining 16 tier-1 sections extracting (Slurm 31368901–31368939). **Waiting for the student: min-area threshold** (proposal below).
+Next after that: panels / gene vocabulary (`panels.json`), then dataset/encoder/heads and the 1,000-nucleus overfit smoke test.
 
 ## Required checks (deferred until their inputs exist)
 - [ ] **Exclusion by cell type** (student, 2026-12-02): once held-out sections have coarse and fine labels, report the R > 10 µm
@@ -114,6 +113,26 @@ tier-1 sections. Raw bundles are kept permanently (student decision).
   Upstream segmentation sometimes merges two touching nuclei, which is left as is.
 - [Student] Raw bundles are **kept permanently** (deviation from the brief, which says delete after extraction and spot check):
   "we have plenty of space and I might want to use these datasets for another project later." 38 GB in `data/raw/`; never delete.
+
+### Pilot + held-out mouse extraction (2026-12-02)
+- [AI] Stored: mouse 2.5 mo 58,167 (all eligible; fewer than the 100k cap), tonsil 1, lung cancer and breast rep1 100,000 each,
+  held-out mouse 5.7 mo 58,621 (all). 1–3.5 min per section. Storage ~2 KB per nucleus.
+- [AI] Every section passes `src/spotcheck.py`: row sums equal stored totals; nucleus counts ≤ cell counts everywhere; pixels outside
+  the mask are 0; native mask area equals XOA `nucleus_area`; 0.4–0.5% of in-mask pixels saturate at 255.
+  Section scales (DAPI p99.5): mouse 2723 / 2767, tonsil 4976, lung 4536, breast 2762.
+- [AI] Reproducibility: the full mouse 2.5 mo run reproduces the 2,000-nucleus test exactly (same ids and order, identical
+  images, masks and counts). The switch from skimage to scipy dilation changed nothing.
+- [AI] Breast: 3.3% of cells have < 10 counts (280-gene panel); the other sections lose < 1% to the counts filter.
+- [AI] "Mask touches crop edge" (own undilated mask reaches the 112 px border despite R ≤ 10 µm, because the polygon is
+  simplified relative to the mask): lung 46/100k, breast 18/100k, mouse 2. Negligible; kept.
+- [AI] Visual: crops are centred and isolated, including in dense tonsil. Dense tonsil masks are sometimes jagged or wedge-shaped
+  (upstream segmentation). Breast has some faint or blurry nuclei (2D focus image, thick tissue) and an occasional textureless blob.
+  All are left as is: they are real properties of the data, which both models see equally.
+- [AI] Min-area: the area histograms (`results/extract/area_hist_pilot.png`) are smooth with no separate debris peak. The minimum is
+  3.2–3.7 µm² in every section, which looks like the segmentation's own floor. The gallery of the smallest nuclei
+  (`small_nuclei_gallery.png`) shows mostly dim, smooth, real-looking nuclei, probably grazed by the section cut or out of focus,
+  not debris. Median counts < 5 µm²: 18–106 vs 50–243 overall. Proposal: **5 µm²** (drops 0.2–0.4% per section); the choice is
+  mostly nominal because the data shows no natural cutoff.
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
