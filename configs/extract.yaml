@@ -1,0 +1,13 @@
+# Extraction settings (brief: Preprocessing). Same for every section.
+crop_um: 20.0          # physical crop width, centred on the nucleus mask centroid (NuSPIRe pretraining crop)
+out_px: 112            # crop resized to 112 x 112 (~0.179 um/px)
+R_max_um: 10.0         # exclude nuclei whose farthest boundary vertex is > 10 um from the centroid (student-approved 2026-12-02)
+dilation_px: 2         # dilate the nucleus mask by 2 output px (~0.36 um) before zeroing outside it
+min_counts: 10         # drop cells with < 10 counts over panel genes
+nucleus_qv_min: 20     # nucleus-only counts: transcripts with overlaps_nucleus == 1 and qv >= 20
+norm_percentile: 99.5  # per-section DAPI scale: 99.5th percentile of all within-nucleus pixels (native resolution)
+max_nuclei_train: 100000  # per training section, stored in random order; the final cap (from the pilot) = first N rows
+seed: 0                # order of nuclei within each section: permutation seeded by (seed, section name)
+strip_rows: 4096       # image rows read at a time (memory bound only; does not affect results)
+# Min nucleus area is NOT applied here: area is stored per nucleus and the threshold (set from the area histogram)
+# is applied when the dataset loads, so it can be chosen without re-extracting.
