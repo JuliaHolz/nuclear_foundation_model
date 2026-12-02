@@ -5,9 +5,19 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 
 ## CURRENT STATUS / HANDOFF
 
-**2026-12-02 (evening).** Panels defined (`src/panels.py` → `data/meta/panels.json`, `gene_vocab.json`, `norm.json`;
-`sections.csv` panel_id/n_cells/pixel size/XOA version/DAPI file filled for tier 1). Next: `src/dataset.py`, `src/encoder.py`,
-heads, `train.py`; smoke test = overfit both models on 1,000 nuclei.
+**2026-12-02 (evening) — session ended (interactive node expired). How to resume:**
+1. Start Claude Code in this repo and read this handoff. `claude --continue` restores the previous conversation; a fresh
+   session also works from this file.
+2. **Cell typing (was a background agent; it stopped with the session).** Read `scratch/celltyping_notes.md` (its progress,
+   Slurm job IDs, resume commands) and `notes/celltyping_agent_brief.md` (its full brief). Check `squeue -u $USER` and
+   `results/labels/`. Slurm jobs it submitted keep running after the session ends. Relaunch a worker with that brief, or
+   continue it directly. Its code (`src/eval/labels.py`, `configs/labels.yaml`, `slurm/labels.sbatch`) is **not yet committed or
+   reviewed**. `data/meta/gene_split.json` is committed (frozen before any clustering). Ends at ⛔ annotation review: no metrics.
+3. **Model code (main thread): not started yet.** Next: `src/dataset.py`, `src/encoder.py`, `src/heads/{mae,expression}.py`,
+   `src/train.py` (resumable, checkpointing, mit_preemptable), then a smoke test that overfits both models on 1,000 nuclei.
+   GPU check passed: torch 2.15.0+cu132 runs on an L40S with driver 595.112.07 (job 31379395). For the pilot, request A100/H100/H200
+   (brief: A100/H100-class; `mit_preemptable` has all three).
+4. Done so far: all 21 tier-1 sections extracted (`data/h5/`); filters in `configs/data.yaml`; panels/vocab/norm in `data/meta/`.
 
 ## Required checks (deferred until their inputs exist)
 - [ ] **Exclusion by cell type** (student, 2026-12-02): once held-out sections have coarse and fine labels, report the fraction
