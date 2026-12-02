@@ -5,13 +5,15 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 
 ## CURRENT STATUS / HANDOFF
 
-**2026-12-02 (afternoon).** Min area set to 8 µm² (student). A visibility measure (`dapi_stretched`) was added to extraction;
-all 21 sections are re-extracting with it (`ex2_*` jobs). Next: `scripts/visibility_gallery.py` on the pilot sections → propose a
-`dapi_stretched` threshold to the student. Then panels / gene vocabulary.
+**2026-12-02 (late afternoon).** All 21 tier-1 sections extracted (with `dapi_stretched`). Load-time filters fixed in
+`configs/data.yaml` (area ≥ 8 µm², dapi_stretched ≥ 0.15; `src/filters.py`). Retention per section: `results/extract/filter_retention.csv`.
+Next: panels / gene vocabulary (`panels.json`, `gene_vocab.json`, merge `norm.json`), then dataset/encoder/heads and the
+1,000-nucleus overfit smoke test.
 
 ## Required checks (deferred until their inputs exist)
-- [ ] **Exclusion by cell type** (student, 2026-12-02): once held-out sections have coarse and fine labels, report the R > 10 µm
-  excluded fraction per cell type and section. Excluded nuclei have no image crop, but they have expression, so they can be
+- [ ] **Exclusion by cell type** (student, 2026-12-02): once held-out sections have coarse and fine labels, report the fraction
+  removed per cell type and section by each filter: R > 10 µm, area < 8 µm², dapi_stretched < 0.15 (mouse brain loses most to
+  the last one). Excluded nuclei have no image crop, but they have expression, so they can be
   labelled with the same clustering. If any type loses a large share, ⛔ raise it with the student before evaluation.
 
 ## 2026-12-02 — Day 1
@@ -158,6 +160,19 @@ all 21 sections are re-extracting with it (`ex2_*` jobs). Next: `scripts/visibil
   majority label, IoU 0.73 / 0.84). The other sections had passed the stricter check, and nucleus order is drawn before the check,
   so it is unchanged.
 - [AI] Skin 1: 33% of cells have < 10 counts (46,028 of 68,476 pass), so only 45,794 nuclei are stored. Noted for Table 1.
+
+### Visibility threshold (2026-12-02)
+- [AI] `scripts/visibility_gallery.py` → `results/extract/visibility/`: pilot nuclei ≥ 8 µm² binned by dapi_stretched, with raw
+  context. By eye: < 0.10 is almost all empty outlines or tonsil gaps; 0.10–0.15 is mixed (real faint nuclei alongside slivers and
+  gaps); ≥ 0.15 is mostly real. Fraction < 0.10 / < 0.15 among nuclei ≥ 8 µm²: mouse 3.0% / 9.1%, tonsil 0.2% / 1.0%, lung
+  1.6% / 4.8%, breast 0.7% / 3.1%. AI recommended 0.10 (to keep faint real nuclei).
+- [Student] Decision: **dapi_stretched ≥ 0.15**.
+- [AI] Retention after both filters (all 21 sections): 87–95% of stored nuclei. Mouse brain 87–89% (8–10% to visibility),
+  human sections 90–95%. Held-out: tonsil 2 776,017, breast rep2 787,969, mouse 5.7 mo 52,150, heart 23,318.
+- Known limitation: neither filter removes bright fragments split off a bright nucleus (they score high on visibility). Left
+  as is: they seem a small share, and both models see them equally.
+- Panel sizes from the feature files: mouse brain 347, breast 280, liver cancer and pancreatic cancer 474, all other human
+  multi-tissue 377.
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).

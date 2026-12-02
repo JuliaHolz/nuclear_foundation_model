@@ -1,0 +1,4 @@
+# Nucleus filters applied when the dataset loads (stored per nucleus in data/h5/*.h5 meta; nothing is re-extracted).
+# Both chosen by the student on 2026-12-02 after the raw-context galleries (see LOG.md).
+min_mask_area_um2: 8.0       # meta/mask_area_um2 >= 8: removes most fragments and empty outlines
+min_dapi_stretched: 0.15     # meta/dapi_stretched >= 0.15: median in-nucleus DAPI stretched to its 30 um context window

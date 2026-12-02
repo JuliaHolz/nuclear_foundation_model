@@ -1,0 +1,5 @@
+section	n_area_ok	frac<0.05	frac<0.1	frac<0.15	frac<0.2
+Mouse_brain_coronal_xenium_25	56635	0.0016	0.0295	0.0909	0.1684
+Human_tonsil_xenium_1	96340	0.0001	0.0019	0.0103	0.0290
+Human_lung_cancer_xenium	96391	0.0014	0.0159	0.0482	0.0965
+Human_breast_idc_xenium_rep1	95713	0.0002	0.0065	0.0307	0.0794
