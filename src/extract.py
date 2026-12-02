@@ -227,16 +227,23 @@ def main():
         raise ValueError(f"image {img_z.shape} != mask {mask_z.shape}")
     H, W = img_z.shape
 
-    # verify the mask label convention on 20 random cells (mask centroid ~ polygon centroid)
-    chk = rng.choice(np.flatnonzero(elig), 20, replace=False)
+    # Verify the mask label convention on 200 random cells: the label assigned to a cell must be the most common nonzero
+    # mask label inside its rasterised boundary polygon. (A centroid-distance check was too strict: the simplified
+    # polygon can spill onto a touching neighbour and shift its centroid by a few px while the label is still right.)
+    from skimage.draw import polygon as raster_polygon
+    nb_by_id = nb.assign(cell_id=as_str(nb["cell_id"])).groupby("cell_id", sort=False)
+    chk = rng.choice(np.flatnonzero(elig), 200, replace=False)
     for i in chk:
-        cy, cx = st["cy_um"].iat[i] / px, st["cx_um"].iat[i] / px
-        y0, x0 = max(0, int(cy) - 60), max(0, int(cx) - 60)
-        yy, xx = np.nonzero(mask_z[y0:y0 + 120, x0:x0 + 120] == cells["label"].iat[i])
-        d = np.hypot(y0 + yy.mean() - cy, x0 + xx.mean() - cx) if len(yy) else np.inf
-        if d > 2:
-            raise ValueError(f"label check failed for {cells['cell_id'].iat[i]}: distance {d:.1f} px")
-    log("mask label convention verified on 20 cells")
+        p = nb_by_id.get_group(cells["cell_id"].iat[i])
+        vx, vy = p["vertex_x"].to_numpy() / px, p["vertex_y"].to_numpy() / px
+        x0, y0 = max(0, int(vx.min()) - 2), max(0, int(vy.min()) - 2)
+        w = mask_z[y0:int(vy.max()) + 3, x0:int(vx.max()) + 3]
+        rr, cc = raster_polygon(vy - y0, vx - x0, w.shape)
+        vals, cnt = np.unique(w[rr, cc][w[rr, cc] > 0], return_counts=True)
+        if len(vals) == 0 or vals[np.argmax(cnt)] != cells["label"].iat[i]:
+            raise ValueError(f"label check failed for {cells['cell_id'].iat[i]}: polygon majority label "
+                             f"{vals[np.argmax(cnt)] if len(vals) else None} != {cells['label'].iat[i]}")
+    log("mask label convention verified on 200 cells (polygon majority label)")
 
     scale, n_nuc_px = norm_constant(img_z, mask_z, cfg["strip_rows"], cfg["norm_percentile"])
     log(f"DAPI p{cfg['norm_percentile']} within nuclei = {scale} (from {n_nuc_px} px)")
