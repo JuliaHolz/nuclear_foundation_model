@@ -124,8 +124,9 @@ def nucleus_counts(raw, cell_ids, genes, qv_min):
 
 # ---------------------------------------------------------------- image access
 def open_image(path):
-    store = tifffile.imread(path, aszarr=True, level=0)
-    return zarr.open(store, mode="r")
+    # Full-resolution level read into memory (breast: 11 GB). tifffile's lazy zarr view needs zarr>=3, while the
+    # cells.zarr.zip masks are read with zarr 2; the mask is still read lazily, in strips.
+    return tifffile.imread(path, level=0)
 
 
 def strips(height, rows):
