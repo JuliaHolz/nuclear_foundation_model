@@ -5,9 +5,9 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 
 ## CURRENT STATUS / HANDOFF
 
-**2026-12-02 (afternoon).** Pilot sections + held-out mouse 5.7 mo extracted and spot-checked (`results/extract/`).
-Remaining 16 tier-1 sections extracting (Slurm 31368901–31368939). **Waiting for the student: min-area threshold** (proposal below).
-Next after that: panels / gene vocabulary (`panels.json`), then dataset/encoder/heads and the 1,000-nucleus overfit smoke test.
+**2026-12-02 (afternoon).** Min area set to 8 µm² (student). A visibility measure (`dapi_stretched`) was added to extraction;
+all 21 sections are re-extracting with it (`ex2_*` jobs). Next: `scripts/visibility_gallery.py` on the pilot sections → propose a
+`dapi_stretched` threshold to the student. Then panels / gene vocabulary.
 
 ## Required checks (deferred until their inputs exist)
 - [ ] **Exclusion by cell type** (student, 2026-12-02): once held-out sections have coarse and fine labels, report the R > 10 µm
@@ -133,6 +133,31 @@ Next after that: panels / gene vocabulary (`panels.json`), then dataset/encoder/
   (`small_nuclei_gallery.png`) shows mostly dim, smooth, real-looking nuclei, probably grazed by the section cut or out of focus,
   not debris. Median counts < 5 µm²: 18–106 vs 50–243 overall. Proposal: **5 µm²** (drops 0.2–0.4% per section); the choice is
   mostly nominal because the data shows no natural cutoff.
+
+### Small nuclei are often segmentation problems → min area 8 µm² + visibility filter (2026-12-02)
+- [Student] Asked to see raw context next to the background-removed crops, to check whether small nuclei are segmentation issues.
+  [AI] `scripts/small_nuclei_raw_gallery.py` → `results/extract/small_nuclei_raw/` (12 nuclei per pilot section: 8 < 5 µm²,
+  4 at 5–8 µm²; raw at section scale, raw contrast-stretched, stored crop; XOA outlines).
+- [AI] Finding (by eye, 48 nuclei): a large share of small "nuclei" are segmentation problems: (a) fragments split off a
+  neighbouring nucleus (slivers or caps, clearest in lung); (b) outlines with no visible nucleus in the 2D focus image (common in
+  mouse brain, often with 100–300 transcripts, i.e. probably real cells whose nucleus is out of the focal plane); (c) in dense
+  tonsil, outlines filling the gaps between nuclei. A minority are real small bright nuclei. The problems continue into 5–8 µm².
+  **This corrects the earlier reading** of the crop-only gallery as "mostly real, dim nuclei": without raw context, a dim real nucleus
+  can't be told apart from an empty outline.
+- [Student] Decision: min mask area **8 µm²** (drops 2.6–4.3% per pilot section), plus a minimum-intensity filter with the
+  intensity "stretched to the crop".
+- [AI] Implementation of that intensity (interpretation stated to the student): `dapi_stretched` = median raw DAPI inside the
+  nucleus's undilated mask, stretched to its 30 µm context window, (median − p0.5) / (p99.5 − p0.5), i.e. its value in the
+  "raw, stretched" gallery panel. ~0 = the mask sits on background; a faint but distinct nucleus still scores high.
+  Known weak spot: a faint nucleus next to very bright neighbours scores low. Also stored: `dapi_median_rel` (median / section scale)
+  and the raw window percentiles. Both filters are applied at load time; crops are unchanged (byte-identical on the 2,000-nucleus
+  test).
+- [AI] Extractor's mask-label safety check made more direct: the assigned label must be the majority mask label inside the
+  rasterised XOA polygon (200 cells per section). The old centroid-distance check (< 2 px) wrongly failed tonsil 2 and breast rep2,
+  where the simplified polygon spills onto a touching neighbour; for both failing cells the label was confirmed correct (polygon
+  majority label, IoU 0.73 / 0.84). The other sections had passed the stricter check, and nucleus order is drawn before the check,
+  so it is unchanged.
+- [AI] Skin 1: 33% of cells have < 10 counts (46,028 of 68,476 pass), so only 45,794 nuclei are stored. Noted for Table 1.
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
