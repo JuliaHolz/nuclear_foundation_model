@@ -5,9 +5,13 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 
 ## CURRENT STATUS / HANDOFF
 
-**2026-12-02 (afternoon).** Boundary files fetched; `src/boxsize.py` run (Slurm 31358323, git 0de8ed5).
-**⛔ Checkpoint: excluded fraction for the 20 µm crop. Waiting for the student.** No tissue loses more than 1% (lung is highest at 0.98%).
-Image fetch running as 5 parallel Slurm jobs, 31358448–31358456 (`slurm/fetch_images_group.sbatch`).
+**2026-12-02 (afternoon).** Crop-exclusion checkpoint passed: R > 10 µm rule kept (student). All tier-1 files downloaded
+except breast rep1's DAPI image (finishing). Next: write `src/extract.py` and test it on `Mouse_brain_coronal_xenium_25`.
+
+## Required checks (deferred until their inputs exist)
+- [ ] **Exclusion by cell type** (student, 2026-12-02): once held-out sections have coarse and fine labels, report the R > 10 µm
+  excluded fraction per cell type and section. Excluded nuclei have no image crop, but they have expression, so they can be
+  labelled with the same clustering. If any type loses a large share, ⛔ raise it with the student before evaluation.
 
 ## 2026-12-02 — Day 1
 
@@ -78,6 +82,8 @@ Image fetch running as 5 parallel Slurm jobs, 31358448–31358456 (`slurm/fetch_
   and matches `boxsize.py` exactly.)
 - Caveat to examine once labels exist: excluded nuclei are probably enriched for elongated cell types (fibroblasts, smooth muscle),
   so exclusion is not random by cell type, though it is under 1%.
+- [Student] ⛔ Checkpoint decision: keep the brief's R > 10 µm rule (it doesn't depend on nucleus orientation, the difference is
+  under 0.5% of nuclei, and it was fixed in advance), on the condition that exclusion is checked per cell type (see Required checks).
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
