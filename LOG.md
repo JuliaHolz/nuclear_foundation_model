@@ -5,9 +5,9 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 
 ## CURRENT STATUS / HANDOFF
 
-**2026-12-02.** Repo set up. URL→section mapping done (`data/meta/url_map.csv`, `download_urls` column in `sections.csv`).
-**⛔ Stopped at checkpoint "URL mapping before download".** Nothing downloaded yet: only HTTP HEAD requests were sent, to get file sizes.
-Next: student approves the mapping and answers the open questions below, then download (Tier 1 boundary files first, to compute R).
+**2026-12-02 (afternoon).** Mapping approved. Boundary/metadata files for all 21 tier-1 sections fetched (0.4 GB, CRC-checked).
+Image/matrix/transcript fetch running as Slurm job 31357679 (`slurm/fetch_images.sbatch`, ~37 GB, resumable).
+Next: run `src/boxsize.py` (radius R, excluded fraction), then **⛔ checkpoint: excluded fraction for the 20 µm crop.**
 
 ## 2026-12-02 — Day 1
 
@@ -40,6 +40,26 @@ Next: student approves the mapping and answers the open questions below, then do
      plain 377 genes; to be confirmed from its feature list.
   3. Seven 1.9.0/1.6.0 samples also offer `xe_outs.zip` (0.35–4.5 GB). It may be the Xenium Explorer subset; the plan is to use
      `outs.zip`, the full output bundle.
+
+### Checkpoint decisions: URL mapping (student, 2026-12-02)
+- [Student] Breast Big_1→rep1, Big_2→rep2 and skin section_1→_1, section_2→_2 confirmed: "the numbers do match".
+- [Student] Use the full `outs.zip`, not `xe_outs.zip`.
+- [Student] Approved partial download (deviation from brief, which says download the zip and extract members): `scripts/remote_zip.py`
+  reads each zip's central directory over HTTP range requests and fetches only the needed members. The bytes are identical to
+  unzipping the full download, and each member is checked against the CRC32 stored in the zip. This cuts 271 GB of downloads to
+  ~37.5 GB, mostly by skipping the 3D `morphology.ome.tif` stacks.
+
+### Downloads
+- [AI] Surprise: cf.10xgenomics.com returns HTTP 403 to Python's default `Python-urllib` User-Agent (curl works). Fix: send a generic
+  agent `xenium-fetch/0.1`. The S3-hosted URLs (tonsil, breast) were never affected.
+- [AI] Member lists for every bundle are in `data/meta/zip_members/`. All 21 bundles are XOA 1.x-style, with a single
+  `morphology_focus.ome.tif` (no `morphology_focus/` channel directory) and both `cells.zarr.zip` and `nucleus_boundaries.parquet`.
+- [AI] Members fetched: boundaries phase = `experiment.xenium gene_panel.json metrics_summary.csv cells.parquet nucleus_boundaries.parquet`;
+  images phase = `cell_feature_matrix.h5 cells.zarr.zip transcripts.parquet morphology_focus.ome.tif`. Every fetch is logged in
+  `data/meta/downloads.log` (not committed: in `.gitignore`, per the brief).
+- [AI] Observation to verify: `gene_panel.json` file sizes fall into 5 groups (mouse brain; breast; and three among the human
+  multi-tissue sections: heart/liver-non/lung/…, kidney/lymph node/pancreas…, liver-cancer/pancreatic-cancer). Panels will be defined
+  from the feature lists; the 377-gene "single panel" expectation may not hold.
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
