@@ -57,9 +57,12 @@ Next: run `src/boxsize.py` (radius R, excluded fraction), then **⛔ checkpoint:
 - [AI] Members fetched: boundaries phase = `experiment.xenium gene_panel.json metrics_summary.csv cells.parquet nucleus_boundaries.parquet`;
   images phase = `cell_feature_matrix.h5 cells.zarr.zip transcripts.parquet morphology_focus.ome.tif`. Every fetch is logged in
   `data/meta/downloads.log` (not committed: in `.gitignore`, per the brief).
-- [AI] Observation to verify: `gene_panel.json` file sizes fall into 5 groups (mouse brain; breast; and three among the human
-  multi-tissue sections: heart/liver-non/lung/…, kidney/lymph node/pancreas…, liver-cancer/pancreatic-cancer). Panels will be defined
-  from the feature lists; the 377-gene "single panel" expectation may not hold.
+- [AI] Observation to verify: `gene_panel.json` is byte-identical (md5) within 5 groups: breast rep1/rep2; the 6 mouse brain
+  sections; kidney, kidney cancer, lung cancer, lymph node, pancreas; heart, liver non-diseased, skin 1/2, tonsil 1/2; liver cancer,
+  pancreatic cancer. A file can differ in metadata alone, so panels are still defined from the gene lists in the feature files.
+  The expectation that all 13 multi-tissue sections share one 377-gene panel may not hold.
+  (Correction: an earlier version of this entry put lung cancer in the heart group. That grouping was written from the order of the
+  download output before it was checked; the md5 check above replaced it.)
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
