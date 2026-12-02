@@ -8,6 +8,7 @@ nucleus_qv_min: 20     # nucleus-only counts: transcripts with overlaps_nucleus 
 norm_percentile: 99.5  # per-section DAPI scale: 99.5th percentile of all within-nucleus pixels (native resolution)
 max_nuclei_train: 100000  # per training section, stored in random order; the final cap (from the pilot) = first N rows
 seed: 0                # order of nuclei within each section: permutation seeded by (seed, section name)
+context_um: 30.0      # window for the per-nucleus visibility stats (dapi_stretched); stored, filtered at load time
 strip_rows: 4096       # image rows read at a time (memory bound only; does not affect results)
-# Min nucleus area is NOT applied here: area is stored per nucleus and the threshold (set from the area histogram)
+# Min nucleus area (8 um^2, student 2026-12-02) and min dapi_stretched (TBD) are NOT applied here: area is stored per nucleus and the threshold (set from the area histogram)
 # is applied when the dataset loads, so it can be chosen without re-extracting.

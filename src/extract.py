@@ -152,6 +152,7 @@ class Cropper:
         self.oy, self.ox = np.meshgrid(off, off, indexing="ij")
         self.half = int(np.ceil(cfg["crop_um"] / 2 / px_um)) + 3  # window half-width (native px)
         self.selem = disk(cfg["dilation_px"])
+        self.ctx = int(round(cfg["context_um"] / 2 / px_um))  # half-width of the context window for intensity stats
 
     def crop(self, img, lab, label, cy_guess, cx_guess, scale):
         """img, lab: 2D windows (native px) whose [0,0] is at absolute (wy0, wx0) folded into cy/cx guesses already."""
@@ -176,8 +177,19 @@ class Cropper:
         other = (lab_o != label) & (lab_o != 0)
         m = binary_dilation(own, structure=self.selem) & ~other
         im = np.clip(im / scale, 0, 1) * m
+        # Visibility stats at native resolution, on a context window (30 um) clipped to the image: median raw DAPI inside
+        # this nucleus's (undilated) mask, and that median "stretched to the window" = (med - p0.5) / (p99.5 - p0.5)
+        # of the window, i.e. its value in the contrast-stretched view (student, 2026-12-02).
+        k = self.ctx
+        ry, rx = int(round(cy)), int(round(cx))
+        y0, y1 = max(0, ry - k), min(img.shape[0], ry + k + 1)
+        x0, x1 = max(0, rx - k), min(img.shape[1], rx + k + 1)
+        ci = img[y0:y1, x0:x1]
+        med = float(np.median(ci[lab[y0:y1, x0:x1] == label]))
+        lo, hi = np.percentile(ci, [0.5, 99.5])
         return dict(img=np.round(im * 255).astype(np.uint8), mask=m.astype(np.uint8), cy=cy, cx=cx,
-                    npx=len(yy), clipped=bool(own[0].any() or own[-1].any() or own[:, 0].any() or own[:, -1].any())), "ok"
+                    npx=len(yy), clipped=bool(own[0].any() or own[-1].any() or own[:, 0].any() or own[:, -1].any()),
+                    dapi_med=med, win_lo=float(lo), win_hi=float(hi)), "ok"
 
 
 # ---------------------------------------------------------------- main
@@ -257,6 +269,7 @@ def main():
     npx = np.zeros(N, np.int32)
     clipped = np.zeros(N, bool)
     status = np.array(["todo"] * N, dtype=object)
+    vis = np.full((N, 3), np.nan, np.float32)  # dapi_med, win_lo, win_hi (raw units)
     gy = st["cy_um"].to_numpy()[cand] / px
     gx = st["cx_um"].to_numpy()[cand] / px
     lab_c = cells["label"].to_numpy()[cand]
@@ -278,6 +291,7 @@ def main():
             imgs[k], masks[k] = res["img"], res["mask"]
             cen[k] = (res["cx"], res["cy"] + a0)
             npx[k], clipped[k], status[k] = res["npx"], res["clipped"], "ok"
+            vis[k] = (res["dapi_med"], res["win_lo"], res["win_hi"])
         log(f"strip {y0}-{y1}: {len(sel)} nuclei")
     ok = np.flatnonzero(status == "ok")
     if cap is not None:
@@ -316,6 +330,11 @@ def main():
         mg["total_counts_cell"] = total[idx].astype(np.int32)
         mg["total_counts_nucleus"] = np.asarray(Xn[idx].sum(1)).ravel().astype(np.int32)
         mg["mask_touches_crop_edge"] = clipped[ok]
+        v = vis[ok]
+        mg["dapi_median_raw"] = v[:, 0]
+        mg["dapi_median_rel"] = (v[:, 0] / scale).astype(np.float32)  # on the section scale (what the model sees)
+        mg["context_p005_raw"], mg["context_p995_raw"] = v[:, 1], v[:, 2]
+        mg["dapi_stretched"] = ((v[:, 0] - v[:, 1]) / np.maximum(v[:, 2] - v[:, 1], 1)).astype(np.float32)
         f.attrs.update({
             "section": sec, "role": role, "species": meta_rows[sec]["species"],
             "panel_hash": hashlib.sha1(gl.encode()).hexdigest()[:12], "n_genes": G,
