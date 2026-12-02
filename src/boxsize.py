@@ -61,9 +61,9 @@ def run_section(section):
     raw = os.path.join(ROOT, "data/raw", section)
     nb = pd.read_parquet(os.path.join(raw, "nucleus_boundaries.parquet"))
     extra_cols = [c for c in nb.columns if c not in ("cell_id", "vertex_x", "vertex_y")]
-    if nb["cell_id"].dtype == object and isinstance(nb["cell_id"].iloc[0], bytes):
-        nb["cell_id"] = nb["cell_id"].str.decode("utf-8")
-    st = polygon_stats(nb)
+    st = polygon_stats(nb)  # raw ids (bytes in XOA 1.x); decode only the unique ones
+    if isinstance(st["cell_id"].iloc[0], bytes):
+        st["cell_id"] = [c.decode("utf-8") for c in st["cell_id"]]
     cells = pd.read_parquet(os.path.join(raw, "cells.parquet"), columns=["cell_id", "nucleus_area"])
     if cells["cell_id"].dtype == object and isinstance(cells["cell_id"].iloc[0], bytes):
         cells["cell_id"] = cells["cell_id"].str.decode("utf-8")
