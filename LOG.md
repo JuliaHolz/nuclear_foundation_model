@@ -5,8 +5,10 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 
 ## CURRENT STATUS / HANDOFF
 
-**2026-12-02 (afternoon).** Crop-exclusion checkpoint passed: R > 10 µm rule kept (student). All tier-1 files downloaded
-except breast rep1's DAPI image (finishing). Next: write `src/extract.py` and test it on `Mouse_brain_coronal_xenium_25`.
+**2026-12-02 (afternoon).** `src/extract.py` written and tested on 2,000 nuclei of `Mouse_brain_coronal_xenium_25`
+(spot check passed: `scratch/spot_mouse25/`). Extraction running for the 4 pilot sections + held-out `Mouse_brain_coronal_xenium_57`
+(Slurm 31365574–31365582). Next: spot-check each, choose the min-area threshold from the area histograms, then extract the remaining
+tier-1 sections. Raw bundles are **not** deleted yet (see Extraction).
 
 ## Required checks (deferred until their inputs exist)
 - [ ] **Exclusion by cell type** (student, 2026-12-02): once held-out sections have coarse and fine labels, report the R > 10 µm
@@ -84,6 +86,34 @@ except breast rep1's DAPI image (finishing). Next: write `src/extract.py` and te
   so exclusion is not random by cell type, though it is under 1%.
 - [Student] ⛔ Checkpoint decision: keep the brief's R > 10 µm rule (it doesn't depend on nucleus orientation, the difference is
   under 0.5% of nuclei, and it was fixed in advance), on the condition that exclusion is checked per cell type (see Required checks).
+
+### Extraction (`src/extract.py`, `configs/extract.yaml`) — [AI] written; decisions below are AI choices within the brief
+- Inputs verified on the files: DAPI = `morphology_focus.ome.tif` level 0 (single channel, uint16; every tier-1 bundle is XOA 1.x,
+  with no multi-channel focus directory). Nucleus mask = `cells.zarr.zip` `masks/0`, same pixel grid as the image (mask centroids
+  match boundary polygon centroids to < 0.3 px). Mask label = `seg_mask_value` (zarr v5) or the integer cell_id (zarr v4, breast,
+  XOA 1.0.2); checked on 20 random cells per section, and the script stops if the check fails. The zarr v5 cell ids decode
+  (hex digits → letters a–p) to exactly the `cells.parquet` ids, in the same order.
+- Features: only `Gene Expression` rows are kept. Dropped types are recorded per file (negative control probe/codeword,
+  unassigned/blank codeword). Panel sizes seen so far: mouse brain 347, breast 280, tonsil 377, pancreatic cancer 474.
+- Crop geometry: the 112 × 112 output grid is sampled directly from the native image around the mask centroid (bilinear
+  for the image, nearest neighbour for masks). This equals "crop natively then resize" but keeps the centre sub-pixel exact and the
+  scale exactly 20 µm / 112 px.
+- Mask: dilated by 2 output px (~0.36 µm; the brief says 1–2 px), minus pixels labelled as any other nucleus, so neighbours are never
+  visible even where nuclei touch. The stored mask is this dilated mask (also used for zeroing and for MAE foreground).
+- Normalisation: exact 99.5th percentile of all within-nucleus pixels in the section (histogram of the whole level-0 image under
+  `masks/0 > 0`), stored in the h5 attrs and `data/meta/norm/<section>.json` (merged into `norm.json` later).
+- Min-area filter: area is stored per nucleus and the threshold is applied when the dataset loads, so it can be chosen from the
+  histograms without re-extracting. Not yet chosen.
+- Order: eligible nuclei are permuted with seed = hash(config seed 0, section); training sections store the first 100,000, held-out
+  sections store all.
+- Implementation: tifffile's lazy zarr view needs zarr ≥ 3, but the mask zarrs are read with zarr 2, so the image level 0 is read
+  into memory (breast 11 GB; jobs request 64 GB) and the mask is read in 4,096-row strips.
+- Test (mouse 2.5 mo, 2,000 nuclei): row sums equal stored totals; nucleus counts never exceed cell counts; every pixel outside the
+  mask is 0; native mask area equals XOA `nucleus_area` (median 40.8 µm²); 0.4% of in-mask pixels saturate at 255 (expected above
+  p99.5); 1 of 2,240 candidates was dropped for crossing the image edge. Visually: crops are centred and neighbours removed.
+  Upstream segmentation sometimes merges two touching nuclei, which is left as is.
+- Raw bundles kept for now (38 GB on 5.3 TB free). The brief says delete after extraction and spot check; that is deferred until the
+  student confirms, because re-downloading is the only way back if extraction has to be redone.
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
