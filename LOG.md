@@ -5,11 +5,10 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 
 ## CURRENT STATUS / HANDOFF
 
-**2026-12-02 (night), new session (interactive job 31379791).** Cell-typing worker resumed from its saved transcript. State at
-resume: gene split committed; draft `src/eval/labels.py`, `configs/labels.yaml`, `slurm/labels.sbatch` uncommitted; only heart/A PCA
-cached; no jobs running; no notes file. It keeps progress in `scratch/celltyping_notes.md` and its brief is in
-`notes/celltyping_agent_brief.md`. If this session also ends, resume from those as before. Main thread: writing model code
-(`src/dataset.py`, `src/encoder.py`, `src/heads/`, `src/train.py`), then a 1,000-nucleus overfit smoke test.
+**2026-12-02 (late night), session 2 (interactive job 31379791).** Cell-typing worker finished: all 8 section × half label runs are
+done and named (proposals). ⛔ **Waiting on student annotation review**; see "Cell-type labels" below, including the low cross-half
+agreement. Pilots: `pilot_mae` (31383907) running on H100, `pilot_expr` (31383908) pending. Next: run the pilot checks when both
+finish (`scripts/pilot_probe.py`), then the ⛔ pilot table.
 
 ## Required checks (deferred until their inputs exist)
 - [ ] **Exclusion by cell type** (student, 2026-12-02): once held-out sections have coarse and fine labels, report the fraction
@@ -200,7 +199,46 @@ cached; no jobs running; no notes file. It keeps progress in `scratch/celltyping
 - [Student] Pilot check 2 (MAE baseline): use the **fair (non-oracle) baseline**, which predicts each hidden foreground patch as
   the mean of the image's visible nucleus pixels. The brief's "each patch's mean intensity", taken literally, is an oracle (it is given
   the hidden patch's true mean); it is reported alongside as `val_mae_patchmean_oracle`.
-- Smoke test 2 (no augmentation, 5,000 steps) running to check that both pipelines can overfit.
+- Smoke test 2 (no augmentation, 5,000 steps, L40S): both pipelines can overfit. Expression training loss 0.77 → 0.28 while
+  validation NLL rose above intercept-only (memorising 980 cells, as intended). MAE validation 0.0062 vs fair baseline 0.042 and
+  oracle 0.0087. GPU utilisation 95–99%.
+- Pilot probe script tested on the smoke encoders (not a result; 980 training cells): kNN balanced accuracy random 0.144,
+  smoke_mae 0.184, smoke_expr 0.170, chance 0.067.
+
+### Cell-type labels of held-out sections (2026-12-02) — [AI] cell-typing worker (sub-agent) wrote and ran all of this
+- Code: `src/eval/labels.py`, `configs/labels.yaml`, `slurm/labels.sbatch`, `scripts/write_proposed_names.py`. Outputs:
+  `results/labels/<section>/<A|B>/` (umap.png, dotplot_{fine,coarse}.png, markers_*.csv, sizes.csv, proposed_names.csv;
+  labels.parquet and the graph/UMAP caches are gitignored). Cells: all with ≥ 10 panel counts (not only stored crops), so
+  filtered-out nuclei also get labels for the per-type exclusion check.
+- [AI] Gene split: per panel, sorted genes, `numpy.random.default_rng(seed).permutation`, first ceil(n/2) → A;
+  seed = int(sha256("genesplit:0:<panel_id>")[:8], 16). P0 140/140, P1 189/188, P2 237/237, P3 174/173. Frozen before any clustering.
+- Pipeline: normalise to the half's total × 1e4, log1p, PCA 30, kNN 15, Leiden (igraph, 2 iterations) res 1.0 = fine, seed 0.
+  UMAP (display) on ≤ 200k cells; Wilcoxon markers on ≤ 100k cells.
+- [AI] Surprise: `sc.pp.neighbors` fails (scanpy 1.11.5 calls `csr_array.getnnz`, gone in this scipy). kNN graph built directly
+  with the same construction as scanpy's method="umap" (pynndescent → `umap.umap_.fuzzy_simplicial_set`).
+- [AI] Surprise: pynndescent with n_jobs=-1 is non-deterministic (heart A 4/15 vs 3/16 coarse/fine clusters from one config).
+  Set n_jobs=1; all labels deleted and rerun before naming. Heart A rerun twice: identical.
+- **Deviation 1 (needs student approval): no scaling before PCA.** With unit-variance scaling (clip 10) heart A gave 18 coarse /
+  44 fine clusters, many of them small islands defined by implausible rare-gene combinations (e.g. MKI67 + CD274 + ANPEP + CDH16), at
+  median 40–60 counts, so not a low-count artefact. Without scaling: coherent lineages (`results/labels_variants/noscale/`).
+- **Deviation 2 (needs student approval): coarse labels = the lineage named for each fine cluster**, not Leiden at a coarse
+  resolution. Leiden res 0.3 gave only 4 clusters on heart A and merged macrophages with smooth muscle. Named lineages keep coarse
+  and fine nested with no per-section resolution tuning. The res 0.3 clusters stay in labels.parquet for reference only.
+- Names: proposed by the AI from each half's own markers (`proposed_names.csv`: fine name, coarse lineage, confidence
+  high/med/low, supporting markers). **Not yet reviewed by the student.**
+- Surprises for the review: breast A has no T-cell cluster (CD3E/PTPRC are in half B); heart B does not separate macrophages
+  (CD68/LYVE1/MRC1 in half A), heart A misses the mesothelial cluster seen on B; P1 has no classic cardiomyocyte markers
+  (TNNT2/MYH7/RYR2/TTN absent), so all cardiomyocyte names are med/low; spill-over of abundant transcripts (DES/FHL2/PTGDS across
+  heart clusters; tonsil A cluster 18, 111k cells, is B cells with T-cell transcripts); mouse B has no separate OPC cluster
+  (Pdgfra/Cspg4 in half A); tiny clusters (breast B 17–20, tonsil B 19; 18–27 cells) named Unresolved.
+- [AI] **Cross-half agreement check** (main thread; `results/labels/agreement/`): the same cell gets the same coarse name on halves
+  A and B for 55% (heart), 68% (mouse 57), 50% (tonsil 2), 63% (breast rep2) of cells; coarse ARI 0.20 / 0.64 / 0.22 / 0.39; fine
+  ARI 0.09 / 0.47 / 0.16 / 0.11. Agreement rises with counts (lowest → highest count quartile: heart 0.41 → 0.67, mouse 0.66 → 0.74,
+  tonsil 0.30 → 0.60, breast 0.39 → 0.76), so sparse halves explain part of it, but not all: e.g. tonsil A "Fibroblast" (118k cells)
+  maps to B "Fibroblast" for only 7%; heart A "Myeloid" maps to B Cardiomyocyte/Fibroblast. Matters because the evaluation trusts
+  labels from one half while measuring expression on the other.
+- Minor code note (main-thread review): in `labels.py` the marker subsample uses the same rng after the UMAP subsample, so the
+  marker subsample changes if umap.npz is cached but markers are not. All 8 final runs were fresh, so outputs are consistent.
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).

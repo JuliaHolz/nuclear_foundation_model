@@ -1,0 +1,18 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,1315,Cardiomyocyte,Cardiomyocyte ACTG2/CAVIN1/S100A1,low,"ACTG2, CAVIN1, DST, MTRNR2L11, S100A1, GPC1, PPP1R1A",S100A1 is CM-enriched; ACTG2 is a smooth-muscle gene; CM markers absent from panel
+1,1218,Cardiomyocyte,Cardiomyocyte DST/CAVIN1,low,"DST, CAVIN1, MTRNR2L11, S100A1, GATM, BAMBI",
+2,2333,Cardiomyocyte,Cardiomyocyte SEMA3C/GPC1,low,"SEMA3C, GPC1, DST, ACTG2, MTRNR2L11, PPP1R1A, S100A1",
+3,1465,Cardiomyocyte,Cardiomyocyte DST,low,"DST, MTRNR2L11, S100A1, DNAAF1, EPCAM",
+4,2136,Fibroblast,Fibroblast (FBLN1/PTN/VCAN/IGF1),high,"FBLN1, PTN, CD34, TFPI, VCAN, IGF1, SRPX",
+5,735,Cardiomyocyte,Cardiomyocyte ACTG2,low,"ACTG2, MTRNR2L11, S100A1, IL7R",
+6,2034,Cardiomyocyte,Cardiomyocyte CAVIN1,low,"CAVIN1, S100A1, C6orf118, GLYATL1",
+7,1602,Cardiomyocyte,Cardiomyocyte ACTG2/DST,low,"ACTG2, DST, S100A1, GPC1, GATM, BAMBI, RIDA",
+8,958,Unresolved,Unresolved (DST/S100A1 + weak TREM2/CSF3),low,"DST, S100A1, ADAM28, CSF3, MMRN1, TREM2, GPX2",may contain the macrophages that half A separates
+9,3531,Endothelial,Endothelial (PECAM1/TCIM/CD34/CAV1),high,"TCIM, PECAM1, APOLD1, CAVIN1, CD34, CAVIN2, CAV1",
+10,1172,Cardiomyocyte,Cardiomyocyte CAVIN1,low,"CAVIN1, MTRNR2L11, S100A1, TRAC",
+11,1603,Mural,"Smooth muscle (ACTA2/MYH11), endothelial genes also high",med,"PECAM1, ACTA2, MYH11, CAVIN1, CD34, EGFL7, ADGRL4",
+12,791,Mesothelial,Epicardial/mesothelial (PRG4/PDPN/CFB),med,"PRG4, CFB, INMT, PDPN, SEMA3C, FAS, MEST",not separated on half A
+13,1606,Cardiomyocyte,Cardiomyocyte (S100A1 only),low,"S100A1, MNDA",
+14,1427,Cardiomyocyte,Cardiomyocyte MTRNR2L11,low,"MTRNR2L11, S100A1, TCIM, KRT20",
+15,1699,Fibroblast,Fibroblast (FBLN1/IGF1),high,"FBLN1, IGF1, PTN, CD34, SRPX, VCAN, FGL2",
+16,101,Unresolved,Unresolved small mixed (CD1E/DPEP1/IL1RL1),low,"S100A1, CD1E, DPEP1, IL1RL1, LILRA5, SFRP4, TM4SF4",101 cells

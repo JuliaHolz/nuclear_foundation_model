@@ -1,0 +1,7 @@
+name,Cardiomyocyte,Endothelial,Fibroblast,Mesothelial,Mural,Unresolved
+Cardiomyocyte,9210,1302,860,113,175,582
+Endothelial,2980,1857,317,37,283,194
+Fibroblast,985,176,2032,126,132,92
+Mural,438,111,180,326,880,70
+Myeloid,328,19,310,111,55,26
+Unresolved,966,66,136,78,78,95

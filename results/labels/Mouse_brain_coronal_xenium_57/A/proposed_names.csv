@@ -1,0 +1,18 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,2555,VLMC,Vascular leptomeningeal/fibroblast (Dcn/Slc13a4/Pdgfra),med,"Apod, Dcn, Slc13a4, Vim, Gjb2, Gfap, Pdgfra",
+1,2171,Ependymal,Ependymal (Spag16/Tppp3),med,"Cd63, Spag16, Vim, Rmst, Slc13a4, Tppp3, Prdx6",
+2,5969,Oligodendrocyte,Oligodendrocyte (Mobp/Gjc3),high,"Mobp, Apod, Gjc3, Plekhb1, Npc2, Clmn, Tppp3",
+3,3565,Neuron-excitatory,Excitatory neuron (Necab2/Cbln1/Rims3),med,"Rims3, Clmn, Tanc1, Necab2, Inpp4b, Sema6a, Cbln1",region unclear (possibly thalamic)
+4,6950,Neuron-inhibitory,Inhibitory neuron (Gad2/Calb2),high,"Gad2, Rmst, Cacna2d2, Calb2, Plcxd3, Hpcal1, Rasgrf2",
+5,2688,Oligodendrocyte,Oligodendrocyte (Mobp/Gjc3),high,"Mobp, Apod, Plekhb1, Gjc3, Tppp3, Gfap, Itgb4",
+6,4684,Neuron-excitatory,Cortical excitatory upper layer (Lamp5/Cux2/Satb2),high,"Lamp5, Cux2, Nrn1, Satb2, Kcnh5, Rasgrf2, Pdzrn3",
+7,2056,Microglia,Microglia (Hexb/Csf1r/C1qa/Siglech),high,"Hexb, Csf1r, Ctss, C1qa, C1qc, Laptm5, Siglech",
+8,5418,Neuron-excitatory,Cortical excitatory deep layer (Fezf2/Satb2/Nxph3),high,"Garnl3, Syngr1, Fezf2, Hs3st2, Satb2, Nxph3, Gfra2",
+9,3220,Neuron-excitatory,Excitatory neuron (Rprm/Gucy1a1/Wfs1),med,"Hpcal1, Gucy1a1, Rprm, Nrn1, Rasgrf2, Necab2, Wfs1",
+10,7136,Astrocyte,Astrocyte (Gja1/Ntsr2/Acsbg1/Mertk),high,"Gja1, Clu, Ntsr2, Cst3, Prdx6, Acsbg1, Mertk",
+11,5100,Endothelial,Endothelial (Cldn5/Pecam1/Kdr),high,"Adgrl4, Cldn5, Pecam1, Acvrl1, Kdr, Emcn, H2-K1",
+12,1683,Neuron-inhibitory,Inhibitory neuron (Gad2/Col19a1),med,"Gad2, Col19a1, Syngr1, Garnl3, Rasgrf2, Cacna2d2, Myo16",
+13,1158,Neuron-excitatory,Hippocampal CA1-like (Wfs1/Sema3e),med,"Wfs1, Sema3e, Sorl1, Sipa1l3, Sorcs3, Nrn1, Tanc1",
+14,1643,OPC,Oligodendrocyte precursor (Pdgfra/Gpr17/Cspg4),high,"Pdgfra, Gpr17, Cspg4, Vcan, Gjc3, Sema3d, Sema5b",
+15,1122,Neuron-excitatory,Excitatory neuron (Cpne4/Prdm8),low,"Cpne4, Prdm8, Nrn1, Sema3e, Sipa1l3, Syngr1, Tanc1",
+16,1524,Neuron-excitatory,Excitatory neuron (Prdm8/Cdh9),low,"Nrn1, Tanc1, Prdm8, Sorl1, Cpne4, Cdh9, Rasgrf2",

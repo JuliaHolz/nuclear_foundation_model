@@ -1,0 +1,31 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,13476,T cell,Cytotoxic T (CD3D/CD8A/GZMA/PRF1),high,"CD3D, PTPRC, CD2, GZMA, CD8A, PRF1, LAG3",
+1,13847,T cell,"T/lymphoid, low specificity (CYTIP, weak CD3D)",low,"CYTIP, CD3D, CD2, AQP9",
+2,102,T cell,T cell KLRB1+ (small),med,"KLRB1, CD247, CD3D, CD2, CYTIP, SELL, PTPRC",102 cells
+3,1048,T cell,Naive/central-memory T (CCR7/SELL),med,"CCR7, CD247, CD3D, CD2, CYTIP, SELL, PTPRC",
+4,21861,Fibroblast,"Stromal/fibroblast, weak (OGN/SFRP2/CNN1)",low,"OGN, SFRP2, CNN1, AQP9, CRISPLD2, PDGFRA, ASPN",low fold-changes
+5,3254,Mural,Smooth muscle/pericyte (CNN1/DES/MYLK),med,"VWF, MYLK, CNN1, DPT, FBN1, DES, ECSCR",
+6,139432,T cell,T cell CCR7+ (CD2/CD3D/CD247/SELL),high,"CD2, CD3D, CD247, PTPRC, CCR7, SELL, KLRB1",
+7,22113,B cell,B cell (MS4A1),med,"MS4A1, SFRP2, CRHBP",single strong marker
+8,6836,Plasma cell,Plasma cell (TENT5C/CD79A/SLAMF7/PRDM1),med,"TENT5C, CD79A, SLAMF7, PRDM1, FKBP11, DERL3, COL17A1",
+9,72196,Plasma cell,Plasma cell (PRDM1/SLAMF7/FKBP11/DERL3),high,"TENT5C, CD79A, PRDM1, SLAMF7, FKBP11, PLCG2, DERL3",
+10,94752,Fibroblast,Fibroblastic reticular/stromal (PTGDS/CCL19/DPT/C7),high,"PTGDS, CCL19, DPT, CTSK, TNC, C7, PDGFRB",
+11,96008,Plasma cell,Plasma cell with stromal transcripts (PTGDS),med,"TENT5C, SLAMF7, FKBP11, PRDM1, CD79A, PTGDS, CYTIP",96k cells: large for plasma cells; may be mixed
+12,25116,B cell,B cell (MS4A1/BANK1/SPIB),high,"MS4A1, CD79A, CYTIP, BANK1, PLCG2, SPIB, MEF2C",
+13,15760,B cell,B cell MEF2C/SELL,high,"MS4A1, MEF2C, BANK1, PLCG2, SELL, CD79A, CYTIP",
+14,11730,B cell,B cell PLCG2,high,"MS4A1, PLCG2, CD79A, BANK1, MEF2C, SPIB, PTPRC",
+15,29231,Epithelial,Squamous epithelium basal (AQP3/FGFBP1/COL17A1/EGFR),high,"AQP3, FGFBP1, MALL, EGFR, COL17A1, IL1R2, KLK11",
+16,25431,B cell,B cell SELL,high,"MS4A1, BANK1, SELL, CYTIP, CD79A, PLCG2, SPIB",
+17,201,B cell,B cell (small),med,"BANK1, MS4A1, SELL, CD79A, PTPRC, PLCG2, CLEC4E",201 cells
+18,111254,B cell,B cell with T-cell transcripts (MS4A1/BANK1 + CD2/CD3D),low,"MS4A1, BANK1, CD2, SELL, PLCG2, PTPRC, CD3D",111k cells; spill-over in dense follicles
+19,65903,B cell,B cell (MS4A1/BANK1),high,"MS4A1, BANK1, CD79A, SELL, PLCG2, MPEG1, SPIB",
+20,1641,Fibroblast,Fibroblast (PTGDS/DPT/OGN),med,"PTGDS, DPT, OGN, CTSK, PDGFRB, LTBP2, PMP22",
+21,98,B cell,B cell MPEG1+ (small),low,"MS4A1, MPEG1, PLCG2, BANK1, CD79A, SELL, PTPRC",98 cells
+22,179,B cell,B cell (small),low,"CD79A, MS4A1, BANK1, PTPRC, HLA-DQB2, TIMP4, PCP4",179 cells
+23,30718,Endothelial,Endothelial (VWF/CD93/MMRN2/CLEC14A),high,"VWF, CD93, MMRN2, ECSCR, RAMP2, GNG11, CLEC14A",
+24,1986,Epithelial,Squamous epithelium surface (S100A12/SERPINB2/KLK11),med,"PRDM1, MALL, S100A12, SERPINB2, KLK11, AQP3, GPRC5A",
+25,20006,Epithelial,Squamous epithelium suprabasal (MALL/SERPINB2/AQP3),high,"MALL, SERPINB2, AQP3, S100A12, KLK11, PRDM1, FGFBP1",
+26,236,Fibroblast,Fibroblastic reticular (CCL19/PTGDS),med,"PTGDS, CCL19, TNC, C7, RBP5, DPT, COL5A2",236 cells
+27,186,Unresolved,Macrophage/stromal mixed (MPEG1/PTGDS),low,"MPEG1, PTGDS, DPT, LTBP2, MYLK, OGN, PMP22",186 cells
+28,170,Myeloid,Mast-like (MS4A2/GATA2) with B/stromal transcripts,low,"PTGDS, CD79A, DPT, FBN1, AMY2A, GATA2, MS4A2",170 cells
+29,698,Myeloid,Myeloid (AQP9/FCGR1A/S100A12/APOBEC3A),med,"PTPRC, AQP9, APOBEC3A, S100A12, SERPINB2, AQP3, FCGR1A",CD68/CD14 are in half A but not top-ranked

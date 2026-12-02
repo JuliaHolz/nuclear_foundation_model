@@ -1,0 +1,23 @@
+{
+ "sections": [
+  "Human_heart_nondis_xenium",
+  "Mouse_brain_coronal_xenium_57",
+  "Human_tonsil_xenium_2",
+  "Human_breast_idc_xenium_rep2"
+ ],
+ "halves": [
+  "A",
+  "B"
+ ],
+ "min_counts": 10,
+ "target_sum": 10000,
+ "scale": false,
+ "scale_clip": 10,
+ "n_pcs": 30,
+ "n_neighbors": 15,
+ "res_coarse": 0.3,
+ "res_fine": 1.0,
+ "seed": 0,
+ "umap_max_cells": 200000,
+ "markers_max_cells": 100000
+}

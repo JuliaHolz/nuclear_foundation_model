@@ -1,0 +1,17 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,4171,Endothelial,Endothelial (VWF/CLEC14A),high,"VWF, MMRN2, CD93, CLEC14A, MCF2L, BTNL9, GNG11",
+1,1725,Cardiomyocyte,Cardiomyocyte PLIN4/PROX1-high,med,"PLIN4, PROX1, LPL, FHL2, PTGDS, PMP22, SMYD2","classic CM markers (TNNT2, MYH7, RYR2) are not in the panel; CM call rests on FHL2/SMYD2/LPL/PLIN4 and abundance"
+2,988,Cardiomyocyte,Cardiomyocyte PROX1/LPL,med,"PROX1, LPL, SMYD2, FHL2, DES, PTGDS",
+3,1299,Cardiomyocyte,Cardiomyocyte LPL/SMYD2,med,"LPL, SMYD2, DES, FHL2, PTGDS, LGR5",
+4,980,Endothelial,Endothelial-like (MMRN2 only),low,"MMRN2, DES, PTGDS, FHL2",single marker
+5,2477,Cardiomyocyte,Cardiomyocyte AMY2A+,low,"AMY2A, FHL2, LPL, PLIN4, PEBP4, PROX1, SMYD2",AMY2A is unexpected in heart; possibly probe artefact
+6,2794,Fibroblast,Fibroblast (FBN1/C7/PDGFRA),high,"FBN1, C7, PDGFRA, DPT, CRISPLD2, APCDD1, COL5A2",
+7,2055,Cardiomyocyte,Cardiomyocyte SMYD2,low,"SMYD2, DES, PTGDS, FHL2, MS4A1, TAC1",
+8,1419,Unresolved,Unresolved (weak FHL2 only),low,"FHL2, DES, CPA3, SLC18A2",no specific marker
+9,1625,Cardiomyocyte,Cardiomyocyte LPL,low,"LPL, DES, FHL2, PTGDS",
+10,517,Endothelial,Endothelial (VWF),med,"VWF, DES, MCF2L, GNG11, BTNL9, FHL2, TM4SF18",
+11,1261,Cardiomyocyte,Cardiomyocyte PROX1,low,"PROX1, PTGDS, FHL2, DES, PEBP4, PLIN4",
+12,812,Cardiomyocyte,Cardiomyocyte PLIN4/LPL/SMYD2,med,"PLIN4, LPL, SMYD2, FHL2, DES, PTGDS, PEBP4",
+13,2005,Mural,"Smooth muscle/pericyte (MYLK/CNN1), endothelial genes also high",med,"ADAMTS1, MYLK, CNN1, ECSCR, CD93, VWF, MET",ACTA2/MYH11 are in half B
+14,849,Myeloid,Macrophage (LYVE1/MRC1/CD14/VSIG4),high,"LYVE1, MPEG1, MRC1, MS4A4A, DPT, CD14, VSIG4",
+15,749,Fibroblast,Fibroblast (C7/DPT/PDGFRA),high,"C7, DPT, PDGFRA, FBN1, CRISPLD2, PCOLCE, THBS2",

@@ -1,0 +1,17 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,118058,Myeloid,Macrophage (CD68/CD163/ITGAX/AIF1),high,"CD68, FCGR3A, ITGAX, AIF1, ZEB2, HAVCR2, CD163",
+1,17710,Unresolved,"Mixed lymphoid/mast (TRAC/CD3G/CPA3, weak)",low,"CPA3, TRAC, CD3G, MUC6, SLAMF1, CTSG, DNAAF1",T cells do not separate cleanly on half A
+2,76734,Endothelial,Endothelial (CLEC14A/KDR/CD93/AQP1),high,"ZEB2, CD93, POSTN, CLEC14A, PDGFRB, AQP1, KDR",
+3,87801,Fibroblast,Fibroblast (LUM/MMP2/CXCL12/PDGFRA),high,"LUM, MMP2, CXCL12, FBLN1, POSTN, CCDC80, PDGFRA",
+4,88035,Fibroblast,Fibroblast (LUM/MMP2/CXCL12/PDGFRB),high,"LUM, MMP2, CXCL12, FBLN1, POSTN, CCDC80, PDGFRB",
+5,573,Myeloid,"Myeloid (ZEB2/CD163, small)",med,"ZEB2, CD68, CD163, AIF1, ITGAX, APOC1, CYTIP",573 cells
+6,83966,Epithelial,Tumour/luminal epithelium (GATA3/TACSTD2/KRT8/DSP),high,"DSP, GATA3, TACSTD2, KRT8, TMEM147, TCIM, CCND1",
+7,28962,Epithelial,Tumour epithelium NARS/EIF4EBP1,high,"NARS, EIF4EBP1, DSP, GATA3, TACSTD2, TMEM147, FLNB",
+8,46302,Epithelial,Tumour epithelium S100A4,high,"S100A4, NARS, GATA3, DSP, TCIM, TMEM147, TACSTD2",
+9,23997,Epithelial,Tumour epithelium TCIM/DST,high,"TCIM, GATA3, TMEM147, DST, TACSTD2, DSP, EIF4EBP1",
+10,100949,Fibroblast,Fibroblast (POSTN/LUM/GJB2),med,"GJB2, POSTN, TCIM, LUM, CXCL12, PDGFRB, MMP2",
+11,27694,Epithelial,Tumour epithelium EIF4EBP1/TRAPPC3,high,"EIF4EBP1, TRAPPC3, GATA3, TMEM147, NARS, DSP, TACSTD2",
+12,3549,Epithelial,Myoepithelial/basal (KRT5/MYH11/KIT),high,"DST, KRT5, TACSTD2, SLC25A37, MYH11, KIT, SVIL",
+13,55723,Epithelial,Tumour epithelium NARS,high,"NARS, GATA3, DSP, TACSTD2, TMEM147, KRT8, FLNB",
+14,41685,Epithelial,Tumour epithelium KRT23/FASN,high,"TACSTD2, FASN, FLNB, S100A4, MDM2, KRT23, TMEM147",
+15,55618,Epithelial,Tumour epithelium CCPG1,high,"CCPG1, TACSTD2, TMEM147, DSP, GATA3, EIF4EBP1, NARS",

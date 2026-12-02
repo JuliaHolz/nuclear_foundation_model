@@ -1,0 +1,19 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,3792,VLMC,Vascular leptomeningeal/fibroblast (Igf2/Aldh1a2/Fmod),med,"Igf2, B2m, Aldh1a2, Ifitm3, Gsn, Fn1, Fmod",
+1,4225,Endothelial,Endothelial (Ly6a/Sox17/Fn1),med,"Ly6a, Fn1, B2m, Sparcl1, Sox17, Apoe, Cobll1",Pecam1/Cldn5 are in half A
+2,3666,Astrocyte,Astrocyte (Slc39a12/Hapln1/Id2),med,"Apoe, Sparcl1, Hapln1, Slc39a12, Id2, Gng12, Meis2",
+3,4580,Neuron-excitatory,Cortical excitatory (Slc17a7/Mef2c/Arc),high,"Mef2c, Arc, Slc17a7, Epha4, Bhlhe40, Necab1, Fhod3",
+4,4791,Neuron-excitatory,Excitatory (Slc17a7/Neurod6/Dkk3),high,"Dkk3, Slc17a7, Neurod6, Arc, Grik3, Dpy19l1, Mef2c",
+5,3669,Neuron-excitatory,Excitatory (Bhlhe22/Cpne6/Slc17a7),med,"Bhlhe22, 2010300C02Rik, Cpne6, Mef2c, Slc17a7, Dner, Nwd2",
+6,2610,Neuron-inhibitory,Inhibitory neuron (Gad1),high,"Gad1, Dner, Rab3b, Kcnmb2, Zfp536, Btbd11, Neto2",
+7,1841,Microglia,Microglia (P2ry12/Cx3cr1/Tmem119),high,"P2ry12, Cx3cr1, Ctsd, C1qb, Tmem119, Gpr34, Trem2",
+8,8409,Neuron-other,"Neuron, mixed (Vat1l/Nr2f2; Gad1 and Slc17a6 both weak)",low,"Vat1l, Dner, Tmem255a, Nr2f2, Gad1, Slc17a6, Btbd11",
+9,706,Oligodendrocyte,"Oligodendrocyte, low signal (Mbp/Plp1 weak)",low,"Mbp, Plp1, Cnp, Gatm, Opalin, Nme8",706 cells
+10,5266,Oligodendrocyte,Oligodendrocyte (Plp1/Cnp/Opalin/Sox10),high,"Plp1, Cnp, Gatm, Mbp, Cryab, Opalin, Sox10",
+11,4570,Oligodendrocyte,Oligodendrocyte (Plp1/Cnp/Opalin),high,"Plp1, Mbp, Cnp, Gatm, Igfbp5, Cryab, Opalin",
+12,1400,Ependymal,Ependymal/choroid-like (Cd24a/Igf2/Gsn),low,"Gsn, Igf2, Ctsd, Cd24a, Gns, Vat1l, Ppp1r1b",
+13,4590,Neuron-excitatory,Thalamic excitatory (Slc17a6/Ntng1/Prox1),med,"Slc17a6, Ntng1, Foxp2, Nell1, Prox1, Tmem163, Rnf152",
+14,616,Neuron-inhibitory,Inhibitory neuron (Meis2/Gad1/Foxp2),med,"Meis2, Gad1, Necab1, Foxp2, Vat1l, Cpne6, Grik3",
+15,1151,Neuron-excitatory,Hippocampal CA3-like (Neurod6/Cabp7/Cpne6),med,"Neurod6, Cpne6, Cabp7, Epha4, Slc17a7, Shisa6, Dkk3",
+16,1243,Neuron-excitatory,Hippocampal CA1-like (Fibcd1/Pou3f1/Neurod6),med,"Neurod6, 2010300C02Rik, Arhgap12, Cpne6, Fibcd1, Dkk3, Pou3f1",
+17,1517,Neuron-excitatory,Dentate gyrus granule (Prox1/Calb1/Bhlhe22),high,"Prox1, 2010300C02Rik, Bhlhe22, Epha4, Cpne6, Calb1, Bcl11b",

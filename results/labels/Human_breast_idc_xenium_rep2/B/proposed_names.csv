@@ -1,0 +1,23 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,83913,Myeloid,Myeloid (LYZ/CD14/FCER1G/CD4),high,"FCER1G, LYZ, CD4, CD14, PTPRC, CXCR4, CXCL16",
+1,44614,Fibroblast,Stromal/myofibroblast (ACTA2/SFRP4/MYLK) + FCER1G,low,"ACTA2, FCER1G, ENAH, SFRP4, MYLK, CRISPLD2, TCF4",fibroblast genes LUM/POSTN are in half A
+2,69579,Myeloid,Myeloid (FCER1G/CD14/C1QC) + ACTA2,med,"FCER1G, ACTA2, CD4, CD14, LYZ, PTPRC, C1QC",
+3,20568,Unresolved,Mixed (ACTA2 + weak CD3E/GZMA/TPSAB1),low,"ACTA2, SFRP4, CD3E, TPSAB1, GZMA, NCAM1, CCL5",
+4,38460,T cell,"T/NK, weak (CD3E/GZMA/CCL5/NKG7)",low,"CD3E, TPSAB1, GZMA, CCL5, CD69, KLRB1, NKG7",fold-changes ~1
+5,2592,Epithelial,Myoepithelial/basal (KRT14/KRT6B/SFRP1),high,"KRT14, SERPINA3, SFRP1, PTN, KRT6B, DSC2, KRT7",
+6,54679,Endothelial,Endothelial (VWF/PECAM1/ANGPT2) + ACTA2/MYLK,high,"ACTA2, MYLK, CAV1, VWF, PECAM1, ANGPT2, TCF4",
+7,9362,Fibroblast,Stromal (ENAH/ACTA2),low,"ENAH, ACTA2, SFRP4, CRISPLD2, CAV1, NCAM1, PTGDS",
+8,60617,Myeloid,Myeloid (FCER1G/LYZ/C1QC),high,"FCER1G, LYZ, CD4, PTPRC, CD14, CXCR4, C1QC",
+9,121538,Epithelial,Tumour epithelium (KRT7/FOXA1/ERBB2/CDH1/EPCAM),high,"KRT7, FOXA1, ERBB2, CDH1, S100A14, TPD52, EPCAM",
+10,5307,Epithelial,Tumour epithelium HMGA1/CLIC6,high,"CDH1, SRPK1, CLIC6, HMGA1, QARS, FOXA1, ERBB2",
+11,25432,Epithelial,Tumour epithelium SQLE/SEC11C,high,"CDH1, ERBB2, SEC11C, FOXA1, KRT7, SQLE, EPCAM",
+12,132557,Epithelial,Tumour epithelium TPD52/S100A14,med,"TPD52, FOXA1, S100A14, KRT7, ERBB2, CDH1, SCD",
+13,98183,Fibroblast,Stromal/myofibroblast (ACTA2/MYLK/SFRP4/RUNX1),med,"ACTA2, RUNX1, MYLK, ENAH, CRISPLD2, SFRP4, TCF4",
+14,2469,T cell,T/NK (KLRF1/CTLA4/GZMA),med,"CD3E, TPSAB1, CCL5, GZMA, KLRF1, CTLA4, ANKRD30A",2.5k cells
+15,85721,Epithelial,Tumour epithelium LDHB,high,"LDHB, FOXA1, EPCAM, CDH1, SQLE, ERBB2, SCD",
+16,1290,Myeloid,"Myeloid (FCER1G/C1QA), small",med,"FCER1G, LYZ, CD14, PTPRC, CD4, TPSAB1, C1QA",1.3k cells
+17,27,Unresolved,"Unresolved (27 cells, ACTA2)",low,ACTA2,
+18,19,Unresolved,Unresolved (19 cells),low,,too small for marker ranking
+19,18,Unresolved,Unresolved (18 cells),low,,too small for marker ranking
+20,19,Unresolved,Unresolved (19 cells),low,,too small for marker ranking
+21,392,Unresolved,"Mixed (FCER1G/ACTA2), small",low,"FCER1G, ACTA2, CD4, TPSAB1, CD14, CCL5, GZMA",392 cells

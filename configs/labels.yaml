@@ -1,0 +1,14 @@
+# Cell-type labelling of held-out sections (brief: Evaluation -> Cell-type labels). Same settings for every section.
+sections: [Human_heart_nondis_xenium, Mouse_brain_coronal_xenium_57, Human_tonsil_xenium_2, Human_breast_idc_xenium_rep2]
+halves: [A, B]            # cluster on half-A genes (evaluate on B), and vice versa; data/meta/gene_split.json
+min_counts: 10            # all cells with >= 10 counts over the whole panel (same rule as extraction); not only stored crops
+target_sum: 10000         # normalise to total over the half's genes x 1e4, then log1p
+scale: false          # PCA on log-normalised data; unit-variance scaling made rare-gene islands (heart A test)
+scale_clip: 10         # only used if scale: true
+n_pcs: 30
+n_neighbors: 15
+res_coarse: 0.3         # kept for reference; proposed coarse labels = lineage assigned to each fine cluster (proposed_names.csv)
+res_fine: 1.0             # subtypes
+seed: 0
+umap_max_cells: 200000    # UMAP on a random subsample (display only)
+markers_max_cells: 100000 # Wilcoxon marker ranking on a random subsample

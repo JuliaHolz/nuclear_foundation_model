@@ -1,0 +1,5 @@
+section,n,coarse_same_name,coarse_ARI,fine_ARI
+Human_heart_nondis_xenium,25726,0.547,0.203,0.091
+Mouse_brain_coronal_xenium_57,58642,0.679,0.637,0.474
+Human_tonsil_xenium_2,825469,0.498,0.216,0.16
+Human_breast_idc_xenium_rep2,857356,0.631,0.387,0.112

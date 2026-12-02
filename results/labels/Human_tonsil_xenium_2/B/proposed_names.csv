@@ -1,0 +1,23 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,71285,T cell,T cell GZMK/CTLA4 (CD3E/TRAC/CD28),high,"CD3E, TRAC, CD28, GZMK, CTLA4, CD27, NKG7",
+1,23188,T cell,T cell IL7R/SERPINB9,high,"IL7R, TRAC, SERPINB9, CD3E, CD28, CXCR4, GZMK",
+2,19852,T cell,T cell IL7R/CD69,high,"IL7R, CD3E, TRAC, CD28, CTLA4, GZMK, CD69",
+3,223,T cell,T cell NKG7+ (small),med,"CD3E, TRAC, NKG7, CTLA4, VWA5A, APOLD1, VCAN",223 cells
+4,18824,T cell,"Lymphoid, weak (CXCR4/TRAC)",low,"CXCR4, TRAC",
+5,27513,T cell,"Lymphoid, weak (TRAC only)",low,"TRAC, TCF15, INS",
+6,619,Unresolved,Mixed TRAC + stromal (FBLN1/SFRP4/ACTA2),low,"TRAC, FBLN1, INMT, SFRP4, CAVIN1, ACTA2, GPC3",619 cells
+7,92757,Plasma cell,Plasma cell (MZB1/TNFRSF17/CD27),high,"MZB1, CD27, PECAM1, TNFRSF17, TCF4, MDM2, FGL2",PECAM1 also high: unexplained
+8,139967,T cell,CD4 T (CD4/IL7R/CD28/GPR183),high,"IL7R, CD3E, TRAC, CD28, CD4, GPR183, CTLA4",
+9,19943,Fibroblast,"Stromal, weak (FBLN1/GPC3/SFRP4/MYH11)",low,"CAVIN1, FBLN1, GPC3, SRPX, CD34, MYH11, SFRP4",
+10,1191,Endothelial,Endothelial (PECAM1/CD34/EGFL7),high,"PECAM1, CAVIN1, CD34, EGFL7, CAV1, ADGRL4, RAPGEF3",
+11,59668,Endothelial,Endothelial (CD34/PECAM1/ADGRL4),high,"CAVIN1, PECAM1, CD34, TCF4, ADGRL4, TFPI, DST",60k cells: large
+12,61389,Epithelial,Squamous epithelium (EHF/CLCA2/SERPINB3/SOX2),high,"EHF, CLCA2, GPC1, ERBB2, SOX2, PTN, SERPINB3",
+13,29442,Unresolved,"Lymphoid, weak (CXCR4 only)",low,CXCR4,
+14,86530,Myeloid,Macrophage/DC (IRF8/MS4A6A/AIF1),high,"IRF8, MS4A6A, CD4, FGL2, AIF1, GLIPR1, SERPINB9",
+15,7905,Unresolved,Unresolved (BASP1),low,"BASP1, FBLN1, C15orf48, GPC3, SFRP4, KIT, MFAP5",
+16,6114,Unresolved,Mixed smooth-muscle/epithelial (ACTG2/EHF),low,"ACTG2, EHF, C15orf48, ALDH1A3, SERPINB3, CAVIN1, ACTA2",
+17,8858,Unresolved,Unresolved (SERPINB9),low,"SERPINB9, C15orf48, ALDH1A3, FBLN1, GPC3, SERPINB3, SRPX",
+18,146778,B cell,B cell (CD19/CD83/TCL1A/ADAM28),high,"CD19, CD83, BASP1, ADAM28, TCL1A, CXCR4, IRF8",
+19,18,Unresolved,Unresolved (18 cells),low,"CXCR4, COCH",
+20,3086,Mural,Smooth muscle (MYH11/ACTA2),med,"CAVIN1, GPC3, FBLN1, MYH11, ACTA2, SRPX, CD34",
+21,319,Endothelial,Endothelial (small),med,"PECAM1, TCF4, CD34, ADGRL4, CAVIN1, EGFL7, TFPI",319 cells

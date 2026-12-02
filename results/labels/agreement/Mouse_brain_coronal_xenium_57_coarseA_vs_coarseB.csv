@@ -1,0 +1,10 @@
+name,Astrocyte,Endothelial,Ependymal,Microglia,Neuron-excitatory,Neuron-inhibitory,Neuron-other,Oligodendrocyte,VLMC
+Astrocyte,2655,302,55,58,638,167,1724,1303,234
+Endothelial,177,3338,17,73,374,40,190,230,661
+Ependymal,25,46,1252,6,28,34,75,157,548
+Microglia,55,63,7,1569,84,22,63,133,60
+Neuron-excitatory,209,145,0,42,19021,502,221,527,24
+Neuron-inhibitory,38,47,3,12,387,2330,5611,189,16
+OPC,411,51,1,13,312,89,270,481,15
+Oligodendrocyte,47,110,18,23,691,35,221,7452,60
+VLMC,49,123,47,45,6,7,34,70,2174
