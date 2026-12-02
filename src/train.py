@@ -34,7 +34,7 @@ NO_DECAY = ("pos_embed", "cls_token", "mask_token", "bias", "log_theta")
 
 def git_hash():
     r = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
-    dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "src", "configs"], capture_output=True, text=True)
+    dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--untracked-files=no", "src", "configs"], capture_output=True, text=True)
     return r.stdout.strip() + ("-dirty" if dirty.stdout.strip() else "")
 
 
@@ -104,7 +104,7 @@ def validate(encoder, heads, data, device, seed, baseline=None, bs=512, full=Fal
     res = {}
     idx = data.val_idx
     agg = {k: [] for k in heads}
-    mae_base, per_panel, base_panel, preds, obs, panels = [], {}, {}, [], [], []
+    mae_base, mae_vis, per_panel, base_panel, preds, obs, panels = [], [], {}, {}, [], [], []
     for i in range(0, len(idx), bs):
         batch = data.batch(idx[i:i + bs], device)
         gen = torch.Generator().manual_seed(stable_seed(seed, "valmask", i))  # same masks at every validation
@@ -120,8 +120,17 @@ def validate(encoder, heads, data, device, seed, baseline=None, bs=512, full=Fal
                 hidden = torch.ones_like(fg)
                 hidden.scatter_(1, batch["_mae"]["keep_idx"], False)
                 w = (fg & hidden).float()
-                pp = ((t - t.mean(-1, keepdim=True)) ** 2).mean(-1)  # predict each patch's own mean intensity
-                mae_base.append(((pp * w).sum(1) / w.sum(1).clamp(min=1))[w.sum(1) > 0].cpu())
+                ok = w.sum(1) > 0
+                # oracle baseline: each hidden patch predicted by its own true mean intensity
+                pp = ((t - t.mean(-1, keepdim=True)) ** 2).mean(-1)
+                mae_base.append(((pp * w).sum(1) / w.sum(1).clamp(min=1))[ok].cpu())
+                # non-oracle baseline: every pixel of a hidden foreground patch predicted by the mean of the VISIBLE
+                # nucleus pixels of the same image (only information the model also has)
+                nuc = patchify(batch["masks"]["nucleus"], h.p) > 0
+                vis = (~hidden)[..., None] & nuc
+                vmean = (t * vis).sum((1, 2)) / vis.sum((1, 2)).clamp(min=1)
+                pv = ((t - vmean[:, None, None]) ** 2).mean(-1)
+                mae_vis.append(((pv * w).sum(1) / w.sum(1).clamp(min=1))[ok].cpu())
             if name == "expression":
                 e = batch["targets"]["expression"]
                 for pn in e["panel"].unique().tolist():
@@ -139,7 +148,8 @@ def validate(encoder, heads, data, device, seed, baseline=None, bs=512, full=Fal
     for name, v in agg.items():
         res[f"val_{name}"] = float(torch.cat(v).mean())
     if mae_base:
-        res["val_mae_patchmean_baseline"] = float(torch.cat(mae_base).mean())
+        res["val_mae_patchmean_oracle"] = float(torch.cat(mae_base).mean())
+        res["val_mae_visible_mean_baseline"] = float(torch.cat(mae_vis).mean())
     for pn, v in per_panel.items():
         pid = data.vocab.panel_ids[pn]
         res[f"val_nll_{pid}"] = float(torch.cat(v).mean())
@@ -268,14 +278,16 @@ def main():
     while step < total and elapsed < max_s and not stop["flag"]:
         t0 = time.time()
         gen = torch.Generator().manual_seed(stable_seed(cfg["seed"], "step", step))
-        batch = augment(data.batch(sampler.next(), device), gen)
+        batch = data.batch(sampler.next(), device)
+        if cfg.get("augment", True):
+            batch = augment(batch, gen)
         with torch.autocast("cuda", dtype=torch.bfloat16):
             outs = forward_losses(encoder, heads, batch, gen)
         loss, parts = 0.0, {}
         for name, (ps, valid, _) in outs.items():
             lk = (ps * valid).sum() / valid.sum().clamp(min=1)
             loss = loss + weights.get(name, 1.0) * lk
-            parts[f"loss_{name}"] = lk.item() if step % log_every == 0 else None
+            parts[f"loss_{name}"] = lk.item() if (step + 1) % log_every == 0 else None
         opt.zero_grad(set_to_none=True)
         loss.backward()
         gnorm = torch.nn.utils.clip_grad_norm_(list(encoder.parameters()) + list(heads.parameters()), o.get("clip", 3.0))
@@ -283,7 +295,6 @@ def main():
         sched.step()
         step += 1
         n_img += o["batch"]
-        torch.cuda.synchronize() if step % log_every == 0 else None
         elapsed += time.time() - t0
         if not torch.isfinite(loss):
             log(f"non-finite loss at step {step}; stopping")
