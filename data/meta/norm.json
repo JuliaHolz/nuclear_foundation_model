@@ -1,0 +1,65 @@
+{
+ "Human_breast_idc_xenium_rep1": {
+  "dapi": 2762
+ },
+ "Human_breast_idc_xenium_rep2": {
+  "dapi": 2568
+ },
+ "Human_heart_nondis_xenium": {
+  "dapi": 1701
+ },
+ "Human_kidney_xenium": {
+  "dapi": 3425
+ },
+ "Human_kidney_xenium_cancer": {
+  "dapi": 2535
+ },
+ "Human_liver_cancer_xenium": {
+  "dapi": 5116
+ },
+ "Human_liver_non_xenium": {
+  "dapi": 3767
+ },
+ "Human_lung_cancer_xenium": {
+  "dapi": 4536
+ },
+ "Human_lymph_node_xenium": {
+  "dapi": 3895
+ },
+ "Human_pancreas_xenium": {
+  "dapi": 3644
+ },
+ "Human_pancreatic_cancer_xenium": {
+  "dapi": 3278
+ },
+ "Human_skin_multi_xenium_1": {
+  "dapi": 3685
+ },
+ "Human_skin_multi_xenium_2": {
+  "dapi": 3098
+ },
+ "Human_tonsil_xenium_1": {
+  "dapi": 4976
+ },
+ "Human_tonsil_xenium_2": {
+  "dapi": 4631
+ },
+ "Mouse_brain_coronal_xenium_134": {
+  "dapi": 2776
+ },
+ "Mouse_brain_coronal_xenium_25": {
+  "dapi": 2723
+ },
+ "Mouse_brain_coronal_xenium_57": {
+  "dapi": 2767
+ },
+ "Mouse_brain_coronal_xenium_TgCRND8_179": {
+  "dapi": 2677
+ },
+ "Mouse_brain_coronal_xenium_TgCRND8_25": {
+  "dapi": 2754
+ },
+ "Mouse_brain_coronal_xenium_TgCRND8_57": {
+  "dapi": 2886
+ }
+}

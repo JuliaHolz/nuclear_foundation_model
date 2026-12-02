@@ -5,10 +5,9 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 
 ## CURRENT STATUS / HANDOFF
 
-**2026-12-02 (late afternoon).** All 21 tier-1 sections extracted (with `dapi_stretched`). Load-time filters fixed in
-`configs/data.yaml` (area ≥ 8 µm², dapi_stretched ≥ 0.15; `src/filters.py`). Retention per section: `results/extract/filter_retention.csv`.
-Next: panels / gene vocabulary (`panels.json`, `gene_vocab.json`, merge `norm.json`), then dataset/encoder/heads and the
-1,000-nucleus overfit smoke test.
+**2026-12-02 (evening).** Panels defined (`src/panels.py` → `data/meta/panels.json`, `gene_vocab.json`, `norm.json`;
+`sections.csv` panel_id/n_cells/pixel size/XOA version/DAPI file filled for tier 1). Next: `src/dataset.py`, `src/encoder.py`,
+heads, `train.py`; smoke test = overfit both models on 1,000 nuclei.
 
 ## Required checks (deferred until their inputs exist)
 - [ ] **Exclusion by cell type** (student, 2026-12-02): once held-out sections have coarse and fine labels, report the fraction
@@ -173,6 +172,17 @@ Next: panels / gene vocabulary (`panels.json`, `gene_vocab.json`, merge `norm.js
   as is: they seem a small share, and both models see them equally.
 - Panel sizes from the feature files: mouse brain 347, breast 280, liver cancer and pancreatic cancer 474, all other human
   multi-tissue 377.
+
+### Panels and gene vocabulary (`src/panels.py`, 2026-12-02) — [AI]
+- A panel = the exact gene set of a section's 'Gene Expression' features. Tier 1 has 4 panels: P0 human 280 (breast rep1/rep2,
+  "Xenium Human Breast GEX"); P1 human 377 (11 multi-tissue sections); P2 human 474 (liver cancer, pancreatic cancer,
+  "Multi-Tissue + Add-on"); P3 mouse 347 (6 AD time-course sections, "Mouse_Brain_With_Addon", 248 predesigned + 99 custom).
+- P1 ⊂ P2 (P2 = P1 + 97 add-on genes). Breast shares 131 genes with P1 and 137 with P2. Human vocabulary 617 genes, mouse 347,
+  kept separate (brief).
+- The 5 `gene_panel.json` md5 groups seen at download collapse to 4 gene sets: the two P1 groups differ only in metadata
+  (XOA panel name "Human Multi-Tissue and Cancer Gene Expression" vs "Xenium Human Multi-Tissue and Cancer Gene Expression").
+  The brief's expectation of one 377-gene panel for all 13 multi-tissue sections was wrong: 2 of them use the 474-gene add-on panel.
+- Checks: no duplicate gene names; no control-like names (blank, negcontrol, unassigned, …) among the genes.
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
