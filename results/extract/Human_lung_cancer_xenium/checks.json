@@ -1,0 +1,25 @@
+{
+ "n": 100000,
+ "row sums == total_counts_cell": true,
+ "min total counts": 10,
+ "frac (cell,gene) with nucleus > cell counts": 0.0,
+ "median nucleus/cell count fraction": 0.4230769230769231,
+ "pixels outside mask all zero": true,
+ "frac in-mask pixels saturated (255)": 0.00487580543467675,
+ "median mask area um2 (crop, dilated)": 39.811862244897966,
+ "median mask area um2 (native, undilated)": 32.7834358215332,
+ "median XOA nucleus_area um2": 32.78343963623047,
+ "mask touches crop edge": 46,
+ "funnel": {
+  "cells": 150365,
+  "has_nucleus": 150365,
+  "counts>=min": 148925,
+  "R<=R_max": 148884,
+  "eligible": 147446,
+  "candidates": 102200,
+  "edge": 29,
+  "no_mask": 0,
+  "stored": 100000,
+  "mask_touches_crop_edge": 46
+ }
+}
