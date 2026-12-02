@@ -186,6 +186,22 @@ cached; no jobs running; no notes file. It keeps progress in `scratch/celltyping
   The brief's expectation of one 377-gene panel for all 13 multi-tissue sections was wrong: 2 of them use the 474-gene add-on panel.
 - Checks: no duplicate gene names; no control-like names (blank, negcontrol, unassigned, …) among the genes.
 
+### Model code and smoke test (2026-12-02, session 2) — [AI] wrote all model code
+- `src/dataset.py`, `src/encoder.py`, `src/heads/{mae,expression}.py`, `src/train.py`, `slurm/train.sbatch` (commit d416765 and
+  later). Expression index space: human genes 0–616, mouse 617–963 (separate embeddings). Validation: 2% per section by whole 200 µm
+  blocks. Same AdamW betas (0.9, 0.95) and grad clip 3.0 for both models (symmetry; brief gives lr/wd/batch only). Weight decay is not
+  applied to biases, norms, position/CLS/mask tokens, the per-panel intercepts or the log-dispersions.
+- Parameter counts: encoder 21.4M; MAE decoder 3.3M; expression head 0.58M (below the brief's ~1–1.5M estimate because the
+  vocabulary is 964 genes: MLP 0.33M + gene embeddings 0.25M + per-panel intercept/dispersion tables).
+- Smoke test 1 (1,000 nuclei, augmentation on, 1,500 steps, lr 5e-4, L40S): no errors, no NaNs, gradient norms 0.04–0.24. On
+  training cells, expression NLL vs intercept-only vs noise floor (μ = observed counts): P0 0.509 / 0.577 / 0.356, P1 0.374 / 0.432 /
+  0.274, P3 0.695 / 0.799 / 0.539, so it learns from the image but does not memorise. MAE 0.0131 vs per-patch-mean oracle 0.0116.
+  Bugs found: per-head losses were never logged (off-by-one), fixed; GPU utilisation was missing (installed nvidia-ml-py).
+- [Student] Pilot check 2 (MAE baseline): use the **fair (non-oracle) baseline**, which predicts each hidden foreground patch as
+  the mean of the image's visible nucleus pixels. The brief's "each patch's mean intensity", taken literally, is an oracle (it is given
+  the hidden patch's true mean); it is reported alongside as `val_mae_patchmean_oracle`.
+- Smoke test 2 (no augmentation, 5,000 steps) running to check that both pipelines can overfit.
+
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
 - [x] Scheduler: Slurm (see Setup). Storage quota for crops: estimate after the first extraction.
