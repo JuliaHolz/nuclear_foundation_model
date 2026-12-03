@@ -325,6 +325,7 @@ def main():
         sched.step()
         step += 1
         n_img += o["batch"]
+        torch.cuda.synchronize()  # CUDA is asynchronous: without this, elapsed counts only CPU launch time (pilot_mae logged 0.27 h for ~1 h)
         elapsed += time.time() - t0
         if not torch.isfinite(loss):
             log(f"non-finite loss at step {step}; stopping")
