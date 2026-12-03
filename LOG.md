@@ -361,3 +361,10 @@ The mit_normal_gpu chains (31423568… / 31423574…, submitted 22:44) were stil
 - **The same code works on another node.** full_expr job 31434413 (node4803, same git 8f9b5ae, same files) finished the same loading in 33 min and is training normally: step 99,000 at 04:48, 6,470 img/s on H200, loss 0.55 → 0.45.
 - **Action.** Treated as a node- or job-specific hang. Cancelled 31434410; it had not reached a training step, so nothing was lost. The chain's next job, 31434411, now starts and excludes node4802. Added a new final chain job, 31452410 (also excluding node4802). No code or config change.
 - **Follow-up.** If the hang happens again on another node, add per-section progress logging to pass 2 of the loader and investigate (the next suspects are page-fault and transparent-hugepage stalls when filling the large preallocated arrays).
+
+### 2026-12-03 05:35 [AI] full_mae: preemptions and a CUDA init failure on node3101
+- **Two preemptions.** Job 31434411 ran on node3101 and was preempted twice while loading (04:53–04:58 and 05:03–05:04).
+- **Third start, then failure.** On its third start (05:20) the loader finished in 9 min (9,040,713 train / 192,324 val). It then failed with `RuntimeError: Unexpected error from cudaGetDeviceCount() ... Error 919` when the model was moved to the GPU.
+- **Likely a node problem.** node3101 runs driver 620.70.06. The working full_expr node (node4803) and node4802 run driver 595.112.07. The env has torch 2.15.0+cu132.
+- **Action.** Treated as a node problem. The next chain job, 31452410, now excludes node4802 and node3101, and a spare job, 31454812, is chained behind it. No code or config change. No MAE training step has been taken yet.
+- **Expression run unaffected.** full_expr validation at step 130,000: val_expression 0.4291. The model's NLL is below the per-panel intercept baseline on every panel.
