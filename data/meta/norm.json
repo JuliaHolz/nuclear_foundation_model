@@ -1,9 +1,54 @@
 {
+ "Human_bone_marrow_xenium_1": {
+  "dapi": 2763
+ },
+ "Human_bone_marrow_xenium_2": {
+  "dapi": 1933
+ },
+ "Human_bone_marrow_xenium_3": {
+  "dapi": 3710
+ },
+ "Human_brain_cancer_xenium": {
+  "dapi": 4435
+ },
+ "Human_brain_xenium_alzheimer": {
+  "dapi": 3775
+ },
+ "Human_brain_xenium_glioblastoma": {
+  "dapi": 2789
+ },
+ "Human_brain_xenium_healthy": {
+  "dapi": 3339
+ },
+ "Human_breast_ILC_pre_xenium": {
+  "dapi": 2029
+ },
+ "Human_breast_custom_xenium_IDC": {
+  "dapi": 2571
+ },
+ "Human_breast_custom_xenium_ILC": {
+  "dapi": 1961
+ },
  "Human_breast_idc_xenium_rep1": {
   "dapi": 2762
  },
  "Human_breast_idc_xenium_rep2": {
   "dapi": 2568
+ },
+ "Human_colon_cancer_xenium": {
+  "dapi": 4940
+ },
+ "Human_colon_cancer_xenium_add": {
+  "dapi": 3660
+ },
+ "Human_colon_xenium": {
+  "dapi": 5254
+ },
+ "Human_colon_xenium_add": {
+  "dapi": 4696
+ },
+ "Human_colorectal_cancer_xenium": {
+  "dapi": 4102
  },
  "Human_heart_nondis_xenium": {
   "dapi": 1701
@@ -20,11 +65,29 @@
  "Human_liver_non_xenium": {
   "dapi": 3767
  },
+ "Human_lung_cancer_seg_xenium": {
+  "dapi": 5189
+ },
  "Human_lung_cancer_xenium": {
   "dapi": 4536
  },
+ "Human_lung_cancer_xenium_add": {
+  "dapi": 3876
+ },
+ "Human_lung_xenium_cancer": {
+  "dapi": 2803
+ },
+ "Human_lung_xenium_non": {
+  "dapi": 3860
+ },
  "Human_lymph_node_xenium": {
   "dapi": 3895
+ },
+ "Human_ovarian_cancer_xenium": {
+  "dapi": 4751
+ },
+ "Human_pancreas_seg_xenium": {
+  "dapi": 3488
  },
  "Human_pancreas_xenium": {
   "dapi": 3644
@@ -32,17 +95,35 @@
  "Human_pancreatic_cancer_xenium": {
   "dapi": 3278
  },
+ "Human_pancreatic_ductal_adenocarcinoma_xenium": {
+  "dapi": 4583
+ },
  "Human_skin_multi_xenium_1": {
   "dapi": 3685
  },
  "Human_skin_multi_xenium_2": {
   "dapi": 3098
  },
+ "Human_skin_xenium": {
+  "dapi": 2381
+ },
+ "Human_skin_xenium_add": {
+  "dapi": 3695
+ },
  "Human_tonsil_xenium_1": {
   "dapi": 4976
  },
  "Human_tonsil_xenium_2": {
   "dapi": 4631
+ },
+ "Mouse_bone_xenium_1": {
+  "dapi": 7016
+ },
+ "Mouse_bone_xenium_2": {
+  "dapi": 6673
+ },
+ "Mouse_bone_xenium_3": {
+  "dapi": 5538
  },
  "Mouse_brain_coronal_xenium_134": {
   "dapi": 2776
@@ -61,5 +142,23 @@
  },
  "Mouse_brain_coronal_xenium_TgCRND8_57": {
   "dapi": 2886
+ },
+ "Mouse_brain_xenium": {
+  "dapi": 2294
+ },
+ "Mouse_brain_xenium_rep1": {
+  "dapi": 4510
+ },
+ "Mouse_brain_xenium_rep2": {
+  "dapi": 4161
+ },
+ "Mouse_brain_xenium_rep3": {
+  "dapi": 4385
+ },
+ "Mouse_colon_xenium": {
+  "dapi": 6528
+ },
+ "Mouse_pup_xenium": {
+  "dapi": 8042
  }
 }

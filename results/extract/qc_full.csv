@@ -1,0 +1,51 @@
+section,tier,h5,n_cells,n_stored,n_pass,frac_pass,norm_dapi,cap,dapi_file,panel,sw,git,species,prefix_100k_identical,pass_frac_ok,norm_ok,cap_ok,ok
+Human_breast_idc_xenium_rep1,1,True,892966,400000,371158,0.9279,2762.0,400000,morphology_focus.ome.tif (level 0),Xenium Human Breast GEX,xenium-1.0.2,fe2c155,human,True,True,True,True,True
+Human_kidney_xenium,1,True,97560,93079,87251,0.9374,3425.0,400000,morphology_focus.ome.tif (level 0),Human Multi-Tissue and Cancer Gene Expression,xenium-1.5.0.3,4d0d94d,human,True,True,True,True,True
+Human_kidney_xenium_cancer,1,True,56510,55176,51745,0.9378,2535.0,400000,morphology_focus.ome.tif (level 0),Human Multi-Tissue and Cancer Gene Expression,xenium-1.5.0.3,4d0d94d,human,True,True,True,True,True
+Human_liver_cancer_xenium,1,True,162628,161996,151865,0.9375,5116.0,400000,morphology_focus.ome.tif (level 0),Xenium Human Multi-Tissue + Add-on Gene Expression,xenium-1.9.0.1,4d0d94d,human,True,True,True,True,True
+Human_liver_non_xenium,1,True,239271,236873,216931,0.9158,3767.0,400000,morphology_focus.ome.tif (level 0),Xenium Human Multi-Tissue and Cancer Gene Expression,xenium-1.9.0.1,fe2c155,human,True,True,True,True,True
+Human_lung_cancer_xenium,1,True,150365,147396,135285,0.9178,4536.0,400000,morphology_focus.ome.tif (level 0),Human Multi-Tissue and Cancer Gene Expression,xenium-1.5.0.3,4d0d94d,human,True,True,True,True,True
+Human_lymph_node_xenium,1,True,377985,372205,351483,0.9443,3895.0,400000,morphology_focus.ome.tif (level 0),Human Multi-Tissue and Cancer Gene Expression,xenium-1.5.0.3,fe2c155,human,True,True,True,True,True
+Human_pancreas_xenium,1,True,103901,103675,97623,0.9416,3644.0,400000,morphology_focus.ome.tif (level 0),Human Multi-Tissue and Cancer Gene Expression,xenium-1.5.0.3,4d0d94d,human,True,True,True,True,True
+Human_pancreatic_cancer_xenium,1,True,190965,190264,172112,0.9046,3278.0,400000,morphology_focus.ome.tif (level 0),Xenium Human Multi-Tissue + Add-on Gene Expression,xenium-1.6.0.8,4d0d94d,human,True,True,True,True,True
+Human_skin_multi_xenium_1,1,True,68476,45794,41594,0.9083,3685.0,400000,morphology_focus.ome.tif (level 0),Xenium Human Multi-Tissue and Cancer Gene Expression,xenium-1.9.0.1,4d0d94d,human,True,True,True,True,True
+Human_skin_multi_xenium_2,1,True,90106,63852,60114,0.9415,3098.0,400000,morphology_focus.ome.tif (level 0),Xenium Human Multi-Tissue and Cancer Gene Expression,xenium-1.9.0.1,4d0d94d,human,True,True,True,True,True
+Human_tonsil_xenium_1,1,True,1349620,400000,381792,0.9545,4976.0,400000,morphology_focus.ome.tif (level 0),Xenium Human Multi-Tissue and Cancer Gene Expression,xenium-1.9.0.1,fe2c155,human,True,True,True,True,True
+Mouse_brain_coronal_xenium_134,1,True,59935,59071,51646,0.8743,2776.0,400000,morphology_focus.ome.tif (level 0),Mouse_Brain_With_Addon,xenium-1.4.0.1,4d0d94d,mouse,True,True,True,True,True
+Mouse_brain_coronal_xenium_25,1,True,58231,58167,51486,0.8851,2723.0,400000,morphology_focus.ome.tif (level 0),Mouse_Brain_With_Addon,xenium-1.4.0.1,4d0d94d,mouse,True,True,True,True,True
+Mouse_brain_coronal_xenium_TgCRND8_179,1,True,62268,60009,52158,0.8692,2677.0,400000,morphology_focus.ome.tif (level 0),Mouse_Brain_With_Addon,xenium-1.4.0.1,4d0d94d,mouse,True,True,True,True,True
+Mouse_brain_coronal_xenium_TgCRND8_25,1,True,53913,53596,47356,0.8836,2754.0,400000,morphology_focus.ome.tif (level 0),Mouse_Brain_With_Addon,xenium-1.4.0.1,4d0d94d,mouse,True,True,True,True,True
+Mouse_brain_coronal_xenium_TgCRND8_57,1,True,58682,58426,50571,0.8656,2886.0,400000,morphology_focus.ome.tif (level 0),Mouse_Brain_With_Addon,xenium-1.4.0.1,4d0d94d,mouse,True,True,True,True,True
+Human_bone_marrow_xenium_1,2,True,225906,206201,201931,0.9793,2763.0,400000,morphology_focus.ome.tif (level 0),Xenium Human Bone Add-on Gene Expression,xenium-1.9.0.1,fe2c155,human,,True,True,True,True
+Human_bone_marrow_xenium_2,2,True,84518,30882,29652,0.9602,1933.0,400000,morphology_focus.ome.tif (level 0),Xenium Human Bone Add-on Gene Expression,xenium-1.9.0.1,4d0d94d,human,,True,True,True,True
+Human_bone_marrow_xenium_3,2,True,33801,19840,16463,0.8298,3710.0,400000,morphology_focus.ome.tif (level 0),Xenium Human Bone Add-on Gene Expression,xenium-1.9.0.1,4d0d94d,human,,True,True,True,True
+Human_brain_cancer_xenium,2,True,816769,400000,381613,0.954,4435.0,400000,morphology_focus/morphology_focus_0000.ome.tif (level 0; OME channel 0 'DAPI'),Xenium Human Immuno-Oncology Add-on B Gene Expression,xenium-2.0.0.10,b2557bb,human,,True,True,True,True
+Human_brain_xenium_alzheimer,2,True,44955,44942,40914,0.9104,3775.0,400000,morphology_focus.ome.tif (level 0),R&D Panel,xenium-1.3.0.5,c7a4172,human,,True,True,True,True
+Human_brain_xenium_glioblastoma,2,True,40887,40627,38144,0.9389,2789.0,400000,morphology_focus.ome.tif (level 0),R&D Panel,xenium-1.3.0.5,fe2c155,human,,True,True,True,True
+Human_brain_xenium_healthy,2,True,24406,24340,22519,0.9252,3339.0,400000,morphology_focus.ome.tif (level 0),R&D Panel,xenium-1.3.0.5,4d0d94d,human,,True,True,True,True
+Human_breast_ILC_pre_xenium,2,True,356746,354504,335317,0.9459,2029.0,400000,morphology_focus.ome.tif (level 0),Xenium Human Breast GEX,xenium-1.0.2,fe2c155,human,,True,True,True,True
+Human_breast_custom_xenium_IDC,2,True,574527,400000,375232,0.9381,2571.0,400000,morphology_focus.ome.tif (level 0),hBreast_v1_AddOn100g,xenium-1.0.2,fe2c155,human,,True,True,True,True
+Human_breast_custom_xenium_ILC,2,True,365604,364141,343141,0.9423,1961.0,400000,morphology_focus.ome.tif (level 0),hBreast_v1_AddOn100g,xenium-1.0.2,fe2c155,human,,True,True,True,True
+Human_colon_cancer_xenium,2,True,647524,400000,371248,0.9281,4940.0,400000,morphology_focus.ome.tif (level 0),Xenium Human Colon Gene Expression,xenium-1.6.0.7,fe2c155,human,,True,True,True,True
+Human_colon_cancer_xenium_add,2,True,587115,400000,369439,0.9236,3660.0,400000,morphology_focus.ome.tif (level 0),Human Colon Add-On,xenium-1.6.0.7,fe2c155,human,,True,True,True,True
+Human_colon_xenium,2,True,270984,262224,244573,0.9327,5254.0,400000,morphology_focus.ome.tif (level 0),Xenium Human Colon Gene Expression,xenium-1.6.0.7,fe2c155,human,,True,True,True,True
+Human_colon_xenium_add,2,True,275822,272778,251617,0.9224,4696.0,400000,morphology_focus.ome.tif (level 0),Human Colon Add-On,xenium-1.6.0.7,fe2c155,human,,True,True,True,True
+Human_colorectal_cancer_xenium,2,True,388175,378450,348156,0.92,4102.0,400000,morphology_focus/morphology_focus_0000.ome.tif (level 0; OME channel 'DAPI'),Xenium Human Immuno-Oncology Add-on A Gene Expression,xenium-2.0.0.10,fe2c155,human,,True,True,True,True
+Human_lung_cancer_seg_xenium,2,True,162254,141263,134888,0.9549,5189.0,400000,morphology_focus/morphology_focus_0000.ome.tif (level 0; OME channel 0 'DAPI'),Xenium Human Multi-Tissue and Cancer Gene Expression,xenium-2.0.0.6-35-ga7e17149a,b2557bb,human,,True,True,True,True
+Human_lung_cancer_xenium_add,2,True,161000,158107,145746,0.9218,3876.0,400000,morphology_focus/morphology_focus_0000.ome.tif (level 0; OME channel 'DAPI'),Xenium Human Immuno-Oncology Add-on A Gene Expression,xenium-2.0.0.10,fe2c155,human,,True,True,True,True
+Human_lung_xenium_cancer,2,True,531165,400000,365082,0.9127,2803.0,400000,morphology_focus.ome.tif (level 0),R&D Panel,xenium-1.3.0.5,fe2c155,human,,True,True,True,True
+Human_lung_xenium_non,2,True,295883,292838,266460,0.9099,3860.0,400000,morphology_focus.ome.tif (level 0),R&D Panel,xenium-1.3.0.5,fe2c155,human,,True,True,True,True
+Human_ovarian_cancer_xenium,2,True,247636,237321,225452,0.95,4751.0,400000,morphology_focus/morphology_focus_0000.ome.tif (level 0; OME channel 'DAPI'),Xenium Human Immuno-Oncology Add-on A Gene Expression,xenium-2.0.0.10,fe2c155,human,,True,True,True,True
+Human_pancreas_seg_xenium,2,True,140702,113424,107373,0.9467,3488.0,400000,morphology_focus/morphology_focus_0000.ome.tif (level 0; OME channel 0 'DAPI'),Xenium Human Multi-Tissue and Cancer Gene Expression,xenium-2.0.0.10,b2557bb,human,,True,True,True,True
+Human_pancreatic_ductal_adenocarcinoma_xenium,2,True,235099,219346,191629,0.8736,4583.0,400000,morphology_focus/morphology_focus_0000.ome.tif (level 0; OME channel 'DAPI'),Xenium Human Immuno-Oncology Profiling,xenium-2.0.0.10,fe2c155,human,,True,True,True,True
+Human_skin_xenium,2,True,106980,105309,100706,0.9563,2381.0,400000,morphology_focus.ome.tif (level 0),Xenium Human Skin Gene Expression,xenium-1.6.0.8,4d0d94d,human,,True,True,True,True
+Human_skin_xenium_add,2,True,87499,87387,80644,0.9228,3695.0,400000,morphology_focus.ome.tif (level 0),Human Melanoma Add-on,xenium-1.7.0.2,fe2c155,human,,True,True,True,True
+Mouse_bone_xenium_1,2,True,253560,248072,225389,0.9086,7016.0,400000,morphology_focus.ome.tif (level 0),Xenium Mouse Bone Add-on Gene Expression,xenium-1.9.0.1,fe2c155,mouse,,True,True,True,True
+Mouse_bone_xenium_2,2,True,348141,344505,313164,0.909,6673.0,400000,morphology_focus.ome.tif (level 0),Xenium Mouse Bone Add-on Gene Expression,xenium-1.9.0.1,fe2c155,mouse,,True,True,True,True
+Mouse_bone_xenium_3,2,True,247876,245280,225517,0.9194,5538.0,400000,morphology_focus.ome.tif (level 0),Xenium Mouse Bone Add-on Gene Expression,xenium-1.9.0.1,fe2c155,mouse,,True,True,True,True
+Mouse_brain_xenium,2,True,130870,130344,121592,0.9329,2294.0,400000,morphology_focus.ome.tif (level 0),Xenium Mouse Brain GEX,xenium-1.0.2,4d0d94d,mouse,,True,True,True,True
+Mouse_brain_xenium_rep1,2,True,162033,161749,147713,0.9132,4510.0,400000,morphology_focus.ome.tif (level 0),Xenium Mouse Brain GEX,xenium-1.0.2,fe2c155,mouse,,True,True,True,True
+Mouse_brain_xenium_rep2,2,True,154654,154370,140623,0.9109,4161.0,400000,morphology_focus.ome.tif (level 0),Xenium Mouse Brain GEX,xenium-1.0.2,fe2c155,mouse,,True,True,True,True
+Mouse_brain_xenium_rep3,2,True,158047,157796,143492,0.9094,4385.0,400000,morphology_focus.ome.tif (level 0),Xenium Mouse Brain GEX,xenium-1.0.2,fe2c155,mouse,,True,True,True,True
+Mouse_colon_xenium,2,True,219797,194880,184545,0.947,6528.0,400000,morphology_focus/morphology_focus_0000.ome.tif (level 0; OME channel 0 'DAPI'),Xenium Mouse Tissue Atlassing Gene Expression,xenium-2.0.0.10,b2557bb,mouse,,True,True,True,True
+Mouse_pup_xenium,2,True,1355849,400000,370893,0.9272,8042.0,400000,morphology_focus.ome.tif (level 0),Xenium Mouse Tissue Atlassing Panel,xenium-1.6.0.5,b2557bb,mouse,,True,True,True,True
