@@ -311,6 +311,14 @@ finish (`scripts/pilot_probe.py`), then the ⛔ pilot table.
   a way that suggests a pipeline bug (rather than one bad section), stop and wait for the student.
 - [AI] Queue rule: if a mit_normal_gpu training job has not started within 2 h of submission, cancel it and resubmit the
   run to mit_preemptable.
+- [AI] Surprise (overnight): all XOA 2.0 extractions failed at first: their cells.zarr is format v6, with no `seg_mask_value`;
+  nucleus polygons are a separate list (`polygon_sets/0`, with `cell_index`), so a cell can have 0, 1 or several nuclei (pancreas
+  multimodal: 4,171 / 131,826 / 4,654 of 140,702 cells). Convention checked empirically, not assumed (`scratch/zarr6/probe.py`):
+  masks/0 label = nucleus index + 1 = `label_id` in nucleus_boundaries.parquet on 300/300 random nuclei (cell index + 1: 0/300).
+  **Decision [AI], within the brief's "one nucleus per crop":** in v6 sections only cells with exactly one nucleus are eligible
+  (new funnel step `single_nucleus`; ~3% of cells in pancreas). Polygons of multi-nucleus cells would otherwise be merged into one
+  shape by polygon_stats. Extraction now also checks label_id == nucleus index + 1 on every polygon row. v4/v5 sections unaffected
+  (all cells count as single-nucleus). Commit c7a4172; the 6 failed sections were resubmitted.
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
