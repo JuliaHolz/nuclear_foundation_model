@@ -274,6 +274,24 @@ finish (`scripts/pilot_probe.py`), then the ⛔ pilot table.
   keyed by it); new gene sets get the next ids. Rerun on Tier 1 gives an identical panels.json; tested on a copy with swapped ids
   and one panel treated as new (ids followed the old file; the new panel got the next id). gene_vocab.json stays the sorted union, so
   vocabulary indices will shift when Tier 2 adds genes (pilot expression heads only; encoders unaffected).
+- [AI] Tier 2 bundle metadata (experiment.xenium read from each zip; `scratch/tier2/peek.jsonl`, member lists in
+  `data/meta/zip_members/tier2/`): 33 bundles readable by range. Two (mFemur formic acid, mFemur EDTA) could not be: a range request
+  near the end of an uncached CDN object returns no bytes until the CDN has pulled the whole file (start-of-file ranges return in
+  0.1 s). Those two are downloaded whole (`slurm/fetch_full.sbatch`; zips kept in data/raw/<section>/full/) and the needed members
+  extracted locally with CRC checks.
+- **Breast duplicate:** the 1.0.2 and 1.3.0 `Xenium_V1_FFPE_Human_Breast_IDC_With_Addon` bundles are the same section (slide 0002807,
+  same run, region and area to 0.001%; QC nearly identical: median transcripts/cell 123 vs 119, Q20 decoded 0.794 vs 0.779).
+  [Student] keep the **1.0.2** bundle as Human_breast_custom_xenium_IDC; Human_breast_add_on_xenium excluded (sections.csv tier =
+  excluded). Reason: same pipeline version as both Tier 1 breast sections, including held-out rep2. Which Table S3 name each bundle
+  belongs to is inferred (1.0.2 folder = the page that also holds the 1.0.2 ILC add-on), not verified.
+  The extra pre-designed `Xenium_V1_FFPE_Human_Breast_IDC` bundle in the commands file is a different slide (0002429), not in Table
+  S3, so not used. Held-out breast rep2 is slide 0002169 (run "large sections"): no Tier 2 slide is the held-out section.
+- [AI] Mapping: `scripts/map_urls.py` (tier 2 entries, version-qualified keys) -> `data/meta/url_map_tier2.csv`; download_urls filled
+  for 33 tier-2 rows of sections.csv. Fetch: 8 parallel groups (`slurm/fetch_group.sbatch`, ~8 GB each, 68 GB of members) + the two
+  whole bundles (30 GB).
+- [AI] XOA 2.0 bundles (8 sections) store focus images as morphology_focus/morphology_focus_NNNN.ome.tif, one per channel.
+  `extract.find_dapi` uses channel 0000 only if its OME channel name says DAPI (10x documents 0000 = DAPI; checked, not assumed);
+  the description is stored in the h5 attrs `dapi_file`.
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).

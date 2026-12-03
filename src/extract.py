@@ -129,6 +129,24 @@ def open_image(path):
     return tifffile.imread(path, level=0)
 
 
+def find_dapi(raw):
+    """DAPI focus image of a bundle -> (path, description). XOA 1.x: morphology_focus.ome.tif (DAPI only). XOA >= 2.0:
+    morphology_focus/morphology_focus_NNNN.ome.tif, one file per channel; the file used must say DAPI in its OME
+    channel name (10x documents channel 0000 as DAPI; checked here rather than assumed)."""
+    p1 = os.path.join(raw, "morphology_focus.ome.tif")
+    if os.path.exists(p1):
+        return p1, "morphology_focus.ome.tif (level 0)"
+    p2 = os.path.join(raw, "morphology_focus", "morphology_focus_0000.ome.tif")
+    if not os.path.exists(p2):
+        raise FileNotFoundError(f"no DAPI focus image in {raw}")
+    import re
+    with tifffile.TiffFile(p2) as t:
+        names = re.findall(r'<Channel [^>]*Name="([^"]*)"', t.ome_metadata or "")
+    if len(names) != 1 or "dapi" not in names[0].lower():
+        raise ValueError(f"{p2}: OME channel names {names}, expected exactly one DAPI channel")
+    return p2, f"morphology_focus/morphology_focus_0000.ome.tif (level 0; OME channel '{names[0]}')"
+
+
 def strips(height, rows):
     for y0 in range(0, height, rows):
         yield y0, min(height, y0 + rows)
@@ -234,7 +252,9 @@ def main():
     cap = args.max or (None if role.startswith("heldout") else cfg["max_nuclei_train"])
     cand = order if cap is None else order[: int(cap * 1.02) + 200]  # spare for edge / mask failures
 
-    img_z = open_image(os.path.join(raw, "morphology_focus.ome.tif"))
+    dapi_path, dapi_desc = find_dapi(raw)
+    log(f"DAPI: {dapi_desc}")
+    img_z = open_image(dapi_path)
     if img_z.shape != mask_z.shape:
         raise ValueError(f"image {img_z.shape} != mask {mask_z.shape}")
     H, W = img_z.shape
@@ -340,7 +360,7 @@ def main():
             "panel_hash": hashlib.sha1(gl.encode()).hexdigest()[:12], "n_genes": G,
             "excluded_feature_types": json.dumps(other_types),
             "pixel_size_um": px, "software": exp.get("analysis_sw_version", ""), "panel_name": exp.get("panel_name", ""),
-            "dapi_file": "morphology_focus.ome.tif (level 0)", "channels_available": json.dumps(["dapi"]),
+            "dapi_file": dapi_desc, "channels_available": json.dumps(["dapi"]),
             "norm_dapi": scale, "norm_percentile": cfg["norm_percentile"], "config": json.dumps(cfg),
             "seed": section_seed(cfg["seed"], sec), "funnel": json.dumps(funnel), "git": git_hash(),
             "created": time.strftime("%Y-%m-%dT%H:%M:%S")})
