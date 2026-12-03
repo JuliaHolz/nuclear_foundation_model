@@ -319,6 +319,12 @@ finish (`scripts/pilot_probe.py`), then the ⛔ pilot table.
   (new funnel step `single_nucleus`; ~3% of cells in pancreas). Polygons of multi-nucleus cells would otherwise be merged into one
   shape by polygon_stats. Extraction now also checks label_id == nucleus index + 1 on every polygon row. v4/v5 sections unaffected
   (all cells count as single-nucleus). Commit c7a4172; the 6 failed sections were resubmitted.
+- [AI] Second fix (a8c3e7e): in multimodal XOA 2.0 bundles each per-channel file carries OME-XML for the whole 4-channel set,
+  so the DAPI check now reads the TiffData file->channel mapping (morphology_focus_0000 -> channel 0 'DAPI' in all of them), and the
+  image is read from the file's own pages (is_ome=False; otherwise tifffile returns [4, H, W] with zeros for absent files). New
+  reader verified pixel-identical to the old one on a 1.0.2 and a 1.9 file. Lung multimodal (pre-release XOA 2.0.0.6) has no
+  label_id column; its labels rely on the standard 200-cell polygon check. DAPI-only 2.0 sections (ovarian, colorectal, PDAC, lung
+  add-on) had already extracted correctly with the first fix.
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
