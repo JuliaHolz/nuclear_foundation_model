@@ -5,10 +5,11 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 
 ## CURRENT STATUS / HANDOFF
 
-**2026-12-02 (late night), session 2 (interactive job 31379791).** Cell-typing worker finished: all 8 section × half label runs are
-done and named (proposals). ⛔ **Waiting on student annotation review**; see "Cell-type labels" below, including the low cross-half
-agreement. Pilots: `pilot_mae` (31383907) running on H100, `pilot_expr` (31383908) pending. Next: run the pilot checks when both
-finish (`scripts/pilot_probe.py`), then the ⛔ pilot table.
+**2026-12-02, 22:50 (session 2, interactive job 31408744).** Tier 2 downloaded and extracted; all 50 training sections passed
+the pre-registered go/no-go (see "Full-run decisions"). Full runs submitted at 22:44 as chained 6 h jobs on mit_normal_gpu (H200):
+full_mae 31423568→69→71→73, full_expr 31423574→75→76→78 (`scripts/submit_chain.sh`). Queue rule: if part 1 has not started
+by 00:44, cancel and resubmit to mit_preemptable (`scripts/submit_chain.sh CONFIG 2 mit_preemptable`; it resumes from state.pt).
+Waiting on the student (not blocking training): annotation review (A/B and all-gene labels); blurry bone sections (LOG).
 
 ## Required checks (deferred until their inputs exist)
 - [ ] **Exclusion by cell type** (student, 2026-12-02): once held-out sections have coarse and fine labels, report the fraction
