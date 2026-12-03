@@ -18,7 +18,9 @@ Pipeline for a section (brief: Preprocessing 1-7):
 
 Coordinates: a pixel index i in the full-resolution image corresponds to i * pixel_size um (checked: mask centroids
 match nucleus_boundaries polygon centroids to < 0.3 px). Mask label of a cell: cells.zarr `seg_mask_value` when
-present (zarr v5), else the integer cell_id (zarr v4, XOA 1.0.2); both are verified per section on 20 random cells.
+present (zarr v5); else, with polygon_sets (zarr v6, XOA 2.0), nucleus index + 1 for cells with exactly one nucleus (cells
+with 2+ nuclei are ineligible: a crop is centred on one nucleus); else the integer cell_id (zarr v4, XOA 1.0.2). Every
+section is also verified on 200 random cells (polygon majority label).
 
 Usage: .env/bin/python -m src.extract SECTION [--config configs/extract.yaml] [--max N]
 """
@@ -78,15 +80,26 @@ def load_cells(raw):
     cells["cell_id"] = as_str(cells["cell_id"])
     z = zarr.open(zarr.storage.ZipStore(os.path.join(raw, "cells.zarr.zip"), mode="r"), mode="r")
     zid = z["cell_id"][:]
-    if zid.ndim == 2:  # zarr v5
+    n_nuc = np.ones(len(zid), np.int64)
+    if zid.ndim == 2 and "seg_mask_value" in z:  # zarr v5
         zid_str = decode_xoa_ids(zid)
         labels = z["seg_mask_value"][:]
+    elif zid.ndim == 2:  # zarr v6 (XOA 2.0): nucleus polygons are their own list (a cell can have 0, 1 or more);
+        # masks/0 label of nucleus j = j + 1 (= label_id in nucleus_boundaries.parquet; checked on all rows in main()).
+        # Only single-nucleus cells get a label; others are made ineligible (funnel "single_nucleus").
+        zid_str = decode_xoa_ids(zid)
+        ci = z["polygon_sets/0/cell_index"][:].astype(np.int64)
+        n_nuc = np.bincount(ci, minlength=len(zid))
+        labels = np.zeros(len(zid), np.uint32)
+        one = n_nuc[ci] == 1
+        labels[ci[one]] = np.flatnonzero(one).astype(np.uint32) + 1
     else:  # zarr v4 (XOA 1.0.2): integer ids, mask label = id
         zid_str = as_str(zid)
         labels = zid.astype(np.uint32)
     if not np.array_equal(zid_str, cells["cell_id"].to_numpy()):
         raise ValueError("cells.zarr cell order != cells.parquet order")
     cells["label"] = labels
+    cells["n_nuclei"] = n_nuc
     return cells, z["masks/0"]
 
 
@@ -235,12 +248,22 @@ def main():
     log(f"{len(genes)} panel genes; nucleus counts from {n_tx_used}/{n_tx} nuclear qv>={cfg['nucleus_qv_min']} transcripts")
 
     nb = pd.read_parquet(os.path.join(raw, "nucleus_boundaries.parquet"))
+    single = cells["n_nuclei"].to_numpy() == 1
+    if not single.all():  # zarr v6: drop polygons of cells with 2+ nuclei (would merge into one shape); check labels
+        nb = nb.assign(cell_id=as_str(nb["cell_id"]))
+        nb = nb[nb["cell_id"].isin(set(cells["cell_id"].to_numpy()[single]))]
+        lab_of = pd.Series(cells["label"].to_numpy(), index=cells["cell_id"].to_numpy())
+        if not np.array_equal(nb["label_id"].to_numpy(), lab_of.loc[nb["cell_id"].to_numpy()].to_numpy()):
+            raise ValueError("zarr v6: nucleus_boundaries label_id != nucleus index + 1")
+        log(f"zarr v6: cells with 0/1/2+ nuclei = {int((cells['n_nuclei'] == 0).sum())}/{int(single.sum())}/"
+            f"{int((cells['n_nuclei'] >= 2).sum())}; label_id == nucleus index + 1 on all {len(nb)} polygon vertices")
     st = polygon_stats(nb)
     st["cell_id"] = as_str(st["cell_id"])
     st = st.set_index("cell_id").reindex(cells["cell_id"])
     total = np.asarray(X.sum(1)).ravel()
     has_nuc = st["R_um"].notna().to_numpy() & (cells["nucleus_area"].fillna(0).to_numpy() > 0)
     crit = {"has_nucleus": has_nuc,
+            "single_nucleus": single,
             "counts>=min": total >= cfg["min_counts"],
             "R<=R_max": st["R_um"].fillna(np.inf).to_numpy() <= cfg["R_max_um"]}
     elig = np.logical_and.reduce(list(crit.values()))
