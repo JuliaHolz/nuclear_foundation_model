@@ -368,3 +368,11 @@ The mit_normal_gpu chains (31423568… / 31423574…, submitted 22:44) were stil
 - **Likely a node problem.** node3101 runs driver 620.70.06. The working full_expr node (node4803) and node4802 run driver 595.112.07. The env has torch 2.15.0+cu132.
 - **Action.** Treated as a node problem. The next chain job, 31452410, now excludes node4802 and node3101, and a spare job, 31454812, is chained behind it. No code or config change. No MAE training step has been taken yet.
 - **Expression run unaffected.** full_expr validation at step 130,000: val_expression 0.4291. The model's NLL is below the per-panel intercept baseline on every panel.
+
+### 2026-12-03 11:25 [AI] full_expr finished
+- **Completion.** Job 31434413 (node4803, git 8f9b5ae) completed at 10:39: step 361,500 / 361,500, 7.92 h of training (20.5 epochs), with no preemptions.
+- **Outputs.** `results/runs/full_expr/`: encoder.pt, heads.pt, checkpoints encoder_010…100, final_val.json, val_gene_r.csv. The spare chain job 31434415 exited without doing anything, as designed.
+- **Final validation.** val_expression 0.4272 (minimum 0.4260 at about step 280k, a slight late rise). Negative-binomial NLL is below the intercept-only baseline on all 19 panels, by 1.7% (P14) to 12.6% (P1).
+- **Per-gene Pearson r** (val cells, 7,260 panel-gene pairs): median 0.149, mean 0.174, IQR 0.059–0.256, max 0.876.
+- **Not yet within-type.** These are pooled over cell types. They are the training-time check, not P2.
+- **MAE.** full_mae is running (job 31452410), at step 213,000 / 449,000 at 11:21.
