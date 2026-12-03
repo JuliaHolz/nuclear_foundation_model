@@ -293,9 +293,28 @@ finish (`scripts/pilot_probe.py`), then the ⛔ pilot table.
   `extract.find_dapi` uses channel 0000 only if its OME channel name says DAPI (10x documents 0000 = DAPI; checked, not assumed);
   the description is stored in the h5 attrs `dapi_file`.
 
+### Full-run decisions (2026-12-02, 21:45) — [Student] decided; [AI] wrote the criteria below before any Tier 2 extraction
+- [Student] Cap **400k nuclei per training section** (was 100k). Tier 1 training sections are re-extracted; rows are drawn in a
+  fixed seeded order, so the cap only extends each section's stored prefix. Estimated ~9.1M training nuclei, ~127 GiB in RAM.
+- [Student] Held-out set is **final**: Human_heart_nondis_xenium, Mouse_brain_coronal_xenium_57, Human_tonsil_xenium_2,
+  Human_breast_idc_xenium_rep2 (heart role changed heldout_optional -> heldout). Everything else trains.
+- [Student] If extraction looks OK, the AI starts both full runs overnight without waiting for the student. Try mit_normal_gpu
+  (6 h limit, long queues); if the jobs sit in the queue too long, switch to mit_preemptable.
+- [AI] Budget: fixed step counts = 12 h × each model's steady-state training throughput in its H100 pilot (logged img/s),
+  so GPU type, queue and preemption cannot change either budget. Runs are chained 6 h jobs that resume from state.pt.
+- [AI] **Go/no-go criteria for extraction (fixed now, before seeing Tier 2):** a section is used if
+  (1) extraction finished and its mask-label check passed (majority label in the polygon on 200 cells, built into extract.py);
+  (2) for XOA 2.0, the DAPI file's OME channel name says DAPI;
+  (3) ≥ 70% of stored nuclei pass the load-time filters (Tier 1 range 87–95%);
+  (4) the DAPI normalisation constant is > 0 and the spot-check figure shows nuclei centred in their masks (AI looks at it).
+  A failing section is excluded and logged; training goes ahead with the rest. If more than 4 sections fail, or any check fails in
+  a way that suggests a pipeline bug (rather than one bad section), stop and wait for the student.
+- [AI] Queue rule: if a mit_normal_gpu training job has not started within 2 h of submission, cancel it and resubmit the
+  run to mit_preemptable.
+
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
 - [x] Scheduler: Slurm (see Setup). Storage quota for crops: estimate after the first extraction.
-- [ ] Optional held-out heart section.
+- [x] Optional held-out heart section: held out (student, 2026-12-02).
 - [ ] NuSPIRe as a reference embedding.
-- [ ] Final cells per section (from pilot).
+- [x] Final cells per section: cap 400k (student, 2026-12-02).

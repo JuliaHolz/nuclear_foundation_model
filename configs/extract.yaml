@@ -6,7 +6,7 @@ dilation_px: 2         # dilate the nucleus mask by 2 output px (~0.36 um) befor
 min_counts: 10         # drop cells with < 10 counts over panel genes
 nucleus_qv_min: 20     # nucleus-only counts: transcripts with overlaps_nucleus == 1 and qv >= 20
 norm_percentile: 99.5  # per-section DAPI scale: 99.5th percentile of all within-nucleus pixels (native resolution)
-max_nuclei_train: 100000  # per training section, stored in random order; the final cap (from the pilot) = first N rows
+max_nuclei_train: 400000
 seed: 0                # order of nuclei within each section: permutation seeded by (seed, section name)
 context_um: 30.0      # window for the per-nucleus visibility stats (dapi_stretched); stored, filtered at load time
 strip_rows: 4096       # image rows read at a time (memory bound only; does not affect results)
