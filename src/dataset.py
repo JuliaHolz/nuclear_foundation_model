@@ -14,7 +14,7 @@ Pool: for each training section, the stored rows passing the load-time filters (
 order; the first `cap` of them. Validation: 2% of each section's pool, by spatial blocks (block_um square tiles of the
 section, chosen at random until >= val_frac of the pool is covered), so neighbouring cells never straddle train/val.
 
-Everything is preloaded into RAM (uint8 images, bit-packed masks, int32 counts in panel order) and batches are built by
+Everything is preloaded into RAM (uint8 images, bit-packed masks, uint16 counts in panel order; see InMemoryData) and batches are built by
 indexing; augmentation (8 dihedral transforms: flips and 90-degree rotations, same transform for every image-like entry)
 runs on the GPU.
 """
@@ -78,17 +78,34 @@ def spatial_val_split(xy_um, frac, block_um, seed):
     return val_blocks[inv], blocks[chosen].tolist()
 
 
+def _mem_limit_bytes():
+    """Memory this job may use: the Slurm allocation if set, else physical RAM."""
+    for k in ("SLURM_MEM_PER_NODE",):
+        if os.environ.get(k):
+            return int(os.environ[k]) * 2**20  # MB
+    if os.environ.get("SLURM_MEM_PER_CPU") and os.environ.get("SLURM_CPUS_ON_NODE"):
+        return int(os.environ["SLURM_MEM_PER_CPU"]) * int(os.environ["SLURM_CPUS_ON_NODE"]) * 2**20
+    return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+
+
 class InMemoryData:
-    def __init__(self, sections, cap, data_cfg_path, val_frac=0.02, block_um=200.0, seed=0, meta_dir=None, log=print):
+    """Two passes: (1) metadata only, to choose each section's rows and size the arrays; (2) fill preallocated arrays,
+    reading each section in slices of `read_rows` rows, so peak memory is the final arrays plus one slice (no full-section
+    reads, no concatenation copies). Per nucleus: 12,544 B image + 1,568 B packed mask + 2 B x gmax counts (uint16)."""
+
+    def __init__(self, sections, cap, data_cfg_path, val_frac=0.02, block_um=200.0, seed=0, meta_dir=None, log=print,
+                 read_rows=32768, max_mem_frac=0.8):
         meta_dir = meta_dir or os.path.join(ROOT, "data/meta")
         self.vocab = Vocab(meta_dir)
         fcfg = yaml.safe_load(open(data_cfg_path))
         V = self.vocab.size
         gmax = max(len(g) for g in self.vocab.panel_genes.values())
-        imgs, masks, counts, panel, sec_id, rows, is_val = [], [], [], [], [], [], []
-        self.sections, self.splits, self.gene_idx = list(sections), {}, {}
+        self.sections, self.splits = list(sections), {}
         gene_idx = np.full((len(self.vocab.panel_ids), gmax), -1, np.int64)
-        for si, s in enumerate(self.sections):
+
+        # pass 1: rows, gene order, spatial validation split
+        plan = []
+        for s in self.sections:
             pid = self.vocab.section_panel[s]
             pn = self.vocab.panel_num[pid]
             with h5py.File(os.path.join(ROOT, "data/h5", f"{s}.h5"), "r") as f:
@@ -101,35 +118,62 @@ class InMemoryData:
                     raise ValueError(f"{s}: gene order differs from another section of panel {pid}")
                 keep = np.flatnonzero(keep_mask(f["meta"], fcfg))  # increasing; stored rows are already in random order
                 take = keep[:cap] if cap else keep  # "first N rows" that pass the filters
-                im = f["images/dapi"][:][take]  # full read, then index (h5py fancy indexing is slow)
-                mk = f["masks/nucleus"][:][take]
-                ct = f["expr/counts_cell"][:][take]
                 xy = f["meta/centroid_um"][:][take]
+                H = f["images/dapi"].shape[1]
             val, val_blocks = spatial_val_split(xy, val_frac, block_um, stable_seed(seed, "val", s))
             self.splits[s] = dict(n_pool=int(len(take)), n_val=int(val.sum()), block_um=block_um, val_blocks=val_blocks)
-            imgs.append(im)
-            masks.append(np.packbits(mk.reshape(len(mk), -1).astype(bool), axis=1))
-            cp = np.zeros((len(ct), gmax), np.int32)
-            cp[:, : ct.shape[1]] = ct
-            counts.append(cp)
-            panel.append(np.full(len(im), pn, np.int64))
-            sec_id.append(np.full(len(im), si, np.int64))
-            rows.append(take)
-            is_val.append(val)
+            plan.append((s, pid, pn, take, val, len(gi)))
             log(f"  {s}: panel {pid}, pool {len(take)}, val {int(val.sum())} ({val.mean():.1%})")
-        self.images = np.concatenate(imgs)
-        self.masks_packed = np.concatenate(masks)
-        self.counts = np.concatenate(counts)
-        self.panel = np.concatenate(panel)
-        self.section = np.concatenate(sec_id)
-        self.row = np.concatenate(rows)
-        self.is_val = np.concatenate(is_val)
+
+        N = sum(len(p[3]) for p in plan)
+        mb = (H * H + (H * H + 7) // 8) * N
+        need = mb + 2 * gmax * N + 4 * 8 * N + read_rows * H * H * 2
+        limit = _mem_limit_bytes()
+        log(f"  memory: {N} nuclei -> {need / 2**30:.1f} GiB of arrays; limit {limit / 2**30:.0f} GiB")
+        if need > max_mem_frac * limit:
+            raise MemoryError(f"data needs {need / 2**30:.1f} GiB > {max_mem_frac:.0%} of {limit / 2**30:.0f} GiB: "
+                              "request more --mem or lower the per-section cap")
+
+        # pass 2: fill preallocated arrays
+        self.images = np.empty((N, H, H), np.uint8)
+        self.masks_packed = np.empty((N, (H * H + 7) // 8), np.uint8)
+        self.counts = np.zeros((N, gmax), np.uint16)
+        self.panel = np.empty(N, np.int64)
+        self.section = np.empty(N, np.int64)
+        self.row = np.empty(N, np.int64)
+        self.is_val = np.empty(N, bool)
+        o = 0
+        for si, (s, pid, pn, take, val, ng) in enumerate(plan):
+            n = len(take)
+            with h5py.File(os.path.join(ROOT, "data/h5", f"{s}.h5"), "r") as f:
+                dI, dM, dC = f["images/dapi"], f["masks/nucleus"], f["expr/counts_cell"]
+                stop = int(take[-1]) + 1 if n else 0
+                j = 0
+                for lo in range(0, stop, read_rows):
+                    hi = min(lo + read_rows, stop)
+                    k = np.searchsorted(take, hi) - j  # take rows in [lo, hi)
+                    if k == 0:
+                        continue
+                    sel = take[j:j + k] - lo
+                    self.images[o + j:o + j + k] = dI[lo:hi][sel]
+                    self.masks_packed[o + j:o + j + k] = np.packbits(dM[lo:hi][sel].reshape(k, -1).astype(bool), axis=1)
+                    ct = dC[lo:hi][sel]
+                    if ct.max(initial=0) > np.iinfo(np.uint16).max or ct.min(initial=0) < 0:
+                        raise ValueError(f"{s}: counts outside uint16 range")
+                    self.counts[o + j:o + j + k, :ng] = ct
+                    j += k
+                assert j == n
+            self.panel[o:o + n] = pn
+            self.section[o:o + n] = si
+            self.row[o:o + n] = take
+            self.is_val[o:o + n] = val
+            o += n
         self.train_idx = np.flatnonzero(~self.is_val)
         self.val_idx = np.flatnonzero(self.is_val)
         self.gene_idx = gene_idx
-        self.H = self.images.shape[1]
+        self.H = H
         self.V = V
-        log(f"  total pool {len(self.images)}: train {len(self.train_idx)}, val {len(self.val_idx)}; vocab {V}")
+        log(f"  total pool {N}: train {len(self.train_idx)}, val {len(self.val_idx)}; vocab {V}")
 
     def batch(self, idx, device):
         """Build a batch dict on `device` for row indices idx (numpy int array)."""
@@ -140,7 +184,7 @@ class InMemoryData:
         mk = torch.from_numpy(mk).to(device, non_blocking=True)
         pn = torch.from_numpy(self.panel[idx]).to(device)
         gi = torch.from_numpy(self.gene_idx).to(device)[pn]  # [B, gmax], -1 = padding
-        ct = torch.from_numpy(self.counts[idx]).to(device).float()
+        ct = torch.from_numpy(self.counts[idx].astype(np.int32)).to(device).float()
         valid = gi >= 0
         counts = torch.zeros(B, self.V, device=device)
         gmask = torch.zeros(B, self.V, device=device)

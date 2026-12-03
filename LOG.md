@@ -256,6 +256,16 @@ finish (`scripts/pilot_probe.py`), then the ⛔ pilot table.
   (~33 epochs) is near the validation optimum.
 - [AI] Bug: train.py's `elapsed` did not synchronise CUDA, so it counted CPU launch time only (pilot_mae logged 0.27 h for ~1 h
   wall). Steps (timing probe) and img/s (wall clock) were unaffected; the max_hours cap and reported hours were wrong. Fixed (90c8f33).
+- Pilot check 4 (kNN probe, sanity only, never reported; `results/pilot/pilot_probe.json`): 5,000 mouse 57 nuclei, 15 rough
+  all-gene Leiden clusters, balanced accuracy (pooled / CLS): chance 0.067; random init 0.143 / 0.144; pilot_mae 0.235 / 0.231;
+  pilot_expr final 0.241 / 0.247; pilot_expr encoder_020 (~33 epochs) 0.260 / 0.245. Both objectives learn cell-type information;
+  the gap between them is too small to read from one seed and rough labels.
+- [AI] Loader rewrite (`src/dataset.py`, at student's request): Tier 1 training is only 1.24M nuclei after filters (17 sections,
+  extraction cap 100k each; ~18 GB in RAM), so RAM was not the actual limit; the 9.3M N_total from calibration exceeds the data
+  available. Loader now sizes arrays from metadata first, fills preallocated arrays reading 32k-row slices (no full-section reads, no
+  concatenation copy), stores counts as uint16 (range-checked), and stops with a clear error if the arrays would exceed 80% of the
+  Slurm allocation. ~14.9 KB per nucleus. Verified byte-identical to the old loader (arrays, splits, batches) on the pilot set (cap
+  25k) and on 2 uncapped sections (`scratch/loader_test/`, job 31410266).
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
