@@ -19,7 +19,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from src.extract import find_dapi  # noqa: E402
+from src.extract import find_dapi, open_image  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -35,7 +35,7 @@ def main(h5path, out):
     imgs, masks = f["images/dapi"][pick], f["masks/nucleus"][pick]
     org = f["meta/crop_origin_px"][pick]
     cid = [c.decode() for c in f["meta/cell_id"][pick]]
-    raw = tifffile.imread(find_dapi(os.path.join(ROOT, "data/raw", sec))[0], level=0)
+    raw = open_image(find_dapi(os.path.join(ROOT, "data/raw", sec))[0])
     box = 20.0 / px
     fig, ax = plt.subplots(4, 10, figsize=(20, 8.6))
     for j, i in enumerate(range(len(pick))):
