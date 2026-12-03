@@ -2,7 +2,10 @@
 
 A panel is the exact set of genes in a section's feature list: `expr/genes` in data/h5/<section>.h5, which holds only the
 'Gene Expression' features of cell_feature_matrix.h5 (control probes and codewords are dropped at extraction).
-Panels are compared as sets; panel ids are assigned in a fixed order (species, then gene count, then hash).
+Panels are compared as sets. Panel ids are stable: a gene set already in data/meta/panels.json keeps its id (the gene split,
+labels and runs are keyed by it); new gene sets get the next ids, in a fixed order (species, then gene count, then hash).
+Note: gene_vocab.json is the sorted union per species, so adding panels shifts vocabulary indices (only checkpoints with an
+expression head depend on them; encoders do not).
 
 Writes:
   data/meta/panels.json      {panel_id: {species, n_genes, hash, genes (sorted), sections, xoa_panel_names}}
@@ -50,10 +53,27 @@ def main():
         key = (d["species"], tuple(sorted(d["genes"])))
         groups.setdefault(key, []).append(s)
     ordered = sorted(groups, key=lambda k: (k[0], len(k[1]), hashlib.sha1("\n".join(k[1]).encode()).hexdigest()))
+    old_path = os.path.join(ROOT, "data/meta/panels.json")
+    old = json.load(open(old_path)) if os.path.exists(old_path) else {}
+    old_id = {(d["species"], tuple(d["genes"])): pid for pid, d in old.items()}
+    lost = [pid for k, pid in old_id.items() if k not in groups]
+    if lost:
+        raise ValueError(f"existing panels no longer present in data/h5: {lost}")
+    next_i = 1 + max((int(pid[1:]) for pid in old), default=-1)
+    assign = {}
+    for key in ordered:
+        if key in old_id:
+            assign[key] = old_id[key]
+        else:
+            assign[key], next_i = f"P{next_i}", next_i + 1
+    for key in old_id:  # existing sections must keep their panel
+        for s in old[old_id[key]]["sections"]:
+            if s not in groups[key]:
+                raise ValueError(f"{s} changed panel")
     panels, sec_panel = {}, {}
-    for i, key in enumerate(ordered):
+    for key in sorted(ordered, key=lambda k: int(assign[k][1:])):
         species, genes = key
-        pid = f"P{i}"
+        pid = assign[key]
         h = hashlib.sha1("\n".join(genes).encode()).hexdigest()[:12]
         panels[pid] = dict(species=species, n_genes=len(genes), hash=h, genes=list(genes), sections=sorted(groups[key]),
                            xoa_panel_names=sorted({sec_info[s]["panel_name"] for s in groups[key]}))

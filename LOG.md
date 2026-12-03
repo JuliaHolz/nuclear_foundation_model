@@ -267,6 +267,14 @@ finish (`scripts/pilot_probe.py`), then the ⛔ pilot table.
   Slurm allocation. ~14.9 KB per nucleus. Verified byte-identical to the old loader (arrays, splits, batches) on the pilot set (cap
   25k) and on 2 uncapped sections (`scratch/loader_test/`, job 31410266).
 
+### Tier 2 preparation (2026-12-02) — [AI]
+- [Student] Tier 2 go: download Tier 2 and train both full models on Tier 1 + Tier 2 training sections. Student supplied
+  `data/meta/xenium_dataset_download_commands_tier2.txt`.
+- [AI] Panel ids are now stable (`src/panels.py`): gene sets already in panels.json keep their id (gene split, labels and runs are
+  keyed by it); new gene sets get the next ids. Rerun on Tier 1 gives an identical panels.json; tested on a copy with swapped ids
+  and one panel treated as new (ids followed the old file; the new panel got the next id). gene_vocab.json stays the sorted union, so
+  vocabulary indices will shift when Tier 2 adds genes (pilot expression heads only; encoders unaffected).
+
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
 - [x] Scheduler: Slurm (see Setup). Storage quota for crops: estimate after the first extraction.
