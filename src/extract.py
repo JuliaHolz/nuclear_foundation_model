@@ -139,7 +139,13 @@ def nucleus_counts(raw, cell_ids, genes, qv_min):
 def open_image(path):
     # Full-resolution level read into memory (breast: 11 GB). tifffile's lazy zarr view needs zarr>=3, while the
     # cells.zarr.zip masks are read with zarr 2; the mask is still read lazily, in strips.
-    return tifffile.imread(path, level=0)
+    # is_ome=False: read this file's own pages only. For XOA 2.0 per-channel files the OME series spans all channel files
+    # (tifffile would return [channels, H, W] with zeros for files not present).
+    with tifffile.TiffFile(path, is_ome=False) as t:
+        a = t.series[0].levels[0].asarray()
+    if a.ndim != 2:
+        raise ValueError(f"{path}: expected a 2-D single-channel image, got {a.shape}")
+    return a
 
 
 def find_dapi(raw):
@@ -154,10 +160,15 @@ def find_dapi(raw):
         raise FileNotFoundError(f"no DAPI focus image in {raw}")
     import re
     with tifffile.TiffFile(p2) as t:
-        names = re.findall(r'<Channel [^>]*Name="([^"]*)"', t.ome_metadata or "")
-    if len(names) != 1 or "dapi" not in names[0].lower():
-        raise ValueError(f"{p2}: OME channel names {names}, expected exactly one DAPI channel")
-    return p2, f"morphology_focus/morphology_focus_0000.ome.tif (level 0; OME channel '{names[0]}')"
+        x = t.ome_metadata or ""
+    # The OME-XML in each file describes the whole multi-file set: channel names, and TiffData entries mapping each
+    # channel (FirstC) to a file. The channel stored in this file must be named DAPI.
+    names = re.findall(r'<Channel [^>]*Name="([^"]*)"', x)
+    td = re.findall(r'<TiffData[^>]*FirstC="(\d+)"[^>]*>\s*<UUID[^>]*FileName="([^"]+)"', x)
+    mine = [int(c) for c, fn in td if fn == os.path.basename(p2)]
+    if len(mine) != 1 or mine[0] >= len(names) or "dapi" not in names[mine[0]].lower():
+        raise ValueError(f"{p2}: channels {names}, file->channel {td}: this file is not the DAPI channel")
+    return p2, f"morphology_focus/morphology_focus_0000.ome.tif (level 0; OME channel {mine[0]} '{names[mine[0]]}')"
 
 
 def strips(height, rows):
@@ -253,10 +264,14 @@ def main():
         nb = nb.assign(cell_id=as_str(nb["cell_id"]))
         nb = nb[nb["cell_id"].isin(set(cells["cell_id"].to_numpy()[single]))]
         lab_of = pd.Series(cells["label"].to_numpy(), index=cells["cell_id"].to_numpy())
-        if not np.array_equal(nb["label_id"].to_numpy(), lab_of.loc[nb["cell_id"].to_numpy()].to_numpy()):
-            raise ValueError("zarr v6: nucleus_boundaries label_id != nucleus index + 1")
+        if "label_id" in nb.columns:
+            if not np.array_equal(nb["label_id"].to_numpy(), lab_of.loc[nb["cell_id"].to_numpy()].to_numpy()):
+                raise ValueError("zarr v6: nucleus_boundaries label_id != nucleus index + 1")
+            how = f"label_id == nucleus index + 1 on all {len(nb)} polygon vertices"
+        else:  # pre-release XOA 2.0.0.6: no label_id; the 200-cell polygon majority check below still applies
+            how = "no label_id column; relying on the 200-cell polygon check"
         log(f"zarr v6: cells with 0/1/2+ nuclei = {int((cells['n_nuclei'] == 0).sum())}/{int(single.sum())}/"
-            f"{int((cells['n_nuclei'] >= 2).sum())}; label_id == nucleus index + 1 on all {len(nb)} polygon vertices")
+            f"{int((cells['n_nuclei'] >= 2).sum())}; {how}")
     st = polygon_stats(nb)
     st["cell_id"] = as_str(st["cell_id"])
     st = st.set_index("cell_id").reindex(cells["cell_id"])
