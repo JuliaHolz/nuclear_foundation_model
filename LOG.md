@@ -351,3 +351,6 @@ Waiting on the student (not blocking training): annotation review (A/B and all-g
 - [x] Optional held-out heart section: held out (student, 2026-12-02).
 - [ ] NuSPIRe as a reference embedding.
 - [x] Final cells per section: cap 400k (student, 2026-12-02).
+
+### 2026-12-03 00:46 [AI] Full runs moved to mit_preemptable (queue rule)
+The mit_normal_gpu chains (31423568… / 31423574…, submitted 22:44) were still pending at the 2 h deadline (00:44), with Slurm's estimated start at 19:30 today. Per the queue rule above they were cancelled (no run directory had been created, nothing lost) and resubmitted with `scripts/submit_chain.sh configs/full_X.yaml 2 mit_preemptable --gres=gpu:h200:1` (24 h limit, requeue on preemption, resume from state.pt): full_mae 31434410 → 31434411, full_expr 31434413 → 31434415. `sbatch --test-only` estimated a start of about 01:44. Configs unchanged; GPU type only affects wall time, since the budget is a fixed step count.
