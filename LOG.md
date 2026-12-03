@@ -239,6 +239,23 @@ finish (`scripts/pilot_probe.py`), then the ⛔ pilot table.
   labels from one half while measuring expression on the other.
 - Minor code note (main-thread review): in `labels.py` the marker subsample uses the same rng after the UMAP subsample, so the
   marker subsample changes if umap.npz is cached but markers are not. All 8 final runs were fresh, so outputs are consistent.
+- [Student] **Label design change (before any metric was computed):** P1 (cell-type separation) uses labels clustered on **all
+  panel genes** (`results/labels/<section>/all/`). P2 (within-type expression) keeps the A/B gene split. Reason (discussed with the
+  student): the split exists to stop labels leaking the genes being predicted, which only matters for P2; for P1 it buys nothing
+  (Model B was trained on all panel genes, halves included) and costs label quality (low cross-half agreement above). Possibly
+  restrict P2 to cells whose coarse type agrees across halves; to be decided at the next review. [AI] added the "all" mode to
+  labels.py.
+
+### Pilot runs (2026-12-02) — [AI] ran; 4 pilot sections × 25,000 nuclei = 100k pool, 1 GPU-hour each (H100)
+- pilot_mae: 38,047 steps (398 epochs), 10.5k img/s, 17.9 GB, GPU util 94%. Validation MAE still falling at the end: 0.0052 vs fair
+  baseline 0.063 and oracle 0.0124.
+- pilot_expr: 31,827 steps (166 epochs), 4.3k img/s, 18 GB, GPU util 95%. Preempted twice; resumed from state.pt both times
+  (resume path tested in production). Validation NLL best around step 6,500 (~34 epochs): P1 0.398 vs intercept 0.434, P3 0.759 vs
+  0.790, P0 0.577 vs 0.584. It then overfits; by the end it is worse than intercept-only on all panels (P1 0.548, P3 1.029, P0 0.793).
+  Expected with 166 passes over 100k cells; the full run is planned at ~20 epochs on far more cells. Checkpoint encoder_020.pt
+  (~33 epochs) is near the validation optimum.
+- [AI] Bug: train.py's `elapsed` did not synchronise CUDA, so it counted CPU launch time only (pilot_mae logged 0.27 h for ~1 h
+  wall). Steps (timing probe) and img/s (wall clock) were unaffected; the max_hours cap and reported hours were wrong. Fixed (90c8f33).
 
 ## Open decisions (from brief)
 - [ ] Exact deadline (schedule assumes ~Dec 11).
