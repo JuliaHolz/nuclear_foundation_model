@@ -539,3 +539,33 @@ The scales differ a lot between encoders, so evaluation must standardise feature
 - **Folds.** 5. The blocks are permuted with `np.random.default_rng(stable_seed(0, "folds", section))`, then assigned in that order, each to the fold that currently has the fewest filter-passing nuclei (ties go to the lowest fold index). The rule is always greedy-in-random-order, so there is no separate "unbalanced" trigger.
 - **Size check.** If any fold of a section has fewer than 3 blocks, that is reported, with a proposed fix; the block size is not changed silently.
 - **Outputs.** `results/folds/<section>.parquet` (row, cell_id, x_um, y_um, block, fold, in_embed) via `src/eval/folds.py`.
+
+### 2026-12-04 ~17:00 [AI] Labels worker paused (session ending)
+**Done** (commit 31b696b):
+- `src/eval/thinning.py`: `thin(X, section)`, using the seed `stable_seed(0, "thin", section)` over CSR data, the same method as scripts/leakage.py.
+- `src/eval/labels.py`: new `thin1` mode, which clusters all panel genes on x1.
+- `scripts/write_proposed_names.py`: now takes an optional list of halves; drafted "all" (P1) names for all 4 sections, written to `results/labels/<section>/all/proposed_names.csv`. Coarse lineage shares:
+
+  | section | fine clusters | coarse lineages |
+  |---|---|---|
+  | heart | 10 | Cardiomyocyte 46 / Fibroblast 18 / Endothelial 18 / Unresolved 9 / Mural 6 / Myeloid 4 % |
+  | mouse brain 57 | 27 | 10 lineages |
+  | tonsil 2 | 14 | 8 lineages |
+  | breast rep2 | 11 | Epithelial 47 / Fibroblast 32 / Myeloid 18 / Endothelial 4 % |
+
+- **Review hot-spots for the student:**
+  - **Heart:** no classic CM markers in the panel; cluster 4 (2.2k cells) Unresolved.
+  - **Mouse brain:** cluster 2 mixed Slc17a6/Gad2 → Neuron-other; cluster 14 Pvalb+ without Gad.
+  - **Tonsil:** cluster 0 (71k) is T CD8/GZMK mixed with myeloid transcripts; clusters 2 and 7 (9k, 35k) Unresolved; cluster 8 weak B cells; pDC placed under Myeloid.
+  - **Breast:** no separate T or B cluster at res 1.0, so lymphocytes are probably merged into myeloid cluster 0 (151k); clusters 3 and 5 are weak.
+- `scripts/label_review.py`: written, NOT yet run. It needs the thin1 outputs and names.
+- **Thinning reproducibility:** heart and mouse 57 thin1 x1 are bit-identical to `results/leakage/<sec>/x1.npz` (0 differing entries).
+
+**In flight:** thin1 labelling jobs 31671716 (heart), 31671724 (mouse 57), 31671725 (tonsil 2), 31671729 (breast rep2). They are `slurm/labels.sbatch <sec> thin1`, resumable, and write to `results/labels/<sec>/thin1/`.
+
+**Remaining steps:**
+1. Thinning check for tonsil 2 and breast rep2: compare `build_adata(sec, "thin1", cfg).X` with `results/leakage/<sec>/x1.npz` (≈ a few minutes each on a node with ~16 GB).
+2. When the thin1 jobs finish, draft thin1 names: add `N[(sec, "thin1")]` entries to write_proposed_names.py, with the broad lineage in the coarse slot and the P1 lineage vocabulary. Then run `.env/bin/python -I scripts/write_proposed_names.py thin1`.
+3. All-gene naming is done.
+4. Run `.env/bin/python -I scripts/label_review.py`. It writes the review pages (`results/labels/<sec>/review.pdf`, `review_umap.png`), `results/labels/review_summary.csv`, and the P1-coarse vs P2-broad agreement (`results/labels/agreement/p1coarse_vs_p2broad_*.csv`, a diagnostic only).
+5. Log the results and commit.
