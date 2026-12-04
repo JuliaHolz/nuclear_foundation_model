@@ -416,3 +416,30 @@ The mit_normal_gpu chains (31423568… / 31423574…, submitted 22:44) were stil
   - Panel b: UMAPs of the mouse brain held-out section (Mouse_brain_coronal_xenium_57) for A, B and random-init, coloured by the all-gene labels.
   - **NuSPIRe is included as a reference embedding.** Every figure that shows it is also made without it, so the student can decide whether it goes in the paper. This resolves the open decision "NuSPIRe as a reference embedding" for now, pending that final choice.
 - [AI] **Note on NuSPIRe preprocessing.** Weights are on disk in the separate NuSPIRe audit project (`../nuspire-audit/data/raw/hf_nuspire/`). Its exact input recipe is not confirmed there: the NuCorpus recipe match failed and the working hypothesis is per-crop min-max on an unzeroed native crop, resized to 112. NuSPIRe never saw zeroed crops, so it gets unzeroed crops with its own normalisation. That recipe must be fixed and logged before embedding, and stated as a limitation of the reference row.
+
+### 2026-12-04 [AI] Held-out embeddings started
+`slurm/embed.sbatch` (job 31652640, mit_preemptable, resumable per output file): `src/embed.py` with full_mae/encoder.pt, full_expr/encoder.pt and random init (seed 0, the same init as training) on the 4 held-out sections. Only nuclei passing the load-time filters are embedded:
+
+| section | nuclei |
+|---|---|
+| heart | 23,318 |
+| mouse brain 57 | 52,150 |
+| tonsil 2 | 776,017 |
+| breast rep2 | 787,969 |
+
+Mean-pooled and CLS are both saved, in `results/embed/<section>/<encoder>.npz` (gitignored, ~5 GB). Not yet embedded: NuSPIRe (recipe pending) and intermediate checkpoints. Model B head predictions will come with the P2 code.
+
+### 2026-12-04 [Student] Measure label leakage before choosing the P2 label design — design fixed before running [AI wrote]
+- **Question.** If P2's cell-type labels are clustered on the same counts P2 evaluates (the student's proposal: broad types, all genes, no split), how much does the type label's R² for a gene go up just because the label saw that gene's counting noise?
+- **Data.** For each held-out section (4): cells with ≥ 10 panel counts, all panel genes (as in src/eval/labels.py).
+- **Thinning.** x1 ~ Binomial(x, 0.5) per cell and gene (seeded per section); x2 = x − x1.
+- **Clustering.** The same pipeline as configs/labels.yaml (normalise to total × 1e4, log1p, no scaling, PCA 30, kNN 15 with n_jobs=1, Leiden igraph 2 iterations, seed 0). Run separately on x1 → labels L1 and on x2 → labels L2, at Leiden resolutions 0.1, 0.3 and 1.0 (broad → fine).
+- **Evaluation.** On half 2, y = log1p(x2_g / total(x2) × 1e4). R² = between-type variance fraction of y (the in-sample type-means model; N ≥ 23k cells and K ≤ ~40 types, so overfitting is negligible).
+  - R²_indep(g): labels L1, which never saw x2.
+  - R²_same(g): labels L2, made from the evaluated counts; this is the leaky case at equal depth.
+  - Leakage(g) = R²_same − R²_indep, averaged with the mirror direction (evaluate on x1 with L2 vs L1).
+  - Also: the ratio of within-type variance, same/indep.
+- **Gene sets.** All genes detected in ≥ 5% of cells (the brief's P2 set); the top 50 by within-type variance under the independent labels (the P2 headline); and the 20 genes with the highest R²_indep (markers).
+- **Proposed reading, before seeing numbers.** "Negligible" if, at res 0.3, median leakage on the top-50 genes is < 0.01 absolute R² and < 10% of median R²_indep in every section; otherwise "substantial". The student makes the final call.
+- **Caveat.** This measures leakage at half depth. The no-split design would cluster at full depth, where each gene's noise is relatively smaller, so leakage there is probably similar or somewhat lower. Uses no embeddings and no P2 outcome.
+- **Outputs.** `results/leakage/`.
