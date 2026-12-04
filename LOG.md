@@ -477,3 +477,33 @@ Student request: panel b covering all sections; a pool of raw/zeroed image pairs
 **Surprises.**
 - In the first funnel version, the 2+-nuclei step was always 0: in XOA 2.0, multi-nucleus cells have no polygon in the single-nucleus set and fell under "no nucleus" first. Fixed by putting the 2+-nuclei step first; the 4 affected funnels were rerun.
 - The `capped` flag was first defined as stored < eligible, which wrongly flagged sections that only lost edge nuclei. Now defined as candidates < eligible.
+
+### 2026-12-04 [AI] Label leakage measured (design: entry above, ae728ae; code e4de8c9)
+- **Code and data.** `scripts/leakage.py`, `slurm/leakage.sbatch` (jobs 31652915–18, ~10 min each). Outputs: `results/leakage/<section>/per_gene_res{0.1,0.3,1.0}.csv`, `results/leakage/summary.csv`, `results/leakage/leakage.png`. Caches are gitignored.
+- **Result at res 0.3, top-50 genes by within-type variance.** The rule compares median leakage with 10% of median R²_indep (ratio of medians):
+
+| section | K (L1/L2) | median R²_indep | median leakage | leakage / R²_indep | all genes ≥ 5% detected: median leakage | verdict |
+|---|---|---|---|---|---|---|
+| heart | 3/4 | 0.0145 | 0.0041 | 28% | 0.0008 | substantial (relative) |
+| mouse brain 57 | 12/11 | 0.1408 | 0.0061 | 4.3% | 0.0021 | negligible |
+| tonsil 2 | 14/10 | 0.0805 | 0.0108 | 13.4% | 0.0009 | substantial (both) |
+| breast rep2 | 9/15 | 0.1136 | 0.0092 | 8.1% | 0.0011 | negligible |
+
+- **Verdict under the pre-stated rule** (negligible only if it holds in every section): **substantial**. The student makes the final call.
+- **Trend with resolution, top-50 median leakage at res 0.1 → 0.3 → 1.0:**
+  - heart 0.0003 → 0.0041 → 0.0170 (42% of R²_indep at 1.0)
+  - mouse 0.0023 → 0.0061 → 0.0102 (6%)
+  - tonsil 0.0010 → 0.0108 → 0.0190 (21%)
+  - breast 0.0009 → 0.0092 → 0.0181 (12%)
+
+  Coarser clustering leaks less, as the student expected, but it does not vanish at the resolutions that give usable types. Within-type variance shrinks only slightly (median same/indep ratio for the top 50: 0.99 at res 0.3, 0.98 at res 1.0).
+- **Leakage is concentrated in a few abundant marker genes.** Within sections, leakage correlates with detection rate and R²_indep (Spearman 0.3–0.85). The largest cases are genes where the same-counts clustering effectively builds a cluster around the gene's own counts:
+  - tonsil PTPRC: +0.34 over R²_indep 0.18 at res 0.3;
+  - tonsil TRAC: +0.47 at res 1.0;
+  - heart FHL2: +0.32 at res 0.3 and +0.45 at res 1.0;
+  - heart MTRNR2L11: +0.46 at res 1.0.
+
+  These are the heavily spilled-over transcripts already noted in the annotation surprises (FHL2 across heart clusters, T-cell transcripts in tonsil B cells).
+- **Surprise: low resolutions are degenerate in three sections.** At res 0.1, one cluster holds 84–100% of heart cells, 99% of breast cells and 89–95% of tonsil cells. At res 0.3, heart has 2–3 and breast 4 clusters with ≥ 1% of cells. So "broad types" by Leiden resolution are coarser than named broad lineages would be. This makes the heart and breast res-0.3 R²_indep values small (heart 0.015), which inflates heart's relative leakage. A named-lineage labelling with ~5–10 types per section would sit between res 0.3 and 1.0 here.
+- **Note on cluster counts.** L1 and L2 give different K for the same resolution (breast 9 vs 15 at res 0.3; tonsil 14 vs 10). Each labelling is used once as "same" and once as "indep" across the two directions, so the K difference cancels to first order in the averaged leakage.
+- **Caveat (as pre-stated).** This is half depth; the full-depth no-split design may leak somewhat less.

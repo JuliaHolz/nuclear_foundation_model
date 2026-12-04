@@ -24,3 +24,7 @@ __pycache__/
 .cache/
 *.npz
 results/embed/
+results/leakage/*/x1.npz
+results/leakage/*/pca_*.npy
+results/leakage/*/conn_*.npz
+results/leakage/*/labels_*.parquet
