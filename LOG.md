@@ -5,11 +5,26 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 
 ## CURRENT STATUS / HANDOFF
 
-**2026-12-02, 22:50 (session 2, interactive job 31408744).** Tier 2 downloaded and extracted; all 50 training sections passed
-the pre-registered go/no-go (see "Full-run decisions"). Full runs submitted at 22:44 as chained 6 h jobs on mit_normal_gpu (H200):
-full_mae 31423568→69→71→73, full_expr 31423574→75→76→78 (`scripts/submit_chain.sh`). Queue rule: if part 1 has not started
-by 00:44, cancel and resubmit to mit_preemptable (`scripts/submit_chain.sh CONFIG 2 mit_preemptable`; it resumes from state.pt).
-Waiting on the student (not blocking training): annotation review (A/B and all-gene labels); blurry bone sections (LOG).
+**2026-12-04, 11:50.** Training is complete. Both full runs finished their fixed step budgets on 50 sections (9,040,713 train / 192,324 val nuclei), on mit_preemptable H200 (see the 2026-12-03 entries):
+- **Model B:** `results/runs/full_expr`, 361,500 steps, 7.9 h.
+- **Model A:** `results/runs/full_mae`, 449,000 steps, 11.1 h.
+
+No evaluation code has been written beyond `src/eval/labels.py`.
+
+**Blocking (student):**
+- ⛔ The annotation review: A/B labels, plus the all-gene labels, which still need proposed names.
+- Approval of the label deviations: scale false; coarse labels from named fine clusters.
+- Whether to restrict P2 to cells where the label halves agree.
+- The blurry bone sections.
+
+**Not blocking, can start now (AI):**
+- Embed held-out sections with A (mean-pooled + CLS), B and random-init.
+- Handcrafted features.
+- Spatial blocks / 5-fold CV.
+- The noise ceiling.
+- Code for the P1/P2/P3/shortcut evaluations.
+
+**Still open:** the deadline (assumed ~Dec 11) and the NuSPIRe reference.
 
 ## Required checks (deferred until their inputs exist)
 - [ ] **Exclusion by cell type** (student, 2026-12-02): once held-out sections have coarse and fine labels, report the fraction
@@ -376,3 +391,14 @@ The mit_normal_gpu chains (31423568… / 31423574…, submitted 22:44) were stil
 - **Per-gene Pearson r** (val cells, 7,260 panel-gene pairs): median 0.149, mean 0.174, IQR 0.059–0.256, max 0.876.
 - **Not yet within-type.** These are pooled over cell types. They are the training-time check, not P2.
 - **MAE.** full_mae is running (job 31452410), at step 213,000 / 449,000 at 11:21.
+
+### 2026-12-03 17:23 [AI] full_mae finished
+- **Completion.** Job 31452410 (node4900, git 9e35932) completed at 17:22: step 449,000 / 449,000, 11.12 h of training (~51 epochs), with no preemptions. Throughput was ~10,900–11,800 img/s on H200. The spare job 31454812 exited without doing anything.
+- **Outputs.** `results/runs/full_mae/`: encoder.pt, heads.pt, checkpoints encoder_010…100, final_val.json.
+- **Final validation.** Reconstruction MSE on hidden foreground patches: val_mae 0.00498, still falling slowly at the end:
+
+  | step | 10k | 80k | 160k | 240k | 320k | 400k | 449k |
+  |---|---|---|---|---|---|---|---|
+  | val_mae | 0.00671 | 0.00558 | 0.00546 | 0.00534 | 0.00519 | 0.00502 | 0.00498 |
+
+- **Against the baselines.** It beats the non-oracle baseline (each hidden patch predicted by the mean of the visible nucleus pixels, 0.0633) by ~13×. It also beats the oracle that knows each hidden patch's true mean (0.0127) by ~2.5×, so it reconstructs within-patch structure, not just patch brightness.
