@@ -402,3 +402,17 @@ The mit_normal_gpu chains (31423568… / 31423574…, submitted 22:44) were stil
   | val_mae | 0.00671 | 0.00558 | 0.00546 | 0.00534 | 0.00519 | 0.00502 | 0.00498 |
 
 - **Against the baselines.** It beats the non-oracle baseline (each hidden patch predicted by the mean of the visible nucleus pixels, 0.0633) by ~13×. It also beats the oracle that knows each hidden patch's true mean (0.0127) by ~2.5×, so it reconstructs within-patch structure, not just patch brightness.
+
+### 2026-12-04 [Student] Figure decisions (figure walk-through with the AI)
+- **Fig 1**
+  - Panel b covers all 54 sections (50 train + 4 held-out).
+  - Panel a: the student curates the grid later. The AI provides, per nucleus, a raw DAPI context image with the crop box plus the zeroed crop.
+  - Panel c (schematic): drawn by the student.
+  - Extra panel: the AI drafts a figure showing the fraction removed by each filter, per tissue (in progress, background worker).
+- **Fig 2 (P1)**
+  - Main figure: kNN accuracy and probe balanced accuracy. Supplementary table: macro-F1, silhouette, ARI/NMI.
+  - Panel a: make both layouts so the student can choose. (1) Dot plot of embeddings × {coarse, fine}, one dot per held-out section, mean ± CI, with a B − A paired-difference inset. (2) One facet per section × level.
+  - Panel a: draw chance reference lines (1/K for balanced accuracy; the majority-class rate for kNN accuracy).
+  - Panel b: UMAPs of the mouse brain held-out section (Mouse_brain_coronal_xenium_57) for A, B and random-init, coloured by the all-gene labels.
+  - **NuSPIRe is included as a reference embedding.** Every figure that shows it is also made without it, so the student can decide whether it goes in the paper. This resolves the open decision "NuSPIRe as a reference embedding" for now, pending that final choice.
+- [AI] **Note on NuSPIRe preprocessing.** Weights are on disk in the separate NuSPIRe audit project (`../nuspire-audit/data/raw/hf_nuspire/`). Its exact input recipe is not confirmed there: the NuCorpus recipe match failed and the working hypothesis is per-crop min-max on an unzeroed native crop, resized to 112. NuSPIRe never saw zeroed crops, so it gets unzeroed crops with its own normalisation. That recipe must be fixed and logged before embedding, and stated as a limitation of the reference row.
