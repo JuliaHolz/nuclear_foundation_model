@@ -569,3 +569,29 @@ The scales differ a lot between encoders, so evaluation must standardise feature
 3. All-gene naming is done.
 4. Run `.env/bin/python -I scripts/label_review.py`. It writes the review pages (`results/labels/<sec>/review.pdf`, `review_umap.png`), `results/labels/review_summary.csv`, and the P1-coarse vs P2-broad agreement (`results/labels/agreement/p1coarse_vs_p2broad_*.csv`, a diagnostic only).
 5. Log the results and commit.
+
+### 2026-12-04 ~17:00 [AI] Features worker paused 2026-12-04 ~17:00 (session ending; jobs left running)
+- **Done.**
+  - `src/features.py` implements the brief's handcrafted set on the stored 112 px crop and its dilated mask (exactly the model input; the definitions are in the module docstring):
+    - area (crop) and area_native_um2;
+    - perimeter, eccentricity, solidity;
+    - mean, integrated and std DAPI;
+    - GLCM: 32 levels in-mask, d = 1/2/4 px, 4 angles averaged, 6 props.
+  - Rows are aligned with `results/embed/<section>/full_mae.npz` `row`.
+  - Test on 1,000 heart nuclei: 4.7 ms per nucleus, no NaNs. Crop area vs native area r = 0.998; median ratio 1.31 (the 2 px dilation rim). The rim also enlarges perimeter and dilutes the mean intensity.
+- **In flight.**
+  - Slurm array 31671580: 35 tasks covering heart ×1, mouse 57 ×2, tonsil ×16 and breast ×16 chunks. Writes `results/features/<section>/handcrafted_chunks/NNN.parquet`; resumable.
+  - Job 31671578: trial headless CellProfiler install (mamba, conda-forge + bioconda, python 3.9) into `envs/cellprofiler/`. Caches go under scratch/. Log: `slurm/logs/cp_install_31671578.out`.
+- **Remaining.**
+  1. Check the install outcome in that log (does `import cellprofiler` work, and which version).
+  2. If it works, write `src/cp_features.py`:
+     - Tile the crops into mosaics with 16 px zero padding between tiles, each mask given its own label.
+     - Run MeasureObjectSizeShape (with Zernike), MeasureObjectIntensity, MeasureTexture (scales 3, 5), MeasureGranularity and MeasureObjectIntensityDistribution (4 rings) via the cellprofiler_core API.
+     - Run it with `sbatch slurm/features.sbatch cellprofiler`.
+
+     If the install failed, reimplement those modules with scikit-image, labelled "CellProfiler-equivalent, reimplemented".
+  3. Merge the chunks: `.env/bin/python -m src.features SECTION --merge --n-chunks N --kind handcrafted|cellprofiler` (N = 1/2/16/16).
+  4. Validate: NaN/inf fraction per feature, area correlations, and the overlap between the CellProfiler and handcrafted sets.
+  5. Write `results/features/summary.csv`.
+
+  No P3 probes until the annotation review.

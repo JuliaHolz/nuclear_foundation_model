@@ -28,3 +28,5 @@ results/leakage/*/x1.npz
 results/leakage/*/pca_*.npy
 results/leakage/*/conn_*.npz
 results/leakage/*/labels_*.parquet
+envs/
+results/features/*/handcrafted_chunks/
