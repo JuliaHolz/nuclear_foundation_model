@@ -595,3 +595,30 @@ The scales differ a lot between encoders, so evaluation must standardise feature
   5. Write `results/features/summary.csv`.
 
   No P3 probes until the annotation review.
+
+### 2026-12-04 ~17:00 [AI] Folds/P1 worker paused 2026-12-04 ~17:00
+- **Done: folds.**
+  - `src/eval/folds.py` → `results/folds/<section>.parquet` for all 4 held-out sections, using the rule logged above. Each file lists all stored nuclei with an in_embed flag.
+  - Embedded nuclei per fold, with blocks per fold in brackets:
+
+    | section | blocks | per fold (blocks) |
+    |---|---|---|
+    | heart | 81 | 4800 / 4512 / 4494 / 4685 / 4827 (21 / 13 / 17 / 18 / 12) |
+    | mouse 57 | 117 | 10414 / 10522 / 10283 / 10412 / 10519 (24 / 19 / 24 / 21 / 29) |
+    | tonsil 2 | 327 | 154654 / 154414 / 154320 / 157599 / 155030 (60 / 58 / 62 / 73 / 73) |
+    | breast rep2 | 870 | 157635 / 157663 / 157627 / 157702 / 157342 (168 / 181 / 176 / 176 / 169) |
+
+  - Every fold has ≥ 12 blocks, so the block size needs no change.
+- **Written but untested (WIP).**
+  - `src/eval/p1.py`: kNN (k = 15, exact cosine in torch, training folds only, tie broken by summed similarity), the logistic probe (standardised on the training folds; C chosen by inner leave-one-fold-out over C = 1e-3…1e1 on ≤ 30k training nuclei), silhouette (cosine, 20k subsample), Leiden NMI/ARI (exact cosine kNN graph, res 0.1–2.0, max NMI, ≤ 200k subsample), the paired block bootstrap (1,000 draws), and paired differences.
+  - `scripts/p1_tests.py`: tests (a) rand5/rand20, (b) area3/dapi3 tertiles, (c) block-parity label under block CV versus random cell folds.
+  - `slurm/p1_tests.sbatch`.
+  - None of this has been run yet.
+- **In flight.** Nothing; no Slurm jobs were submitted.
+- **Remaining steps.**
+  1. `scripts/` has no `__init__.py`. Either run with `.env/bin/python scripts/p1_tests.py` plus a sys.path insert, or add the `__init__.py`.
+  2. Smoke-test p1.py on heart with `--fast`, then the full heart run: `sbatch -J heart slurm/p1_tests.sbatch Human_heart_nondis_xenium`.
+  3. Run on tonsil 2 for timing. If the sklearn logistic inner CV is too slow on 780k nuclei, lower inner_max or cap the final-fit size, and log it.
+  4. Check (a) at chance with CIs covering chance, (b) well above chance, (c) parity at ~0.5 under block CV versus inflated under cell folds.
+  5. Append the results and runtimes to LOG.md.
+  6. The features parquet input (`features:<name>`) assumes a `row` column; confirm it against the features worker's output format.
