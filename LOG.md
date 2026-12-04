@@ -516,3 +516,20 @@ Job 31652640 completed in 21 min: 12 files in `results/embed/<section>/{full_mae
 - Mean per-dimension std of the pooled embedding: B ~0.61–0.65, A ~0.09–0.10, random ~0.03–0.08.
 
 The scales differ a lot between encoders, so evaluation must standardise features (or use cosine for kNN, as the brief specifies) before ridge/logistic probes.
+
+### 2026-12-04 [Student] P2 label design: broad named types + count splitting (replaces the A/B gene split); next steps
+- **Context.** Decided after the leakage measurement, which was "substantial" by the pre-stated rule: heart and tonsil fail. No P2 metric has been computed.
+- **P2 labels: broad named lineages clustered on all panel genes from thinned counts.**
+  - Split per cell and gene: x1 ~ Binomial(x, 0.5), x2 = x − x1, seed `stable_seed(0, "thin", section)`. This is the same thinning as the leakage run.
+  - Clustering runs on x1 with the configs/labels.yaml pipeline. Fine Leiden clusters are then named, and each is assigned a broad lineage (as in deviation 2). The broad lineage is the P2 type.
+  - All of P2 uses x2 only: M0–M4, the within-type shuffle null, top-50 gene selection, and the size-alone shortcut.
+  - The noise ceiling is computed on x2 by thinning x2 again. Spearman–Brown corrects to x2's depth, so the ceiling matches the data P2 predicts.
+- **Superseded.** The A/B gene-split labels (`results/labels/<section>/{A,B}`) are kept on disk for the record but no longer used. The question of a stratified gene split is moot.
+- **P1** keeps the all-gene labels on full counts.
+- **Review (⛔).** The student reviews, per section: the P1 all-gene fine and coarse names, plus the P2 broad lineage names on x1.
+- **Also requested.**
+  1. Draft names for the all-gene labels.
+  2. Handcrafted features (the brief's set), plus a trial of CellProfiler features.
+  3. 500 µm spatial-block 5-fold CV folds.
+  4. P1 evaluation code.
+- **No real-label metrics.** The P1 code is tested only on random and synthetic labels until the annotation review is done.
