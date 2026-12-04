@@ -507,3 +507,12 @@ Student request: panel b covering all sections; a pool of raw/zeroed image pairs
 - **Surprise: low resolutions are degenerate in three sections.** At res 0.1, one cluster holds 84–100% of heart cells, 99% of breast cells and 89–95% of tonsil cells. At res 0.3, heart has 2–3 and breast 4 clusters with ≥ 1% of cells. So "broad types" by Leiden resolution are coarser than named broad lineages would be. This makes the heart and breast res-0.3 R²_indep values small (heart 0.015), which inflates heart's relative leakage. A named-lineage labelling with ~5–10 types per section would sit between res 0.3 and 1.0 here.
 - **Note on cluster counts.** L1 and L2 give different K for the same resolution (breast 9 vs 15 at res 0.3; tonsil 14 vs 10). Each labelling is used once as "same" and once as "indep" across the two directions, so the K difference cancels to first order in the averaged leakage.
 - **Caveat (as pre-stated).** This is half depth; the full-depth no-split design may leak somewhat less.
+
+### 2026-12-04 16:35 [AI] Held-out embeddings done
+Job 31652640 completed in 21 min: 12 files in `results/embed/<section>/{full_mae,full_expr,random_init0}.npz` (4 sections × 3 encoders). Checks:
+- Row counts match the filtered nuclei (heart 23,318; mouse 57 52,150; tonsil 2 776,017; breast rep2 787,969).
+- No NaNs in pooled or CLS.
+- Row indices are unique.
+- Mean per-dimension std of the pooled embedding: B ~0.61–0.65, A ~0.09–0.10, random ~0.03–0.08.
+
+The scales differ a lot between encoders, so evaluation must standardise features (or use cosine for kNN, as the brief specifies) before ridge/logistic probes.
