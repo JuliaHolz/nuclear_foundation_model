@@ -5,26 +5,36 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 
 ## CURRENT STATUS / HANDOFF
 
-**2026-12-04, 11:50.** Training is complete. Both full runs finished their fixed step budgets on 50 sections (9,040,713 train / 192,324 val nuclei), on mit_preemptable H200 (see the 2026-12-03 entries):
-- **Model B:** `results/runs/full_expr`, 361,500 steps, 7.9 h.
-- **Model A:** `results/runs/full_mae`, 449,000 steps, 11.1 h.
+**2026-12-04, ~17:10 (session paused by the student).** Training is complete:
+- `results/runs/full_mae`: 449k steps.
+- `results/runs/full_expr`: 361.5k steps.
 
-No evaluation code has been written beyond `src/eval/labels.py`.
+Held-out embeddings are done (`results/embed/`, 4 sections × {MAE, expr, random}, pooled + CLS).
+
+Leakage was measured as substantial, so **the P2 labels are now broad named lineages clustered on thinned half x1, and P2 is evaluated on x2** (student decision, 955ee76). The A/B gene-split labels are superseded.
+
+Three workers were paused mid-task. Each has a "paused" LOG entry below with exact remaining steps.
+1. **Labels.**
+   - Done: P1 all-gene names drafted for all 4 sections; thin1 mode in `src/eval/labels.py` + `src/eval/thinning.py`; thinning matches the leakage run for heart and mouse.
+   - Queued: thin1 jobs 31671716 / 31671724 / 31671725 / 31671729.
+   - Remaining: the tonsil/breast thinning check, thin1 names, review pages (`scripts/label_review.py`), review_summary.csv and the P1-vs-P2 label agreement.
+2. **Features.**
+   - Done: `src/features.py` (brief set), tested on 1k heart nuclei.
+   - Queued: CellProfiler install 31671578 and feature array 31671580.
+   - Remaining: check the install, then run the CellProfiler pipeline or a reimplementation; merge, validate, write summary.csv.
+3. **Folds/P1.**
+   - Done: folds in `results/folds/` (≥ 12 blocks per fold).
+   - `src/eval/p1.py` and `scripts/p1_tests.py` are written but NOT run (WIP).
+   - Remaining: fix the scripts import, run tests (a)–(c) on heart, then the tonsil timing run.
 
 **Blocking (student):**
-- ⛔ The annotation review: A/B labels, plus the all-gene labels, which still need proposed names.
+- ⛔ The annotation review, once review pages exist: P1 all-gene fine/coarse names, plus P2 broad names on x1.
 - Approval of the label deviations: scale false; coarse labels from named fine clusters.
-- Whether to restrict P2 to cells where the label halves agree.
-- The blurry bone sections.
+- Blurry bone sections.
+- Figure 3 questions: ΔR² panel, the second half of the P2 rule, embeddings shown, pooled vs per-section, the noise-ceiling threshold.
+- Fig 1 draft fixes (x-axis, tissue names, "other").
 
-**Not blocking, can start now (AI):**
-- Embed held-out sections with A (mean-pooled + CLS), B and random-init.
-- Handcrafted features.
-- Spatial blocks / 5-fold CV.
-- The noise ceiling.
-- Code for the P1/P2/P3/shortcut evaluations.
-
-**Still open:** the deadline (assumed ~Dec 11) and the NuSPIRe reference.
+**Still open:** the deadline (assumed ~Dec 11); the NuSPIRe preprocessing recipe (included as a reference, with/without figure versions).
 
 ## Required checks (deferred until their inputs exist)
 - [ ] **Exclusion by cell type** (student, 2026-12-02): once held-out sections have coarse and fine labels, report the fraction
