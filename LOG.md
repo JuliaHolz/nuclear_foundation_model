@@ -533,3 +533,9 @@ The scales differ a lot between encoders, so evaluation must standardise feature
   3. 500 µm spatial-block 5-fold CV folds.
   4. P1 evaluation code.
 - **No real-label metrics.** The P1 code is tested only on random and synthetic labels until the annotation review is done.
+
+### 2026-12-04 [AI] Spatial CV fold rule (fixed before computing any fold sizes)
+- **Blocks.** For each held-out section, take every stored nucleus in data/h5 and compute block = (floor(x/500), floor(y/500)) from meta/centroid_um. Only non-empty blocks are used.
+- **Folds.** 5. The blocks are permuted with `np.random.default_rng(stable_seed(0, "folds", section))`, then assigned in that order, each to the fold that currently has the fewest filter-passing nuclei (ties go to the lowest fold index). The rule is always greedy-in-random-order, so there is no separate "unbalanced" trigger.
+- **Size check.** If any fold of a section has fewer than 3 blocks, that is reported, with a proposed fix; the block size is not changed silently.
+- **Outputs.** `results/folds/<section>.parquet` (row, cell_id, x_um, y_um, block, fold, in_embed) via `src/eval/folds.py`.
