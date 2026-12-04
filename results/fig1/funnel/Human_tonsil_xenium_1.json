@@ -1,0 +1,17 @@
+{
+ "section": "Human_tonsil_xenium_1",
+ "tissue": "human_tonsil",
+ "n_cells": 1349620,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 10835,
+ "fail_R<=R_max": 260,
+ "eligible": 1338525,
+ "candidates": 408200,
+ "edge_or_no_mask": 5,
+ "stored": 400000,
+ "load_small_area": 14324,
+ "load_dim": 3884,
+ "load_kept": 381792,
+ "capped": true
+}

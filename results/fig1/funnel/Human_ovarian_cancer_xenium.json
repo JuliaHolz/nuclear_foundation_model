@@ -1,0 +1,17 @@
+{
+ "section": "Human_ovarian_cancer_xenium",
+ "tissue": "human_ovarian",
+ "n_cells": 247636,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 9984,
+ "fail_R<=R_max": 331,
+ "eligible": 237321,
+ "candidates": 237321,
+ "edge_or_no_mask": 0,
+ "stored": 237321,
+ "load_small_area": 8296,
+ "load_dim": 3573,
+ "load_kept": 225452,
+ "capped": false
+}

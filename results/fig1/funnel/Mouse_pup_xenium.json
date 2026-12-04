@@ -1,0 +1,17 @@
+{
+ "section": "Mouse_pup_xenium",
+ "tissue": "mouse_pup",
+ "n_cells": 1355849,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 16340,
+ "fail_R<=R_max": 2257,
+ "eligible": 1337252,
+ "candidates": 408200,
+ "edge_or_no_mask": 23,
+ "stored": 400000,
+ "load_small_area": 17381,
+ "load_dim": 11726,
+ "load_kept": 370893,
+ "capped": true
+}

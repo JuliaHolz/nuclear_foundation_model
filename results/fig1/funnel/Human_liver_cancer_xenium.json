@@ -1,0 +1,17 @@
+{
+ "section": "Human_liver_cancer_xenium",
+ "tissue": "human_liver",
+ "n_cells": 162628,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 474,
+ "fail_R<=R_max": 153,
+ "eligible": 162001,
+ "candidates": 162001,
+ "edge_or_no_mask": 5,
+ "stored": 161996,
+ "load_small_area": 8448,
+ "load_dim": 1683,
+ "load_kept": 151865,
+ "capped": false
+}

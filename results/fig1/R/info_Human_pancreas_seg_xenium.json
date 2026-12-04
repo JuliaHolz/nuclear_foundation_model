@@ -1,0 +1,14 @@
+{
+ "section": "Human_pancreas_seg_xenium",
+ "tissue": "human_pancreas",
+ "n_cells": 140702,
+ "n_single_nucleus": 131826,
+ "v6": true,
+ "R_allnuc_n": 141810,
+ "R_allnuc_frac_excluded": 0.0037797052394048375,
+ "population": "one polygon per cell; single-nucleus cells only (zarr v6)",
+ "n_nuclei": 131826,
+ "n_excluded": 535,
+ "frac_excluded": 0.004058379985738777,
+ "R_median": 3.4610949625084046
+}

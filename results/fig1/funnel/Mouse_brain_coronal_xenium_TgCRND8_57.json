@@ -1,0 +1,17 @@
+{
+ "section": "Mouse_brain_coronal_xenium_TgCRND8_57",
+ "tissue": "mouse_brain",
+ "n_cells": 58682,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 235,
+ "fail_R<=R_max": 13,
+ "eligible": 58434,
+ "candidates": 58434,
+ "edge_or_no_mask": 8,
+ "stored": 58426,
+ "load_small_area": 2273,
+ "load_dim": 5582,
+ "load_kept": 50571,
+ "capped": false
+}

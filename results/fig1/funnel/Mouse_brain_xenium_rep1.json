@@ -1,0 +1,17 @@
+{
+ "section": "Mouse_brain_xenium_rep1",
+ "tissue": "mouse_brain",
+ "n_cells": 162033,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 48,
+ "fail_R<=R_max": 236,
+ "eligible": 161749,
+ "candidates": 161749,
+ "edge_or_no_mask": 0,
+ "stored": 161749,
+ "load_small_area": 7173,
+ "load_dim": 6863,
+ "load_kept": 147713,
+ "capped": false
+}

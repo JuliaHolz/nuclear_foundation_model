@@ -1,0 +1,12 @@
+{
+ "section": "Mouse_brain_xenium_rep3",
+ "tissue": "mouse_brain",
+ "n_cells": 158047,
+ "n_single_nucleus": 158047,
+ "v6": false,
+ "population": "one polygon per cell",
+ "n_nuclei": 158047,
+ "n_excluded": 184,
+ "frac_excluded": 0.001164210646200181,
+ "R_median": 4.572361445096961
+}

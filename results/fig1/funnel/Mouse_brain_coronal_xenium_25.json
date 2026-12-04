@@ -1,0 +1,17 @@
+{
+ "section": "Mouse_brain_coronal_xenium_25",
+ "tissue": "mouse_brain",
+ "n_cells": 58231,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 23,
+ "fail_R<=R_max": 18,
+ "eligible": 58190,
+ "candidates": 58190,
+ "edge_or_no_mask": 23,
+ "stored": 58167,
+ "load_small_area": 1532,
+ "load_dim": 5149,
+ "load_kept": 51486,
+ "capped": false
+}

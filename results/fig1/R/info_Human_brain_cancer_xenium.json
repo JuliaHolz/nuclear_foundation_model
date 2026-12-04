@@ -1,0 +1,14 @@
+{
+ "section": "Human_brain_cancer_xenium",
+ "tissue": "human_brain",
+ "n_cells": 816769,
+ "n_single_nucleus": 800757,
+ "v6": true,
+ "R_allnuc_n": 818128,
+ "R_allnuc_frac_excluded": 0.0008140535466332897,
+ "population": "one polygon per cell; single-nucleus cells only (zarr v6)",
+ "n_nuclei": 800757,
+ "n_excluded": 665,
+ "frac_excluded": 0.0008304641732760376,
+ "R_median": 4.237891666455395
+}

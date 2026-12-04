@@ -1,0 +1,17 @@
+{
+ "section": "Human_brain_xenium_healthy",
+ "tissue": "human_brain",
+ "n_cells": 24406,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 43,
+ "fail_R<=R_max": 4,
+ "eligible": 24359,
+ "candidates": 24359,
+ "edge_or_no_mask": 19,
+ "stored": 24340,
+ "load_small_area": 1333,
+ "load_dim": 488,
+ "load_kept": 22519,
+ "capped": false
+}

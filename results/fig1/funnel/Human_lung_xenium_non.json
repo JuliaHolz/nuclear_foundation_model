@@ -1,0 +1,17 @@
+{
+ "section": "Human_lung_xenium_non",
+ "tissue": "human_lung",
+ "n_cells": 295883,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 2977,
+ "fail_R<=R_max": 68,
+ "eligible": 292838,
+ "candidates": 292838,
+ "edge_or_no_mask": 0,
+ "stored": 292838,
+ "load_small_area": 23035,
+ "load_dim": 3343,
+ "load_kept": 266460,
+ "capped": false
+}

@@ -1,0 +1,12 @@
+{
+ "section": "Human_lung_cancer_xenium_add",
+ "tissue": "human_lung",
+ "n_cells": 161000,
+ "n_single_nucleus": 161000,
+ "v6": false,
+ "population": "one polygon per cell",
+ "n_nuclei": 161000,
+ "n_excluded": 1201,
+ "frac_excluded": 0.007459627329192546,
+ "R_median": 3.6214847310799954
+}

@@ -1,0 +1,17 @@
+{
+ "section": "Human_pancreatic_cancer_xenium",
+ "tissue": "human_pancreatic",
+ "n_cells": 190965,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 510,
+ "fail_R<=R_max": 183,
+ "eligible": 190272,
+ "candidates": 190272,
+ "edge_or_no_mask": 8,
+ "stored": 190264,
+ "load_small_area": 12617,
+ "load_dim": 5535,
+ "load_kept": 172112,
+ "capped": false
+}

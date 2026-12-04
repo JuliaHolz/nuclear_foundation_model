@@ -1,0 +1,17 @@
+{
+ "section": "Human_pancreas_seg_xenium",
+ "tissue": "human_pancreas",
+ "n_cells": 140702,
+ "fail_single_nucleus": 4705,
+ "fail_has_nucleus": 4171,
+ "fail_counts>=min": 17839,
+ "fail_R<=R_max": 532,
+ "eligible": 113455,
+ "candidates": 113455,
+ "edge_or_no_mask": 31,
+ "stored": 113424,
+ "load_small_area": 5110,
+ "load_dim": 941,
+ "load_kept": 107373,
+ "capped": false
+}

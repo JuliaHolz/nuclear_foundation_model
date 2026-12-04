@@ -1,0 +1,17 @@
+{
+ "section": "Human_colon_xenium_add",
+ "tissue": "human_colon",
+ "n_cells": 275822,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 1582,
+ "fail_R<=R_max": 1443,
+ "eligible": 272797,
+ "candidates": 272797,
+ "edge_or_no_mask": 19,
+ "stored": 272778,
+ "load_small_area": 16791,
+ "load_dim": 4370,
+ "load_kept": 251617,
+ "capped": false
+}

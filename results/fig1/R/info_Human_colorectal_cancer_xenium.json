@@ -1,0 +1,12 @@
+{
+ "section": "Human_colorectal_cancer_xenium",
+ "tissue": "human_colorectal",
+ "n_cells": 388175,
+ "n_single_nucleus": 388175,
+ "v6": false,
+ "population": "one polygon per cell",
+ "n_nuclei": 388175,
+ "n_excluded": 2984,
+ "frac_excluded": 0.0076872544599729505,
+ "R_median": 3.251808772929534
+}

@@ -1,0 +1,17 @@
+{
+ "section": "Human_lymph_node_xenium",
+ "tissue": "human_lymph",
+ "n_cells": 377985,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 5733,
+ "fail_R<=R_max": 27,
+ "eligible": 372225,
+ "candidates": 372225,
+ "edge_or_no_mask": 20,
+ "stored": 372205,
+ "load_small_area": 18987,
+ "load_dim": 1735,
+ "load_kept": 351483,
+ "capped": false
+}

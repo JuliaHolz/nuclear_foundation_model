@@ -1,0 +1,17 @@
+{
+ "section": "Human_skin_xenium_add",
+ "tissue": "human_skin",
+ "n_cells": 87499,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 22,
+ "fail_R<=R_max": 67,
+ "eligible": 87410,
+ "candidates": 87410,
+ "edge_or_no_mask": 23,
+ "stored": 87387,
+ "load_small_area": 5122,
+ "load_dim": 1621,
+ "load_kept": 80644,
+ "capped": false
+}

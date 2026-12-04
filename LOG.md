@@ -443,3 +443,37 @@ Mean-pooled and CLS are both saved, in `results/embed/<section>/<encoder>.npz` (
 - **Proposed reading, before seeing numbers.** "Negligible" if, at res 0.3, median leakage on the top-50 genes is < 0.01 absolute R² and < 10% of median R²_indep in every section; otherwise "substantial". The student makes the final call.
 - **Caveat.** This measures leakage at half depth. The no-split design would cluster at full depth, where each gene's noise is relatively smaller, so leakage there is probably similar or somewhat lower. Uses no embeddings and no P2 outcome.
 - **Outputs.** `results/leakage/`.
+
+### 2026-12-04 [AI] Figure 1 inputs: radius for all 54 sections, crop pool, draft filter panel
+Student request: panel b covering all sections; a pool of raw/zeroed image pairs for panel a (the student curates the grid); a draft "nuclei removed per filter" panel. The student draws the schematic (panel c).
+
+**Code and jobs.** `scripts/fig1_section.py` runs per section on Slurm array 31650571, plus tests 31649553 (mit_preemptable). Plots are in `notebooks/fig1b_radius.py` and `notebooks/fig1_extra_filters.py`; `scripts/fig1_filter_funnel.py` collates the funnel. The 54 sections (50 training + 4 held-out) are listed in `results/fig1/sections.{txt,csv}`.
+
+**Radius R.**
+- Tier 1 reuses `results/boxsize/R_*.parquet`. The 33 other sections were computed with the same `polygon_stats` on the same nucleus population as extraction's R filter: one polygon per cell, and for the 4 XOA 2.0 sections (brain cancer, lung cancer seg, pancreas seg, mouse colon) single-nucleus cells only.
+- Overall: 0.25% of 15,584,257 nuclei have R > 10 µm. By tissue the range is 0.01% (human lymph node) to 0.77% (human colorectal).
+- Outputs: `results/figures/fig1b_radius.{pdf,png}`, caption in `…_caption.txt`, per-section table in `fig1b_radius_table.csv`.
+
+**Crop pool.**
+- 24 random nuclei per section (seed 0), drawn among stored nuclei that pass the load-time filters. That gives 1,296 nuclei: 1,200 from training sections and 96 from held-out ones.
+- Each nucleus has three images:
+  - `raw_NN.png`: a 40 µm native DAPI window, contrast raw / norm_dapi (the crop's own scale), with the 20 µm box in red;
+  - `crop_NN.png`: the stored zeroed crop, unchanged;
+  - `crop_outline_NN.png`: the same crop with the mask outline.
+- Also per section: a contact sheet and `index.csv`; all sections are merged in `results/fig1/crops/index_all.csv`.
+- I checked the contact sheets for bone marrow 3 and mouse colon (XOA 2.0): crops are centred in their boxes.
+- About 92 MB of PNGs, left untracked; only the index CSV is committed.
+
+**Draft filter panel** (`results/figures/fig1_extra_filters_draft{,_tissue}.{pdf,png}`, data in `results/fig1/filter_funnel{,_tissue}.csv`):
+- **Method.** Each cell is counted at the first step it fails, out of all cells in the section, in this order: 2+ nuclei → no nucleus → < 10 counts → R > 10 µm → edge / no mask → area < 8 µm² → dim. The extraction criteria were recomputed exactly; each section's independent pass counts match its h5 funnel attr.
+- **Check against training.** "Kept" equals the training loader's pool for all 50 training sections.
+- **Results.** The median section loses 9.8%.
+  - Outliers are driven by low counts: bone marrow 2 and 3 lose 65% and 51%, skin multi 1 and 2 lose 39% and 33%.
+  - Otherwise the largest step is area < 8 µm² (3–8%).
+  - Mouse brain: the dim filter is largest (5.6%).
+  - Mouse colon: "no nucleus" is largest (5.9%, XOA 2.0).
+- **Caveat.** For the 400k-capped training sections, the load-time steps are rates on a random sample of eligible nuclei.
+
+**Surprises.**
+- In the first funnel version, the 2+-nuclei step was always 0: in XOA 2.0, multi-nucleus cells have no polygon in the single-nucleus set and fell under "no nucleus" first. Fixed by putting the 2+-nuclei step first; the 4 affected funnels were rerun.
+- The `capped` flag was first defined as stored < eligible, which wrongly flagged sections that only lost edge nuclei. Now defined as candidates < eligible.

@@ -1,0 +1,17 @@
+{
+ "section": "Human_brain_xenium_glioblastoma",
+ "tissue": "human_brain",
+ "n_cells": 40887,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 96,
+ "fail_R<=R_max": 34,
+ "eligible": 40757,
+ "candidates": 40757,
+ "edge_or_no_mask": 130,
+ "stored": 40627,
+ "load_small_area": 1207,
+ "load_dim": 1276,
+ "load_kept": 38144,
+ "capped": false
+}

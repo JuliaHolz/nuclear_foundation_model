@@ -1,0 +1,17 @@
+{
+ "section": "Human_colorectal_cancer_xenium",
+ "tissue": "human_colorectal",
+ "n_cells": 388175,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 6509,
+ "fail_R<=R_max": 2984,
+ "eligible": 378682,
+ "candidates": 378682,
+ "edge_or_no_mask": 232,
+ "stored": 378450,
+ "load_small_area": 24645,
+ "load_dim": 5649,
+ "load_kept": 348156,
+ "capped": false
+}

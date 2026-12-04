@@ -1,0 +1,12 @@
+{
+ "section": "Mouse_pup_xenium",
+ "tissue": "mouse_pup",
+ "n_cells": 1355849,
+ "n_single_nucleus": 1355849,
+ "v6": false,
+ "population": "one polygon per cell",
+ "n_nuclei": 1355849,
+ "n_excluded": 2262,
+ "frac_excluded": 0.0016683273727384096,
+ "R_median": 3.52147272761766
+}

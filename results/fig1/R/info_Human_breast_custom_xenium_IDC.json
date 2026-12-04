@@ -1,0 +1,12 @@
+{
+ "section": "Human_breast_custom_xenium_IDC",
+ "tissue": "human_breast",
+ "n_cells": 574527,
+ "n_single_nucleus": 574527,
+ "v6": false,
+ "population": "one polygon per cell",
+ "n_nuclei": 574527,
+ "n_excluded": 1543,
+ "frac_excluded": 0.0026856875307861945,
+ "R_median": 4.229979429131626
+}

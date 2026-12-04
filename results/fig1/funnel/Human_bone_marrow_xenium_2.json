@@ -1,0 +1,17 @@
+{
+ "section": "Human_bone_marrow_xenium_2",
+ "tissue": "human_bone",
+ "n_cells": 84518,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 53618,
+ "fail_R<=R_max": 18,
+ "eligible": 30882,
+ "candidates": 30882,
+ "edge_or_no_mask": 0,
+ "stored": 30882,
+ "load_small_area": 1080,
+ "load_dim": 150,
+ "load_kept": 29652,
+ "capped": false
+}

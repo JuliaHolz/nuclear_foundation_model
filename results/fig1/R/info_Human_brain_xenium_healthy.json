@@ -1,0 +1,12 @@
+{
+ "section": "Human_brain_xenium_healthy",
+ "tissue": "human_brain",
+ "n_cells": 24406,
+ "n_single_nucleus": 24406,
+ "v6": false,
+ "population": "one polygon per cell",
+ "n_nuclei": 24406,
+ "n_excluded": 8,
+ "frac_excluded": 0.00032778824879128084,
+ "R_median": 3.6374777816849426
+}

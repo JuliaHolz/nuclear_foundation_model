@@ -1,0 +1,12 @@
+{
+ "section": "Human_brain_xenium_glioblastoma",
+ "tissue": "human_brain",
+ "n_cells": 40887,
+ "n_single_nucleus": 40887,
+ "v6": false,
+ "population": "one polygon per cell",
+ "n_nuclei": 40887,
+ "n_excluded": 37,
+ "frac_excluded": 0.0009049331083229389,
+ "R_median": 4.21954891592959
+}

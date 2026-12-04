@@ -1,0 +1,17 @@
+{
+ "section": "Human_brain_cancer_xenium",
+ "tissue": "human_brain",
+ "n_cells": 816769,
+ "fail_single_nucleus": 8319,
+ "fail_has_nucleus": 7693,
+ "fail_counts>=min": 1103,
+ "fail_R<=R_max": 665,
+ "eligible": 798989,
+ "candidates": 408200,
+ "edge_or_no_mask": 197,
+ "stored": 400000,
+ "load_small_area": 9408,
+ "load_dim": 8979,
+ "load_kept": 381613,
+ "capped": true
+}

@@ -1,0 +1,12 @@
+{
+ "section": "Human_bone_marrow_xenium_2",
+ "tissue": "human_bone",
+ "n_cells": 84518,
+ "n_single_nucleus": 84518,
+ "v6": false,
+ "population": "one polygon per cell",
+ "n_nuclei": 84518,
+ "n_excluded": 26,
+ "frac_excluded": 0.0003076267777278213,
+ "R_median": 2.6103712765794773
+}

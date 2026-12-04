@@ -1,0 +1,17 @@
+{
+ "section": "Human_lung_xenium_cancer",
+ "tissue": "human_lung",
+ "n_cells": 531165,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 3538,
+ "fail_R<=R_max": 1313,
+ "eligible": 526314,
+ "candidates": 408200,
+ "edge_or_no_mask": 39,
+ "stored": 400000,
+ "load_small_area": 19694,
+ "load_dim": 15224,
+ "load_kept": 365082,
+ "capped": true
+}

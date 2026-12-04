@@ -1,0 +1,17 @@
+{
+ "section": "Human_liver_non_xenium",
+ "tissue": "human_liver",
+ "n_cells": 239271,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 2381,
+ "fail_R<=R_max": 16,
+ "eligible": 236874,
+ "candidates": 236874,
+ "edge_or_no_mask": 1,
+ "stored": 236873,
+ "load_small_area": 9860,
+ "load_dim": 10082,
+ "load_kept": 216931,
+ "capped": false
+}

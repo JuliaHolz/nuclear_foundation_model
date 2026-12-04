@@ -1,0 +1,17 @@
+{
+ "section": "Human_brain_xenium_alzheimer",
+ "tissue": "human_brain",
+ "n_cells": 44955,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 11,
+ "fail_R<=R_max": 2,
+ "eligible": 44942,
+ "candidates": 44942,
+ "edge_or_no_mask": 0,
+ "stored": 44942,
+ "load_small_area": 2784,
+ "load_dim": 1244,
+ "load_kept": 40914,
+ "capped": false
+}

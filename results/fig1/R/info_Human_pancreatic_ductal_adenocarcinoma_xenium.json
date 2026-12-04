@@ -1,0 +1,12 @@
+{
+ "section": "Human_pancreatic_ductal_adenocarcinoma_xenium",
+ "tissue": "human_pancreatic",
+ "n_cells": 235099,
+ "n_single_nucleus": 235099,
+ "v6": false,
+ "population": "one polygon per cell",
+ "n_nuclei": 235099,
+ "n_excluded": 1503,
+ "frac_excluded": 0.006393051437904883,
+ "R_median": 3.08603597455692
+}

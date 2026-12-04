@@ -1,0 +1,14 @@
+{
+ "section": "Mouse_colon_xenium",
+ "tissue": "mouse_colon",
+ "n_cells": 219797,
+ "n_single_nucleus": 196640,
+ "v6": true,
+ "R_allnuc_n": 218741,
+ "R_allnuc_frac_excluded": 0.0031864168125774316,
+ "population": "one polygon per cell; single-nucleus cells only (zarr v6)",
+ "n_nuclei": 196640,
+ "n_excluded": 697,
+ "frac_excluded": 0.0035445484133441825,
+ "R_median": 3.8900433141618995
+}

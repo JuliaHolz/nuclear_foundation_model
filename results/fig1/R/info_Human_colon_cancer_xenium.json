@@ -1,0 +1,12 @@
+{
+ "section": "Human_colon_cancer_xenium",
+ "tissue": "human_colon",
+ "n_cells": 647524,
+ "n_single_nucleus": 647524,
+ "v6": false,
+ "population": "one polygon per cell",
+ "n_nuclei": 647524,
+ "n_excluded": 3869,
+ "frac_excluded": 0.005975068105583731,
+ "R_median": 3.77312374651846
+}

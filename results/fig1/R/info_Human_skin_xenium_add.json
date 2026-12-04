@@ -1,0 +1,12 @@
+{
+ "section": "Human_skin_xenium_add",
+ "tissue": "human_skin",
+ "n_cells": 87499,
+ "n_single_nucleus": 87499,
+ "v6": false,
+ "population": "one polygon per cell",
+ "n_nuclei": 87499,
+ "n_excluded": 67,
+ "frac_excluded": 0.0007657230368347067,
+ "R_median": 3.471230623038546
+}

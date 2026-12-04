@@ -1,0 +1,17 @@
+{
+ "section": "Mouse_bone_xenium_1",
+ "tissue": "mouse_bone",
+ "n_cells": 253560,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 5114,
+ "fail_R<=R_max": 224,
+ "eligible": 248222,
+ "candidates": 248222,
+ "edge_or_no_mask": 150,
+ "stored": 248072,
+ "load_small_area": 19541,
+ "load_dim": 3142,
+ "load_kept": 225389,
+ "capped": false
+}

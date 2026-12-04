@@ -1,0 +1,17 @@
+{
+ "section": "Human_breast_custom_xenium_ILC",
+ "tissue": "human_breast",
+ "n_cells": 365604,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 968,
+ "fail_R<=R_max": 495,
+ "eligible": 364141,
+ "candidates": 364141,
+ "edge_or_no_mask": 0,
+ "stored": 364141,
+ "load_small_area": 14508,
+ "load_dim": 6492,
+ "load_kept": 343141,
+ "capped": false
+}

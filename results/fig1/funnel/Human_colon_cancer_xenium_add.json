@@ -1,0 +1,17 @@
+{
+ "section": "Human_colon_cancer_xenium_add",
+ "tissue": "human_colon",
+ "n_cells": 587115,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 7598,
+ "fail_R<=R_max": 3239,
+ "eligible": 576278,
+ "candidates": 408200,
+ "edge_or_no_mask": 15,
+ "stored": 400000,
+ "load_small_area": 22120,
+ "load_dim": 8441,
+ "load_kept": 369439,
+ "capped": true
+}

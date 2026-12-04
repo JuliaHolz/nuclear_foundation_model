@@ -1,0 +1,12 @@
+{
+ "section": "Human_ovarian_cancer_xenium",
+ "tissue": "human_ovarian",
+ "n_cells": 247636,
+ "n_single_nucleus": 247636,
+ "v6": false,
+ "population": "one polygon per cell",
+ "n_nuclei": 247636,
+ "n_excluded": 331,
+ "frac_excluded": 0.0013366392608506032,
+ "R_median": 3.8125651634446394
+}

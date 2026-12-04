@@ -1,0 +1,12 @@
+{
+ "section": "Human_brain_xenium_alzheimer",
+ "tissue": "human_brain",
+ "n_cells": 44955,
+ "n_single_nucleus": 44955,
+ "v6": false,
+ "population": "one polygon per cell",
+ "n_nuclei": 44955,
+ "n_excluded": 2,
+ "frac_excluded": 4.448893337782227e-05,
+ "R_median": 3.3157149607646614
+}

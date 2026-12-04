@@ -1,0 +1,12 @@
+{
+ "section": "Human_breast_ILC_pre_xenium",
+ "tissue": "human_breast",
+ "n_cells": 356746,
+ "n_single_nucleus": 356746,
+ "v6": false,
+ "population": "one polygon per cell",
+ "n_nuclei": 356746,
+ "n_excluded": 474,
+ "frac_excluded": 0.0013286764252437308,
+ "R_median": 3.947342004392487
+}

@@ -1,0 +1,17 @@
+{
+ "section": "Human_breast_idc_xenium_rep2",
+ "tissue": "human_breast",
+ "n_cells": 885523,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 28167,
+ "fail_R<=R_max": 4326,
+ "eligible": 853030,
+ "candidates": 853030,
+ "edge_or_no_mask": 0,
+ "stored": 853030,
+ "load_small_area": 35399,
+ "load_dim": 29662,
+ "load_kept": 787969,
+ "capped": false
+}

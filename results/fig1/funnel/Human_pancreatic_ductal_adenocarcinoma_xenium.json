@@ -1,0 +1,17 @@
+{
+ "section": "Human_pancreatic_ductal_adenocarcinoma_xenium",
+ "tissue": "human_pancreatic",
+ "n_cells": 235099,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 14250,
+ "fail_R<=R_max": 1502,
+ "eligible": 219347,
+ "candidates": 219347,
+ "edge_or_no_mask": 1,
+ "stored": 219346,
+ "load_small_area": 20350,
+ "load_dim": 7367,
+ "load_kept": 191629,
+ "capped": false
+}

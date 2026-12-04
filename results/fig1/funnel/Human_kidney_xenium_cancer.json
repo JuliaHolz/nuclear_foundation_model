@@ -1,0 +1,17 @@
+{
+ "section": "Human_kidney_xenium_cancer",
+ "tissue": "human_kidney",
+ "n_cells": 56510,
+ "fail_has_nucleus": 0,
+ "fail_single_nucleus": 0,
+ "fail_counts>=min": 974,
+ "fail_R<=R_max": 357,
+ "eligible": 55179,
+ "candidates": 55179,
+ "edge_or_no_mask": 3,
+ "stored": 55176,
+ "load_small_area": 3202,
+ "load_dim": 229,
+ "load_kept": 51745,
+ "capped": false
+}

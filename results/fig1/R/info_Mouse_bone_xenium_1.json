@@ -1,0 +1,12 @@
+{
+ "section": "Mouse_bone_xenium_1",
+ "tissue": "mouse_bone",
+ "n_cells": 253560,
+ "n_single_nucleus": 253560,
+ "v6": false,
+ "population": "one polygon per cell",
+ "n_nuclei": 253560,
+ "n_excluded": 241,
+ "frac_excluded": 0.0009504653730872377,
+ "R_median": 2.9469670732795503
+}
