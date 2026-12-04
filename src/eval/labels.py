@@ -1,6 +1,7 @@
 """Cluster held-out sections on one half of each panel's genes (brief: Evaluation -> Cell-type labels, gene split).
 
-For a section and gene half H (A, B, or "all" = every panel gene; "all" labels are used for cell-type separation, P1): all cells with >= min_counts panel counts (from cell_feature_matrix.h5, Gene Expression only),
+For a section and gene half H (A, B, or "all" = every panel gene; "all" labels are used for cell-type separation, P1;
+"thin1" = every panel gene on the first binomial half of the counts, src/eval/thinning.py; P2 broad types): all cells with >= min_counts panel counts (from cell_feature_matrix.h5, Gene Expression only),
 normalised to total over half-H genes x 1e4, log1p, scaled (clip), PCA, kNN graph, Leiden at a coarse and a fine
 resolution. Display: UMAP on a random subsample; Wilcoxon marker genes (half H only) on a random subsample.
 Each stage is cached under results/labels/<section>/<H>/ and skipped when present, so a preempted job resumes.
@@ -46,19 +47,23 @@ def build_adata(sec, half, cfg):
     if sorted(genes) != panels[pid]["genes"]:
         raise ValueError("section genes != panel genes")
     keep = np.asarray(X.sum(1)).ravel() >= cfg["min_counts"]
-    hg = set(genes) if half == "all" else set(split[pid][half])
+    hg = set(genes) if half in ("all", "thin1") else set(split[pid][half])
     gi = np.array([i for i, g in enumerate(genes) if g in hg])
     a = ad.AnnData(X=sp.csr_matrix(X[keep][:, gi], dtype=np.float32))
     a.obs_names = ids[keep]
     a.var_names = genes[gi]
     a.uns["panel"] = pid
+    if half == "thin1":  # P2 labels: cluster the first binomial half of the counts (src/eval/thinning.py)
+        from src.eval.thinning import thin
+        x1, _ = thin(a.X, sec)
+        a.X = sp.csr_matrix(x1, dtype=np.float32)
     return a
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("section")
-    ap.add_argument("half", choices=["A", "B", "all"])
+    ap.add_argument("half", choices=["A", "B", "all", "thin1"])
     ap.add_argument("--config", default=os.path.join(ROOT, "configs/labels.yaml"))
     ap.add_argument("--out-root", default=os.path.join(ROOT, "results/labels"))
     args = ap.parse_args()

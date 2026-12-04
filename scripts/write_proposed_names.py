@@ -5,7 +5,7 @@ a confidence (high/med/low) and a note. `supporting_markers` is copied verbatim 
 (Wilcoxon top genes with logFC > 0.5), so every cited gene is in that half of the panel by construction.
 The coarse label of a cell = the coarse lineage of its fine cluster (fine nested in coarse).
 
-Usage: .env/bin/python -I scripts/write_proposed_names.py
+Usage: .env/bin/python -I scripts/write_proposed_names.py [HALF ...]   (e.g. "all thin1"; default: every entry)
 """
 import os
 
@@ -191,9 +191,84 @@ N = {
  },
 }
 
+# ---- "all" = every panel gene, full counts: P1 labels (student decision 2026-12-02). Drafted 2026-12-04 by the AI labels worker.
+N[("Human_heart_nondis_xenium", "all")] = {
+  0: ("Endothelial", "Endothelial (VWF/PECAM1/CLEC14A)", "high", ""),
+  1: ("Cardiomyocyte", "Cardiomyocyte MTRNR2L11/S100A1-high", "med", "classic CM markers (TNNT2, MYH7, RYR2, TTN) are not in the panel; CM call rests on S100A1/DES/FHL2 and abundance; MTRNR2L11 is a mitochondrial-like transcript"),
+  2: ("Cardiomyocyte", "Cardiomyocyte FHL2/PROX1/LPL", "med", "no classic CM markers in panel"),
+  3: ("Cardiomyocyte", "Cardiomyocyte DST/PLIN4", "low", "weak, shares markers with clusters 1, 2"),
+  4: ("Unresolved", "Unresolved (weak DES/CPA3)", "low", "2,204 cells with no marker above logFC 0.6; CPA3 hints at mast cells but too weak"),
+  5: ("Cardiomyocyte", "Cardiomyocyte LPL", "low", ""),
+  6: ("Fibroblast", "Fibroblast (C7/FBN1/PDGFRA)", "high", ""),
+  7: ("Mural", "Smooth muscle (ACTA2/MYH11/CNN1)", "high", "also PECAM1/CLEC14A/CD93: vessel wall, likely endothelial spill-over"),
+  8: ("Fibroblast", "Fibroblast (FBLN1/DPT/C7)", "high", ""),
+  9: ("Myeloid", "Macrophage (LYVE1/MRC1/CD163)", "high", ""),
+}
+N[("Mouse_brain_coronal_xenium_57", "all")] = {
+  0: ("VLMC", "Vascular leptomeningeal (Dcn/Aldh1a2/Slc13a4)", "high", ""),
+  1: ("Astrocyte", "Astrocyte (Gja1/Ntsr2/Slc39a12)", "high", ""),
+  2: ("Neuron-other", "Neuron, mixed (Slc17a6/Gad2/Calb2/Vat1l)", "low", "excitatory (Slc17a6) and inhibitory (Gad2) markers together; possibly mixed thalamic/hypothalamic neurons"),
+  3: ("Endothelial", "Endothelial (Cldn5/Pecam1/Kdr)", "high", ""),
+  4: ("Astrocyte", "Astrocyte (Mertk/Hapln1/Gja1)", "high", ""),
+  5: ("Neuron-excitatory", "Excitatory, hippocampal CA (Neurod6/Cpne6/Cabp7)", "med", ""),
+  6: ("Neuron-excitatory", "Excitatory L2/3 IT (Lamp5/Cux2/Calb1)", "high", ""),
+  7: ("Neuron-excitatory", "Excitatory L4/5 IT (Rorb/Kcnh5)", "high", ""),
+  8: ("Neuron-inhibitory", "Inhibitory (Gad1/Gad2)", "high", ""),
+  9: ("Oligodendrocyte", "Oligodendrocyte (Mobp/Opalin)", "high", ""),
+  10: ("Oligodendrocyte", "Oligodendrocyte (Opalin/Sox10)", "high", ""),
+  11: ("Microglia", "Microglia (P2ry12/Cx3cr1/Csf1r)", "high", ""),
+  12: ("Neuron-excitatory", "Excitatory (Hpcal1/Bhlhe22/Slc17a7)", "med", "cortical vs hippocampal unclear"),
+  13: ("Neuron-excitatory", "Excitatory deep-layer IT (Satb2/Neurod6/Hs3st2)", "med", ""),
+  14: ("Neuron-inhibitory", "Pvalb+ neuron (Pvalb/Cbln1/Rspo1)", "low", "153 cells; Pvalb but no Gad1/Gad2 among top markers"),
+  15: ("Neuron-excitatory", "Excitatory L5/6 (Fezf2/Bcl11b/Nts)", "med", "92 cells"),
+  16: ("Neuron-excitatory", "Dentate gyrus granule (Prox1/Calb1)", "high", ""),
+  17: ("Neuron-excitatory", "Excitatory (Nrep/Neurod6/Slc17a6)", "low", ""),
+  18: ("OPC", "OPC (Pdgfra/Cspg4/Gpr17)", "high", "Gpr17: includes committed OPCs"),
+  19: ("Oligodendrocyte", "Oligodendrocyte (Clmn/Mobp)", "high", ""),
+  20: ("Neuron-excitatory", "Excitatory thalamic (Slc17a6/Ntng1/Foxp2)", "med", ""),
+  21: ("Neuron-excitatory", "Excitatory thalamic (Cbln1/Cbln4/Slc17a6)", "med", ""),
+  22: ("Neuron-excitatory", "Excitatory L6 (Tle4/Nxph3/Rprm)", "high", ""),
+  23: ("Neuron-excitatory", "Excitatory CA1 (Fibcd1/Wfs1)", "high", ""),
+  24: ("Ependymal", "Ependymal (Spag16/Cd24a/Tppp3)", "high", ""),
+  25: ("Neuron-inhibitory", "Inhibitory (Meis2/Penk/Gad1)", "med", "striatal/amygdalar-like"),
+  26: ("VLMC", "VLMC/choroid-plexus-like (Igf2/Slc13a4)", "low", "Ppp1r1b/Vat1l also high: possibly mixed"),
+}
+N[("Human_tonsil_xenium_2", "all")] = {
+  0: ("T cell", "T cell CD8/GZMK with myeloid transcripts", "low", "CD8A/GZMK/CCL5 plus MS4A6A/MPEG1/AIF1: T cells mixed with or spilled over by myeloid cells (70,836 cells)"),
+  1: ("T cell", "T cell (TRAC/CD3E/IL7R/CCR7)", "high", ""),
+  2: ("Unresolved", "Unresolved (weak CYTIP/AQP9)", "low", "no marker above logFC 2.1"),
+  3: ("T cell", "T cell (CD3E/IL7R/KLRB1)", "high", ""),
+  4: ("B cell", "Proliferating germinal-centre B (MKI67/TOP2A/MS4A1)", "high", ""),
+  5: ("B cell", "B cell (MS4A1/BANK1/CD19)", "high", ""),
+  6: ("Plasma cell", "Plasma cell (MZB1/PRDM1/TNFRSF17)", "high", "PECAM1 also high: unexpected"),
+  7: ("Unresolved", "Unresolved (weak smooth muscle + mast: DES/CNN1/CPA3)", "low", "35,174 cells with only weak markers"),
+  8: ("B cell", "B cell CXCR4-high (weak)", "low", "only CXCR4 strong; MS4A1 logFC 1.2"),
+  9: ("Epithelial", "Squamous epithelium (EHF/AQP3/KLK11)", "high", ""),
+  10: ("Epithelial", "Basal epithelium (COL17A1/IL1R2/PDPN)", "med", "plasma-cell transcripts (TENT5C/MZB1) also present"),
+  11: ("Myeloid", "Plasmacytoid DC (LILRA4/IL3RA/GZMB)", "high", "pDC put under Myeloid for the coarse level"),
+  12: ("Fibroblast", "Fibroblast/FRC (PTGDS/DPT/CCL19/PDGFRB)", "high", ""),
+  13: ("Endothelial", "Endothelial (VWF/CD34/ADGRL4)", "high", ""),
+}
+N[("Human_breast_idc_xenium_rep2", "all")] = {
+  0: ("Myeloid", "Myeloid (CD68/LYZ/CD14/FCGR3A), immune mixed", "med", "151,297 cells; PTPRC and CD4 high and no separate T- or B-cell cluster at this resolution, so lymphocytes are probably merged here"),
+  1: ("Fibroblast", "Fibroblast/CAF (LUM/POSTN/MMP2/PDGFRB)", "high", ""),
+  2: ("Epithelial", "Tumour epithelium (KRT7/FOXA1/GATA3/ERBB2)", "high", ""),
+  3: ("Fibroblast", "Fibroblast, weak (LUM/MMP2)", "low", "low logFC throughout; CPA3 present"),
+  4: ("Fibroblast", "Fibroblast RUNX1+", "med", ""),
+  5: ("Epithelial", "Epithelial, weak (TPD52/GATA3)", "low", "low logFC throughout"),
+  6: ("Epithelial", "Tumour epithelium (TACSTD2/CLIC6/FASN)", "high", ""),
+  7: ("Epithelial", "Tumour epithelium (GATA3/TCIM)", "high", ""),
+  8: ("Epithelial", "Tumour epithelium PGR+ (FOXA1/PGR/SCD)", "high", ""),
+  9: ("Endothelial", "Endothelial (VWF/KDR/ANGPT2)", "high", ""),
+  10: ("Epithelial", "Myoepithelial/basal (KRT5/KRT14/KRT6B)", "high", "coarse Epithelial; could be split out"),
+}
 
-def main():
+
+
+def main(halves=None):
     for (sec, h), names in N.items():
+        if halves and h not in halves:
+            continue
         d = os.path.join(ROOT, "results/labels", sec, h)
         sizes = pd.read_csv(os.path.join(d, "sizes.csv"), index_col=0)["fine"].dropna().astype(int)
         if set(sizes.index) != set(names):
@@ -210,4 +285,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[1:] or None)

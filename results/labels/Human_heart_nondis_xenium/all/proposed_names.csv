@@ -1,0 +1,11 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,4533,Endothelial,Endothelial (VWF/PECAM1/CLEC14A),high,"VWF, TCIM, PECAM1, CD93, CLEC14A, APOLD1, MMRN2",
+1,3539,Cardiomyocyte,Cardiomyocyte MTRNR2L11/S100A1-high,med,"MTRNR2L11, S100A1, DES, PTGDS, FHL2, SMYD2","classic CM markers (TNNT2, MYH7, RYR2, TTN) are not in the panel; CM call rests on S100A1/DES/FHL2 and abundance; MTRNR2L11 is a mitochondrial-like transcript"
+2,5000,Cardiomyocyte,Cardiomyocyte FHL2/PROX1/LPL,med,"FHL2, PROX1, LPL, PLIN4, GPC1, SMYD2, DST",no classic CM markers in panel
+3,1336,Cardiomyocyte,Cardiomyocyte DST/PLIN4,low,"DST, PLIN4, LPL, MTRNR2L11, DES, S100A1, PTGDS","weak, shares markers with clusters 1, 2"
+4,2204,Unresolved,Unresolved (weak DES/CPA3),low,"DES, CPA3","2,204 cells with no marker above logFC 0.6; CPA3 hints at mast cells but too weak"
+5,1967,Cardiomyocyte,Cardiomyocyte LPL,low,"LPL, DES, S100A1, FHL2, PTGDS, CCDC39",
+6,2713,Fibroblast,Fibroblast (C7/FBN1/PDGFRA),high,"C7, FBN1, FBLN1, PTN, CD34, PDGFRA, CRISPLD2",
+7,1595,Mural,Smooth muscle (ACTA2/MYH11/CNN1),high,"ACTA2, PECAM1, MYH11, CAVIN1, MYLK, ADAMTS1, CNN1","also PECAM1/CLEC14A/CD93: vessel wall, likely endothelial spill-over"
+8,1919,Fibroblast,Fibroblast (FBLN1/DPT/C7),high,"FBLN1, C7, DPT, FBN1, IGF1, PTN, PDGFRA",
+9,920,Myeloid,Macrophage (LYVE1/MRC1/CD163),high,"LYVE1, MS4A6A, MPEG1, MRC1, MS4A4A, FGL2, CD14",

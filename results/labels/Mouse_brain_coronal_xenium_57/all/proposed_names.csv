@@ -1,0 +1,28 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,3454,VLMC,Vascular leptomeningeal (Dcn/Aldh1a2/Slc13a4),high,"Igf2, Apod, Dcn, B2m, Aldh1a2, Slc13a4, Vim",
+1,3996,Astrocyte,Astrocyte (Gja1/Ntsr2/Slc39a12),high,"Gja1, Apoe, Ntsr2, Sparcl1, Clu, Cst3, Prdx6",
+2,5448,Neuron-other,"Neuron, mixed (Slc17a6/Gad2/Calb2/Vat1l)",low,"Vat1l, Rmst, Dner, Tmem255a, Cacna2d2, Calb2, Slc17a6",excitatory (Slc17a6) and inhibitory (Gad2) markers together; possibly mixed thalamic/hypothalamic neurons
+3,4740,Endothelial,Endothelial (Cldn5/Pecam1/Kdr),high,"Cldn5, Adgrl4, Ly6a, Fn1, Pecam1, Acvrl1, Emcn",
+4,3396,Astrocyte,Astrocyte (Mertk/Hapln1/Gja1),high,"Clu, Gja1, Cst3, Prdx6, Apoe, Ntsr2, Sparcl1",
+5,1045,Neuron-excitatory,"Excitatory, hippocampal CA (Neurod6/Cpne6/Cabp7)",med,"Neurod6, Cpne6, Epha4, Cpne4, Cabp7, Slc17a7, Shisa6",
+6,2510,Neuron-excitatory,Excitatory L2/3 IT (Lamp5/Cux2/Calb1),high,"Lamp5, Mef2c, Gucy1a1, Rasgrf2, Cux2, Calb1, 2010300C02Rik",
+7,1532,Neuron-excitatory,Excitatory L4/5 IT (Rorb/Kcnh5),high,"Mef2c, Rorb, Kcnh5, Plcxd2, Nrn1, Arc, Gfra2",
+8,3029,Neuron-inhibitory,Inhibitory (Gad1/Gad2),high,"Gad1, Gad2, Dner, Rab3b, Kcnmb2, Neto2, Btbd11",
+9,6791,Oligodendrocyte,Oligodendrocyte (Mobp/Opalin),high,"Mobp, Plp1, Mbp, Cnp, Gatm, Apod, Plekhb1",
+10,1646,Oligodendrocyte,Oligodendrocyte (Opalin/Sox10),high,"Plp1, Cnp, Gatm, Cryab, Mobp, Opalin, Apod",
+11,1894,Microglia,Microglia (P2ry12/Cx3cr1/Csf1r),high,"Hexb, Csf1r, P2ry12, C1qa, Ctss, Cx3cr1, Laptm5",
+12,3021,Neuron-excitatory,Excitatory (Hpcal1/Bhlhe22/Slc17a7),med,"Hpcal1, Bhlhe22, Cpne6, 2010300C02Rik, Mef2c, Slc17a7, Gucy1a1",cortical vs hippocampal unclear
+13,2605,Neuron-excitatory,Excitatory deep-layer IT (Satb2/Neurod6/Hs3st2),med,"Dpy19l1, Mef2c, Slc17a7, Neurod6, Satb2, Dkk3, Syngr1",
+14,153,Neuron-inhibitory,Pvalb+ neuron (Pvalb/Cbln1/Rspo1),low,"Nrep, Pvalb, Cbln1, Parm1, Rspo1, Plcxd2, Mef2c",153 cells; Pvalb but no Gad1/Gad2 among top markers
+15,92,Neuron-excitatory,Excitatory L5/6 (Fezf2/Bcl11b/Nts),med,"Nts, Fezf2, Ndst4, Igfbp4, Bhlhe40, Pou3f1, Dkk3",92 cells
+16,1497,Neuron-excitatory,Dentate gyrus granule (Prox1/Calb1),high,"Prox1, 2010300C02Rik, Epha4, Cpne6, Bhlhe22, Calb1, Nrn1",
+17,501,Neuron-excitatory,Excitatory (Nrep/Neurod6/Slc17a6),low,"Nrep, Neurod6, Dkk3, Slc17a6, Dpy19l1, Nrn1, Nell1",
+18,1678,OPC,OPC (Pdgfra/Cspg4/Gpr17),high,"Pdgfra, Olig2, Gpr17, Cspg4, Vcan, Sox10, Gjc3",Gpr17: includes committed OPCs
+19,1235,Oligodendrocyte,Oligodendrocyte (Clmn/Mobp),high,"Plp1, Cnp, Mobp, Apod, Gatm, Clmn, Mbp",
+20,2035,Neuron-excitatory,Excitatory thalamic (Slc17a6/Ntng1/Foxp2),med,"Ntng1, Slc17a6, Nell1, Rims3, Clmn, Rnf152, Tmem163",
+21,734,Neuron-excitatory,Excitatory thalamic (Cbln1/Cbln4/Slc17a6),med,"Cbln1, Plcxd2, Cbln4, Foxp2, Lypd6, Slc17a6, Rims3",
+22,2120,Neuron-excitatory,Excitatory L6 (Tle4/Nxph3/Rprm),high,"Garnl3, Tle4, Dkk3, Grik3, Slc17a7, Rprm, Nxph3",
+23,1187,Neuron-excitatory,Excitatory CA1 (Fibcd1/Wfs1),high,"Neurod6, Wfs1, 2010300C02Rik, Arhgap12, Cpne6, Dkk3, Epha4",
+24,1091,Ependymal,Ependymal (Spag16/Cd24a/Tppp3),high,"Vim, Cd24a, Prdx6, Tppp3, Cd63, Spag16, Gsn",
+25,564,Neuron-inhibitory,Inhibitory (Meis2/Penk/Gad1),med,"Meis2, Penk, Gad1, Foxp2, Wfs1, Col6a1, Necab1",striatal/amygdalar-like
+26,648,VLMC,VLMC/choroid-plexus-like (Igf2/Slc13a4),low,"Ctsd, Igf2, Cd63, Slc13a4, Vat1l, Npc2, Strip2",Ppp1r1b/Vat1l also high: possibly mixed

@@ -1,0 +1,12 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,151297,Myeloid,"Myeloid (CD68/LYZ/CD14/FCGR3A), immune mixed",med,"FCER1G, CD68, FCGR3A, CD4, LYZ, PTPRC, CD14","151,297 cells; PTPRC and CD4 high and no separate T- or B-cell cluster at this resolution, so lymphocytes are probably merged here"
+1,158064,Fibroblast,Fibroblast/CAF (LUM/POSTN/MMP2/PDGFRB),high,"LUM, POSTN, MMP2, CXCL12, GJB2, PDGFRB, ACTA2",
+2,106745,Epithelial,Tumour epithelium (KRT7/FOXA1/GATA3/ERBB2),high,"DST, KRT7, FOXA1, GATA3, ERBB2, S100A14, DSP",
+3,82221,Fibroblast,"Fibroblast, weak (LUM/MMP2)",low,"LUM, MMP2, POSTN, CXCL12, FBLN1, CCDC80, SFRP4",low logFC throughout; CPA3 present
+4,34908,Fibroblast,Fibroblast RUNX1+,med,"RUNX1, LUM, MMP2, POSTN, CXCL12, ACTA2, CCDC80",
+5,63634,Epithelial,"Epithelial, weak (TPD52/GATA3)",low,"TPD52, DSP, GATA3, S100A14, KRT7, TACSTD2, FOXA1",low logFC throughout
+6,53161,Epithelial,Tumour epithelium (TACSTD2/CLIC6/FASN),high,"TACSTD2, CLIC6, CDH1, TPD52, FASN, ERBB2, FOXA1",
+7,123493,Epithelial,Tumour epithelium (GATA3/TCIM),high,"GATA3, TCIM, TPD52, S100A14, FOXA1, DSP, KRT7",
+8,47497,Epithelial,Tumour epithelium PGR+ (FOXA1/PGR/SCD),high,"FOXA1, GATA3, PGR, ERBB2, SQLE, SCD, DST",
+9,32023,Endothelial,Endothelial (VWF/KDR/ANGPT2),high,"CAV1, PECAM1, CD93, VWF, ANGPT2, CLEC14A, AQP1",
+10,4313,Epithelial,Myoepithelial/basal (KRT5/KRT14/KRT6B),high,"KRT14, SERPINA3, KRT5, PTN, SFRP1, KRT6B, DST",coarse Epithelial; could be split out

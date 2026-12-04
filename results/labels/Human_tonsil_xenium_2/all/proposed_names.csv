@@ -1,0 +1,15 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,70836,T cell,T cell CD8/GZMK with myeloid transcripts,low,"CCL5, MS4A6A, MPEG1, FGL2, AIF1, GZMK, CD8A","CD8A/GZMK/CCL5 plus MS4A6A/MPEG1/AIF1: T cells mixed with or spilled over by myeloid cells (70,836 cells)"
+1,99394,T cell,T cell (TRAC/CD3E/IL7R/CCR7),high,"TRAC, CD3E, CD2, CD3D, SERPINB9, IL7R, CD28",
+2,9343,Unresolved,Unresolved (weak CYTIP/AQP9),low,"CYTIP, AQP9, TREM2, MCEMP1, TAC1, ALAS2, PCSK2",no marker above logFC 2.1
+3,95060,T cell,T cell (CD3E/IL7R/KLRB1),high,"TRAC, CD3E, CD2, CD3D, PTPRC, IL7R, CD28",
+4,25226,B cell,Proliferating germinal-centre B (MKI67/TOP2A/MS4A1),high,"BASP1, PCNA, MKI67, MS4A1, TCL1A, CDK1, PLCG2",
+5,155604,B cell,B cell (MS4A1/BANK1/CD19),high,"MS4A1, BANK1, CD19, ADAM28, CXCR4, CD79A, PLCG2",
+6,83451,Plasma cell,Plasma cell (MZB1/PRDM1/TNFRSF17),high,"TENT5C, MZB1, SLAMF7, CD79A, PRDM1, FKBP11, PECAM1",PECAM1 also high: unexpected
+7,35174,Unresolved,Unresolved (weak smooth muscle + mast: DES/CNN1/CPA3),low,"AQP9, CNN1, MFAP5, DES, MYH11, CPA3, MS4A2","35,174 cells with only weak markers"
+8,18929,B cell,B cell CXCR4-high (weak),low,"CXCR4, MS4A1, BANK1, TMEM174",only CXCR4 strong; MS4A1 logFC 1.2
+9,49318,Epithelial,Squamous epithelium (EHF/AQP3/KLK11),high,"EHF, AQP3, MALL, CLCA2, KLK11, GPC1, SERPINB2",
+10,42988,Epithelial,Basal epithelium (COL17A1/IL1R2/PDPN),med,"IL1R2, EHF, COL17A1, TENT5C, DST, MZB1, CLCA2",plasma-cell transcripts (TENT5C/MZB1) also present
+11,13963,Myeloid,Plasmacytoid DC (LILRA4/IL3RA/GZMB),high,"MPEG1, IRF8, LILRA4, GZMB, IL3RA, PLD4, MS4A6A",pDC put under Myeloid for the coarse level
+12,88884,Fibroblast,Fibroblast/FRC (PTGDS/DPT/CCL19/PDGFRB),high,"PTGDS, DPT, CTSK, C7, TNC, FBLN1, CCL19",
+13,37299,Endothelial,Endothelial (VWF/CD34/ADGRL4),high,"PECAM1, CAVIN1, CD34, VWF, ADGRL4, CD93, MMRN2",
