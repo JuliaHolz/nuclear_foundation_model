@@ -5,36 +5,34 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 
 ## CURRENT STATUS / HANDOFF
 
-**2026-12-04, ~17:10 (session paused by the student).** Training is complete:
-- `results/runs/full_mae`: 449k steps.
-- `results/runs/full_expr`: 361.5k steps.
+**2026-12-05 (updated by [AI] after the resume).**
 
-Held-out embeddings are done (`results/embed/`, 4 sections × {MAE, expr, random}, pooled + CLS).
+**Done**
+- **Training:** `results/runs/full_mae` (449k steps) and `results/runs/full_expr` (361.5k steps).
+- **Held-out embeddings:** `results/embed/`, 4 sections × {MAE, expr, random}, pooled + CLS.
+- **Leakage:** substantial, so **the P2 labels are broad named lineages clustered on thinned half x1, and P2 is evaluated on x2** (student decision, 955ee76). The A/B gene-split labels are superseded.
+- **Labels:** P1 all-gene ("all") and P2 thin1 names for all 4 sections. Review pages are in `results/labels/<sec>/review.pdf`, with `results/labels/review_summary.csv` and agreement tables in `results/labels/agreement/`. Thinning reproduces the leakage run in all 4 sections.
+- **Features:** handcrafted features (`results/features/<sec>/handcrafted.parquet`) for all 4 sections. CellProfiler features (202 each) for heart, mouse 57 and breast. Tonsil's last chunk is running (array 31703458); merge, validation and summary update follow.
+- **Folds/P1:**
+  - Folds are in `results/folds/`.
+  - `src/eval/p1.py` passed tests on non-study labels: random labels at chance, area tertiles recovered, no spatial inflation. Outputs are in `results/p1_tests/`.
+  - kNN OOM on tonsil fixed via chunk budgeting.
+  - Study runtime about 3–5 h per large section.
+- **CIs:** the block-bootstrap CIs under-cover (88–89% on null labels). The student decided on 2026-12-05 to keep them uncorrected and report the under-coverage.
 
-Leakage was measured as substantial, so **the P2 labels are now broad named lineages clustered on thinned half x1, and P2 is evaluated on x2** (student decision, 955ee76). The A/B gene-split labels are superseded.
-
-Three workers were paused mid-task. Each has a "paused" LOG entry below with exact remaining steps.
-1. **Labels.**
-   - Done: P1 all-gene names drafted for all 4 sections; thin1 mode in `src/eval/labels.py` + `src/eval/thinning.py`; thinning matches the leakage run for heart and mouse.
-   - Queued: thin1 jobs 31671716 / 31671724 / 31671725 / 31671729.
-   - Remaining: the tonsil/breast thinning check, thin1 names, review pages (`scripts/label_review.py`), review_summary.csv and the P1-vs-P2 label agreement.
-2. **Features.**
-   - Done: `src/features.py` (brief set), tested on 1k heart nuclei.
-   - Queued: CellProfiler install 31671578 and feature array 31671580.
-   - Remaining: check the install, then run the CellProfiler pipeline or a reimplementation; merge, validate, write summary.csv.
-3. **Folds/P1.**
-   - Done: folds in `results/folds/` (≥ 12 blocks per fold).
-   - `src/eval/p1.py` and `scripts/p1_tests.py` are written but NOT run (WIP).
-   - Remaining: fix the scripts import, run tests (a)–(c) on heart, then the tonsil timing run.
+**Running (workers started 2026-12-05)**
+1. **P2 worker:** `src/eval/p2.py` (count splitting, noise ceiling on x2), tested on random and planted-signal labels; expression-head predictions to `results/predict/<sec>/full_expr.npz` (no metrics).
+2. **Fig 2 worker:** mouse 57 UMAP coordinates for MAE, expression and random-init (`results/fig2/umap/`); `notebooks/fig2.py` drafted on P1 test outputs, watermarked "TEST LABELS – NOT RESULTS", both layouts, with and without NuSPIRe.
 
 **Blocking (student):**
-- ⛔ The annotation review, once review pages exist: P1 all-gene fine/coarse names, plus P2 broad names on x1.
+- ⛔ **The annotation review:** `results/labels/<sec>/review.pdf`, covering P1 "all" fine/coarse names and P2 thin1 broad names. No study metric runs on real labels until it is done.
 - Approval of the label deviations: scale false; coarse labels from named fine clusters.
+- Unresolved cells (suggestion: exclude and report counts).
 - Blurry bone sections.
 - Figure 3 questions: ΔR² panel, the second half of the P2 rule, embeddings shown, pooled vs per-section, the noise-ceiling threshold.
-- Fig 1 draft fixes (x-axis, tissue names, "other").
+- Fig 1 draft fixes (x-axis 0–0.35, tissue names, "other"), plus Figure 4, which hasn't been discussed.
 
-**Still open:** the deadline (assumed ~Dec 11); the NuSPIRe preprocessing recipe (included as a reference, with/without figure versions).
+**Still open:** the deadline (assumed ~Dec 11, results freeze Dec 8); the NuSPIRe preprocessing recipe (to be proposed to the student before embedding).
 
 ## Required checks (deferred until their inputs exist)
 - [ ] **Exclusion by cell type** (student, 2026-12-02): once held-out sections have coarse and fine labels, report the fraction
