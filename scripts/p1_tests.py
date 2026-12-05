@@ -43,26 +43,31 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("section")
     ap.add_argument("--fast", action="store_true")
+    ap.add_argument("--labels", nargs="+", default=["rand5", "rand20", "area3", "dapi3", "parity"])
+    ap.add_argument("--embeddings", nargs="+", default=EMB)
+    ap.add_argument("--tag", default=None)
     a = ap.parse_args()
     out = os.path.join(ROOT, "results/p1_tests", a.section)
     labs = make_labels(a.section)
     t0 = time.time()
-    data = p1.load_inputs(a.section, EMB, labs, ["rand5", "rand20", "area3", "dapi3", "parity"])
+    data = p1.load_inputs(a.section, a.embeddings, labs, a.labels)
     p1.log(f"loaded {len(data['row'])} nuclei in {time.time() - t0:.0f}s")
     t0 = time.time()
     df, draws = p1.run_p1(data, do_cluster=not a.fast, do_logreg=not a.fast)
     p1.log(f"block-CV run: {time.time() - t0:.0f}s")
-    tag = "block_fast" if a.fast else "block"
+    tag = a.tag or ("block_fast" if a.fast else "block")
     p1.save(df, draws, out, tag)
-    pairs = [("full_mae:pooled", "full_expr:pooled"), ("random_init0:pooled", "full_mae:pooled"),
-             ("random_init0:pooled", "full_expr:pooled")]
+    pairs = [p for p in [("full_mae:pooled", "full_expr:pooled"), ("random_init0:pooled", "full_mae:pooled"),
+             ("random_init0:pooled", "full_expr:pooled")] if p[0] in a.embeddings and p[1] in a.embeddings]
     p1.paired_differences(draws, pairs, df).to_csv(os.path.join(out, f"{tag}_pairs.csv"), index=False)
+    if "parity" not in a.labels:
+        return
     # contrast: the spatial label under random cell-level folds (kNN only)
     rng = np.random.default_rng(stable_seed(0, "cellfolds", a.section))
     cf = rng.integers(0, 5, len(data["row"]))
     d2 = dict(data, labels={"parity": data["labels"]["parity"]})
     df2, dr2 = p1.run_p1(d2, do_cluster=False, do_logreg=False, fold_override=cf)
-    p1.save(df2, dr2, out, "cellfolds")
+    p1.save(df2, dr2, out, tag + "_cellfolds")
     show = df[df.metric.isin(["balanced_accuracy", "accuracy"]) | df.method.isin(["silhouette", "leiden"])]
     print(show[["label", "embedding", "method", "metric", "value", "ci_lo", "ci_hi", "chance"]].to_string(index=False))
     print(df2[["label", "embedding", "method", "metric", "value", "ci_lo", "ci_hi", "chance"]].to_string(index=False))
