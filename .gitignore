@@ -32,3 +32,5 @@ envs/
 results/features/*/handcrafted_chunks/
 results/features/*/*.parquet
 results/features/*/cellprofiler_chunks/
+results/predict/
+results/fig2/umap/

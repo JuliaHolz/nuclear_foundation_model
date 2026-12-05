@@ -1,0 +1,13 @@
+# Fig 2 panel b: UMAP layouts of held-out mouse brain embeddings (layout only; colouring is done in notebooks/fig2.py).
+section: Mouse_brain_coronal_xenium_57
+embeddings: [full_mae, full_expr, random_init0]   # results/embed/<section>/<name>.npz
+representation: pooled
+standardise: true          # per-dimension z-score (embedding scales differ ~10x between models)
+pca_components: 50
+pca_seed: 0                # sklearn PCA, svd_solver=randomized
+umap:
+  n_neighbors: 15
+  min_dist: 0.3
+  metric: euclidean        # on standardised PCA scores
+  random_state: 0
+out_dir: results/fig2/umap
