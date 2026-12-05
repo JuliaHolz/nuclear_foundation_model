@@ -20,14 +20,17 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
   - Study runtime about 3–5 h per large section.
 - **CIs:** the block-bootstrap CIs under-cover (88–89% on null labels). The student decided on 2026-12-05 to keep them uncorrected and report the under-coverage.
 
-**Running (workers started 2026-12-05)**
-1. **P2 worker:** `src/eval/p2.py` (count splitting, noise ceiling on x2), tested on random and planted-signal labels; expression-head predictions to `results/predict/<sec>/full_expr.npz` (no metrics).
-2. **Fig 2 worker:** mouse 57 UMAP coordinates for MAE, expression and random-init (`results/fig2/umap/`); `notebooks/fig2.py` drafted on P1 test outputs, watermarked "TEST LABELS – NOT RESULTS", both layouts, with and without NuSPIRe.
+**Also done 2026-12-05 (nothing is running now)**
+- **Features:** handcrafted (26) and CellProfiler (202) features for all 4 sections, row-aligned with the embeddings; see `results/features/summary.csv` (a697eeb). Tonsil chunk 51 hung twice on node2435 and was rerun elsewhere.
+- **P2:** `src/eval/p2.py` tested on random and planted labels (c04d4cf, e5c9b14). Expression-head predictions are in `results/predict/`. M1, head and overall r are label-independent; their test values are the study values and have been seen (logged).
+- **Fig 2:** UMAP coordinates in `results/fig2/umap/`; drafts in `results/figures/fig2*_TEST*` (fec8b35).
 
 **Blocking (student):**
 - ⛔ **The annotation review:** `results/labels/<sec>/review.pdf`, covering P1 "all" fine/coarse names and P2 thin1 broad names. No study metric runs on real labels until it is done.
 - Approval of the label deviations: scale false; coarse labels from named fine clusters.
 - Unresolved cells (suggestion: exclude and report counts).
+- P2 design questions (LOG entry e5c9b14): null repeats (20 cannot pass BH; suggest 200); head R² ≈ −3 from the log1p conversion bias (suggest per-gene calibration on training folds); depth leakage (suggest a log total counts control row).
+- Fig 2 panel A layout choice.
 - Blurry bone sections.
 - Figure 3 questions: ΔR² panel, the second half of the P2 rule, embeddings shown, pooled vs per-section, the noise-ceiling threshold.
 - Fig 1 draft fixes (x-axis 0–0.35, tissue names, "other"), plus Figure 4, which hasn't been discussed.
