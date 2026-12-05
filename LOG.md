@@ -709,3 +709,8 @@ The scales differ a lot between encoders, so evaluation must standardise feature
   - Heart: ~1–2 min per embedding × label for the probe, kNN < 1 s, Leiden ~55 s per embedding.
   - Tonsil (776k nuclei): kNN ~28 s per label, Leiden 130–245 s per embedding, probe 180–1,783 s per label (the slowest was random-init on rand20, 30 min). A study run on tonsil or breast with 6 embeddings × 2 levels ≈ 3–5 h each; split it per embedding across jobs if needed.
 - **Features input.** `results/features/<section>/handcrafted.parquet` exists for heart, tonsil and breast. It is row-aligned with the embeddings (same `row` order and count). Mouse 57 handcrafted and the CellProfiler files were not yet written when checked.
+
+### 2026-12-05 [Student] P1 confidence intervals: leave as they are for now
+- Context: on 100 null labellings, the paired block-bootstrap 95% CIs covered chance 89% (kNN) and 88% (probe) of the time; the SE is about 15% too small because the bootstrap does not refit on resampled training folds (entry above).
+- Decision: keep the uncorrected block-bootstrap CIs for now. No widening factor and no refitting bootstrap. The measured under-coverage is to be reported alongside P1 results. Recorded before any study metric was computed; revisiting this after seeing results must be logged as a deviation.
+- Correction to the entry above: `results/features/Mouse_brain_coronal_xenium_57/handcrafted.parquet` exists (written 2026-12-04 19:25); CellProfiler files exist for heart, mouse 57 and breast; tonsil's last chunk is still running.
