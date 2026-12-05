@@ -34,3 +34,4 @@ results/features/*/*.parquet
 results/features/*/cellprofiler_chunks/
 results/predict/
 results/fig2/umap/
+results/p2_tests/
