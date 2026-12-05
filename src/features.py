@@ -116,12 +116,24 @@ def run_chunk(section, chunk, n_chunks):
 
 def merge(section, n_chunks, kind="handcrafted"):
     d = os.path.join(ROOT, "results/features", section)
-    parts = [os.path.join(d, f"{kind}_chunks", f"{c:03d}.parquet") for c in range(n_chunks)]
+    ext = "npz" if kind == "cellprofiler" else "parquet"  # cellprofiler chunks come from src/cp_features.py (no pandas there)
+    parts = [os.path.join(d, f"{kind}_chunks", f"{c:03d}.{ext}") for c in range(n_chunks)]
     missing = [p for p in parts if not os.path.exists(p)]
     if missing:
         raise SystemExit(f"{len(missing)} chunks missing, e.g. {missing[0]}")
-    df = pd.concat([pd.read_parquet(p) for p in parts], ignore_index=True)
-    rows, _ = section_rows(section)
+    rows, cid = section_rows(section)
+    if ext == "npz":
+        dfs = []
+        for p in parts:
+            z = np.load(p)
+            x = pd.DataFrame(z["values"], columns=[str(n) for n in z["names"]])
+            x.insert(0, "row", z["row"])
+            dfs.append(x)
+        df = pd.concat(dfs, ignore_index=True)
+        if np.array_equal(df["row"].to_numpy(), rows):
+            df.insert(1, "cell_id", [c.decode() if isinstance(c, bytes) else str(c) for c in cid])
+    else:
+        df = pd.concat([pd.read_parquet(p) for p in parts], ignore_index=True)
     if not np.array_equal(df["row"].to_numpy(), rows):
         raise SystemExit("merged rows != embedding rows")
     df.to_parquet(os.path.join(d, f"{kind}.parquet"), index=False)

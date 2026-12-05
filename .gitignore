@@ -30,3 +30,5 @@ results/leakage/*/conn_*.npz
 results/leakage/*/labels_*.parquet
 envs/
 results/features/*/handcrafted_chunks/
+results/features/*/*.parquet
+results/features/*/cellprofiler_chunks/
