@@ -673,3 +673,39 @@ The scales differ a lot between encoders, so evaluation must standardise feature
 
   For comparison, the old A/B gene-split coarse agreement was 55 / 68 / 50 / 63%.
 - **Next (student):** ⛔ the annotation review of "all" (P1) and "thin1" (P2) names, from the review PDFs. Merge, rename or mark Unresolved as needed; the AI then regenerates the labels from the reviewed names.
+
+### 2026-12-05 01:00 [AI] P1 pipeline tests: results on non-study labels only (folds/P1 worker resumed)
+- **Runs.** Heart: full test, job 31691226, 34 min. Tonsil 2: timing run on labels area3 + rand20, job 31703559, 85 min. Null calibration: heart, MAE pooled, 100 random K = 5 labellings, kNN + probe, job 31691231, 2 h. Outputs are in `results/p1_tests/<section>/`. The `-m scripts.p1_tests` invocation works as a namespace package, so no `__init__.py` was needed. Code: `scripts/p1_tests.py` (now with --labels/--embeddings/--tag) and `scripts/p1_calibration.py`.
+- **OOM fix (coordinator).** The first tonsil run (31691229) ran out of GPU memory: an 8192-row query chunk against ~620k reference rows needed a 19 GB similarity block. `topk_cosine` now defaults to chunk = max(256, min(8192, 2^29 // len(R))), about 2 GB. The kNN stays exact, so results are unchanged.
+- **(a) Random labels: all metrics at chance.**
+  - Balanced accuracy, heart: kNN 0.193–0.205 (K = 5) and 0.045–0.051 (K = 20); probe 0.200–0.203 and 0.049–0.050. Tonsil, K = 20: kNN and probe 0.050–0.051.
+  - Silhouette ≤ 0, and Leiden NMI and ARI ≤ 0.004.
+  - Probe CIs covered chance in 8 of 8 cases on heart. kNN CIs covered chance in only 4 of 8, although the estimates were within ±0.007.
+- **Calibration.**
+  - Across 100 null draws, the mean was 0.2000 (kNN) and 0.1996 (probe), so neither is biased. The SD of the estimates across draws was 0.0030 and 0.0031, but the mean block-bootstrap SE was 0.0026.
+  - **95% CI coverage was 0.89 (kNN) and 0.88 (probe), below the nominal 0.95.** The bootstrap resamples held-out predictions without refitting, so it ignores the randomness of the training-fold labels; it understates the SE by ~15% at this size.
+  - Not yet decided; options: (i) widen CIs by the measured SD/SE ratio; (ii) a refitting block bootstrap for kNN, which is cheap (the probe's cost would multiply); (iii) report as is with this caveat. Needs a decision before study metrics.
+- **(b) Power: area tertiles are easily recovered; DAPI tertiles weakly.**
+
+  Area tertiles, balanced accuracy (chance 0.333):
+
+  | | MAE pooled | MAE CLS | expression | random-init |
+  |---|---|---|---|---|
+  | heart kNN | 0.931 | 0.914 | 0.806 | 0.930 |
+  | heart probe | 0.980 | 0.979 | 0.927 | 0.956 |
+  | tonsil kNN | 0.935 | 0.885 | 0.798 | 0.920 |
+  | tonsil probe | 0.976 | 0.973 | 0.904 | 0.936 |
+
+  - DAPI tertiles: heart kNN 0.51–0.54, probe 0.53–0.59.
+  - Heart paired difference, expression − MAE pooled, on area3: kNN −0.125 [−0.130, −0.119], probe −0.052 [−0.056, −0.049].
+- **(c) Spatial confound: no inflation from spatial leakage.**
+  - The pure spatial label (500 µm block parity) scores below chance under block CV on heart: kNN 0.41–0.45, probe 0.34–0.38. This is not leakage. Parity composition differs strongly between folds (fraction of parity-1 nuclei per fold: 0.65, 0.50, 0.53, 0.69, 0.16), so each held-out fold's training set is skewed the opposite way. It is a known property of grouped CV for group-level labels, and it biases towards (not above) chance.
+  - Under random cell-level folds, the same label scores 0.507–0.511 (CI lower bounds ~0.500): only a slight inflation from neighbouring nuclei within a block.
+  - Implication for the study: rare cell types confined to few blocks will see similar prior shifts between folds, which is conservative.
+- **Implementation notes.**
+  - Probe C chosen per outer fold by inner leave-one-fold-out CV: it varies widely across folds on null labels (1e-3 to 10), as expected when nothing is learnable.
+  - The Leiden max-NMI resolution search over 0.1–2.0 runs once per embedding.
+- **Runtime.**
+  - Heart: ~1–2 min per embedding × label for the probe, kNN < 1 s, Leiden ~55 s per embedding.
+  - Tonsil (776k nuclei): kNN ~28 s per label, Leiden 130–245 s per embedding, probe 180–1,783 s per label (the slowest was random-init on rand20, 30 min). A study run on tonsil or breast with 6 embeddings × 2 levels ≈ 3–5 h each; split it per embedding across jobs if needed.
+- **Features input.** `results/features/<section>/handcrafted.parquet` exists for heart, tonsil and breast. It is row-aligned with the embeddings (same `row` order and count). Mouse 57 handcrafted and the CellProfiler files were not yet written when checked.

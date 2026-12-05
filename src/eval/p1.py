@@ -85,9 +85,12 @@ def _unit(X, device):
 
 
 @torch.no_grad()
-def topk_cosine(Q, R, k, device, chunk=8192, exclude_self=False):
-    """For each row of Q, the k most cosine-similar rows of R: (indices [n,k], sims [n,k]). Exact; ties by index."""
+def topk_cosine(Q, R, k, device, chunk=None, exclude_self=False):
+    """For each row of Q, the k most cosine-similar rows of R: (indices [n,k], sims [n,k]). Exact; ties by index.
+    chunk defaults to a ~2 GB similarity block (8192 query rows x 620k refs needed 19 GB and OOMed on tonsil)."""
     q, r = _unit(Q, device), _unit(R, device)
+    if chunk is None:
+        chunk = int(max(256, min(8192, (1 << 29) // max(1, len(r)))))
     I, S = [], []
     for i in range(0, len(q), chunk):
         s = q[i:i + chunk] @ r.T
