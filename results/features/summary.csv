@@ -1,5 +1,9 @@
-section,feature_set,n_nuclei,n_features,rows_aligned,max_frac_nonfinite,n_features_with_nonfinite,r_area_crop_vs_native,median_area_ratio_crop_native
-Human_heart_nondis_xenium,handcrafted,23318,26,True,0.0,0,0.998,1.307
-Mouse_brain_coronal_xenium_57,handcrafted,52150,26,True,0.0,0,0.9995,1.203
-Human_tonsil_xenium_2,handcrafted,776017,26,True,0.0,0,0.9959,1.238
-Human_breast_idc_xenium_rep2,handcrafted,787969,26,True,0.0,0,0.9991,1.204
+section,feature_set,n_nuclei,n_features,rows_aligned,max_frac_nonfinite,n_features_with_nonfinite,r_area_crop_vs_native,median_area_ratio_crop_native,r_area_cp_vs_handcrafted,r_meanint_cp_vs_handcrafted
+Human_heart_nondis_xenium,handcrafted,23318,26,True,0.0,0,0.998,1.307,,
+Mouse_brain_coronal_xenium_57,handcrafted,52150,26,True,0.0,0,0.9995,1.203,,
+Human_tonsil_xenium_2,handcrafted,776017,26,True,0.0,0,0.9959,1.238,,
+Human_breast_idc_xenium_rep2,handcrafted,787969,26,True,0.0,0,0.9991,1.204,,
+Human_heart_nondis_xenium,cellprofiler,23318,202,True,0.0,0,0.998,,1.0,1.0
+Mouse_brain_coronal_xenium_57,cellprofiler,52150,202,True,0.0,0,0.9995,,1.0,1.0
+Human_tonsil_xenium_2,cellprofiler,776017,202,True,0.0,0,0.9959,,1.0,1.0
+Human_breast_idc_xenium_rep2,cellprofiler,787969,202,True,0.0,0,0.9991,,1.0,1.0

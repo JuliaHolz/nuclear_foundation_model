@@ -753,3 +753,41 @@ The scales differ a lot between encoders, so evaluation must standardise feature
     - M1(full_mae) within-type r rises with γ (0.16 → 0.57) and dR² rises with γ (0.022 → 0.28). The γ = 0 offset is the depth effect in Q3.
   - **Caveat for the coordinator and student:** M1, the head and "overall r" don't use the type labels. Their values in the test outputs are therefore the same quantities the study will report on these sections, and they have been seen. Type-dependent quantities (M0, M2/dR², M3, M4, the ceiling per type) were computed on random types only.
 - **Runtime.** Heart: 6–8 min per test (mostly M3). Tonsil, 776k nuclei, 117 detected genes, 3 embeddings, 20 null repeats, 1,000 bootstrap draws: 22 min, 17.5 GB RAM. Per embedding: linear models 7 s, null ×20 114 s, M3 2–11 min. Breast should be similar, so a full P2 study run is under 1 h per section.
+
+### 2026-12-05 [AI] Handcrafted and CellProfiler features done (held-out sections)
+- **Source (decision).** Exactly the model input: the stored 112 px crop (images/dapi / 255, section-normalised DAPI clipped to [0, 1]) and its stored mask, row-aligned with `results/embed/<section>/full_mae.npz`.
+  - The mask is the nucleus mask resampled to the crop grid and dilated by 2 output px (~0.36 µm), minus other nuclei's pixels (src/extract.py).
+  - So crop area and perimeter include the rim: median crop/native area 1.20–1.31. The rim also dilutes mean intensity.
+  - The native, undilated area (meta/mask_area_um2) is included as `area_native_um2`.
+  - Intensities are relative within a section, because the 99.5th-percentile normalisation is per section.
+- **Handcrafted set** (`src/features.py`; 25 features + native area). Definitions are in the module docstring:
+  - area, perimeter, eccentricity, solidity;
+  - mean, integrated and std intensity;
+  - GLCM in-mask: 32 levels, distances 1/2/4 px, 4 angles averaged; contrast, dissimilarity, homogeneity, ASM, energy, correlation.
+  - Array 31671580, 35 tasks. Output: `results/features/<section>/handcrafted.parquet`.
+- **CellProfiler: native, not reimplemented.**
+  - Headless CellProfiler 4.2.8.1 installed from conda-forge/bioconda into `envs/cellprofiler` (job 31671578; caches under scratch/).
+  - `src/cp_features.py` tiles crops into 32 × 32 mosaics with 16 px zero padding, gives each mask its own object label, and runs CellProfiler's own modules via cellprofiler_core:
+    - MeasureObjectSizeShape (Zernike on);
+    - MeasureObjectIntensity;
+    - MeasureTexture (256 levels, scales 3 and 5);
+    - MeasureGranularity (per object; subsample 1.0 instead of the default 0.25 because crops are small; other settings default);
+    - MeasureObjectIntensityDistribution (4 scaled bins).
+  - 202 features: Texture 104, AreaShape 55, Granularity 16, Intensity 15, RadialDistribution 12.
+  - Array 31690813 (166 tasks of ~10k nuclei, ~40 min each). Output: `results/features/<section>/cellprofiler.parquet`.
+  - Surprise: one task (tonsil chunk 51) timed out twice, at 2 h and 6 h, both times on node2435. A per-mosaic timing run elsewhere was normal (~4.5 min per 1,024 nuclei), so the node was at fault. Rerun with that node excluded: job 31741414, 38 min.
+- **Validation** (`results/features/summary.csv`):
+
+  | section | nuclei |
+  |---|---|
+  | heart | 23,318 |
+  | mouse brain 57 | 52,150 |
+  | tonsil 2 | 776,017 |
+  | breast rep2 | 787,969 |
+
+  - Rows are identical to the embedding rows.
+  - 0 non-finite values in either set; no constant columns.
+  - Crop area vs native area: r = 0.996–0.9995.
+  - CellProfiler vs handcrafted on the overlapping features: r = 1.0000, median ratio 1.000 for area, mean and integrated intensity, eccentricity, solidity and perimeter.
+  - No probes of embeddings vs features yet (P3 waits for the annotation review).
+- Parquets are gitignored (handcrafted 5–153 MB per section, CellProfiler 24–654 MB).
