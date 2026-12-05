@@ -1,0 +1,19 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,3698,VLMC,Vascular leptomeningeal (Dcn/Aldh1a2/Slc13a4),high,"Igf2, Apod, Dcn, B2m, Aldh1a2, Slc13a4, Fn1",
+1,1272,OPC,OPC (Pdgfra/Cspg4/Gpr17),high,"Pdgfra, Olig2, Gpr17, Cspg4, Vcan, Sox10, Gjc3",
+2,4123,Oligodendrocyte,Oligodendrocyte (Mobp/Mbp),high,"Mbp, Mobp, Plp1, Cnp, Apod, Plekhb1, Gatm",
+3,7408,Astrocyte,Astrocyte (Gja1/Ntsr2/Slc39a12),high,"Gja1, Clu, Apoe, Cst3, Ntsr2, Sparcl1, Prdx6",
+4,1508,Neuron-excitatory,Dentate gyrus granule (Prox1/Calb1),high,"2010300C02Rik, Prox1, Epha4, Cpne6, Bhlhe22, Nrn1, Calb1",
+5,4098,Endothelial,Endothelial (Cldn5/Pecam1/Kdr),high,"Ly6a, Cldn5, Adgrl4, Fn1, Pecam1, Sparcl1, Acvrl1",
+6,5893,Oligodendrocyte,Oligodendrocyte (Opalin/Cnp),high,"Plp1, Cnp, Mobp, Apod, Gatm, Mbp, Cryab",
+7,4931,Neuron-excitatory,Excitatory upper-layer IT (Lamp5/Cux2/Satb2),high,"Mef2c, Nrn1, Lamp5, Slc17a7, Arc, Satb2, Cux2",
+8,4572,Neuron-excitatory,Excitatory deep-layer (Fezf2/Neurod6/Dkk3),med,"Dkk3, Slc17a7, Garnl3, Neurod6, Arc, Syngr1, Mef2c",
+9,3123,Neuron-excitatory,Excitatory (Hpcal1/Bhlhe22/Slc17a7),med,"Hpcal1, Cpne6, 2010300C02Rik, Bhlhe22, Mef2c, Slc17a7, Nrn1",
+10,2384,Neuron-inhibitory,Inhibitory (Gad1/Gad2),high,"Gad1, Gad2, Dner, Rab3b, Syngr1, Zfp536, Col19a1",
+11,6765,Neuron-other,"Neuron, mixed (Vat1l/Gad1/Gad2/Calb2)",low,"Vat1l, Dner, Gad1, Rmst, Gad2, Tmem255a, Calb2",inhibitory markers with Tmem255a/Calb2; matches all-gene cluster 2
+12,2111,Neuron-excitatory,Excitatory thalamic (Slc17a6/Ntng1),med,"Ntng1, Slc17a6, Rims3, Nell1, Clmn, Rnf152, Nrn1",
+13,1925,Microglia,Microglia (P2ry12/Cx3cr1/Csf1r),high,"Hexb, Csf1r, P2ry12, Ctss, C1qa, Ctsd, Cst3",
+14,1165,Neuron-excitatory,Excitatory hippocampal CA (Neurod6/Cabp7),med,"Neurod6, Cpne6, Cabp7, Epha4, Slc17a7, Cpne4, Nrn1",
+15,1682,Ependymal,"Ependymal (Spag16/Cd24a), Igf2+",med,"Cd63, Gsn, Spag16, Vim, Ctsd, Igf2, Apoe",Igf2 suggests some choroid/VLMC mixing
+16,782,Neuron-excitatory,Excitatory thalamic (Cbln1/Cbln4/Slc17a6),med,"Cbln1, Cbln4, Plcxd2, Foxp2, Slc17a6, Lypd6, Rims3",
+17,1202,Neuron-excitatory,Excitatory CA1 (Wfs1/Neurod6),high,"Neurod6, 2010300C02Rik, Cpne6, Wfs1, Dkk3, Epha4, Arhgap12",

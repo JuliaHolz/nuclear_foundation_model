@@ -632,3 +632,44 @@ The scales differ a lot between encoders, so evaluation must standardise feature
   4. Check (a) at chance with CIs covering chance, (b) well above chance, (c) parity at ~0.5 under block CV versus inflated under cell folds.
   5. Append the results and runtimes to LOG.md.
   6. The features parquet input (`features:<name>`) assumes a `row` column; confirm it against the features worker's output format.
+
+### 2026-12-04 19:40 [AI] Labels worker: P2 broad types (thin1), review pages, label agreement — ready for the ⛔ annotation review
+- **Thinning reproducibility.** For all 4 sections, `src/eval/thinning.thin` gives an x1 bit-identical to `results/leakage/<sec>/x1.npz` (0 differing entries). The P2 code will therefore use the same x2 as the leakage run.
+- **thin1 labels.** Jobs 31671716/24/25/29 completed. `results/labels/<sec>/thin1/`: clustered on all panel genes from x1 with the configs/labels.yaml pipeline.
+- **thin1 names.** Drafted by the AI in `scripts/write_proposed_names.py` (`N[(sec, "thin1")]`), using the same lineage vocabulary as the P1 coarse names, and written to `thin1/proposed_names.csv`. The coarse slot holds the broad lineage, i.e. the P2 type.
+- **Counts per section** (`results/labels/review_summary.csv`):
+
+  | section | label set | fine clusters | lineages | Unresolved | low confidence |
+  |---|---|---|---|---|---|
+  | heart | all | 10 | 6 | 9% | 21% |
+  | heart | thin1 | 15 | 6 | 21% | 38% |
+  | mouse brain 57 | all | 27 | 10 | 0% | 12% |
+  | mouse brain 57 | thin1 | 18 | 10 | 0% | 12% |
+  | tonsil 2 | all | 14 | 8 | 5% | 16% |
+  | tonsil 2 | thin1 | 22 | 9 | 5% | 8% |
+  | breast rep2 | all | 11 | 4 | 0% | 17% |
+  | breast rep2 | thin1 | 17 | 6 | 4% | 36% |
+
+  (Unresolved and low-confidence shares are fractions of cells.)
+- **Review pages.** `results/labels/<sec>/review.pdf`:
+  - page 1: UMAPs coloured by fine name and by lineage, for P1 "all" and P2 "thin1" (also saved alone as `review_umap.png`, untracked);
+  - pages 2–3: fine dot plots;
+  - pages 4–5: proposed-name tables, with low-confidence rows highlighted.
+
+  The palette was fixed after a first render had adjacent near-identical blues.
+- **Review hot-spots (thin1, beyond those already logged for "all"):**
+  - **Heart:** 21% of cells Unresolved, including cluster 12 with implausible gastric transcripts (GKN2/TFF2); macrophages only 69 cells (920 in "all"), probably merged into fibroblast cluster 13 (LYVE1+). Every cardiomyocyte name is med/low.
+  - **Mouse brain:** cluster 11 (6.8k cells) is a mixed Vat1l/Gad1/Gad2/Calb2 neuron population → Neuron-other. The Meis2/Penk inhibitory population is not separate.
+  - **Tonsil:** cluster 8 (112k cells) is B cells with T-cell transcripts; cluster 3 is TRAC+ with stromal transcripts. There is no separate pDC or proliferating-B cluster, and clusters 1, 14, 20 and 21 are Unresolved.
+  - **Breast:** lymphocytes still largely merged into myeloid cluster 0; the only T/NK cluster (13, 10k cells) is weak. Cluster 11 (124k) is epithelial with stromal transcripts, and cluster 8 (115k) is weak epithelial. 36% of cells are low confidence.
+- **Label-quality diagnostic: P1 coarse vs P2 broad on the same cells** (not a study metric; names were not adjusted after seeing it). Files: `results/labels/agreement/p1coarse_vs_p2broad_*.csv`.
+
+  | section | cells with the same lineage name | ARI |
+  |---|---|---|
+  | heart | 61.5% | 0.31 |
+  | mouse brain 57 | 88.8% | 0.83 |
+  | tonsil 2 | 70.5% | 0.49 |
+  | breast rep2 | 78.1% | 0.57 |
+
+  For comparison, the old A/B gene-split coarse agreement was 55 / 68 / 50 / 63%.
+- **Next (student):** ⛔ the annotation review of "all" (P1) and "thin1" (P2) names, from the review PDFs. Merge, rename or mark Unresolved as needed; the AI then regenerates the labels from the reviewed names.

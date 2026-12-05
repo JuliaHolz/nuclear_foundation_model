@@ -1,0 +1,11 @@
+P1_coarse_all,Astrocyte,Endothelial,Ependymal,Microglia,Neuron-excitatory,Neuron-inhibitory,Neuron-other,OPC,Oligodendrocyte,VLMC
+Astrocyte,6443,90,27,51,156,32,142,17,305,129
+Endothelial,250,3734,5,57,245,11,63,8,138,229
+Ependymal,41,0,969,3,0,0,3,1,18,56
+Microglia,53,14,7,1708,35,3,16,1,27,30
+Neuron-excitatory,167,40,0,28,18314,106,102,17,68,37
+Neuron-inhibitory,52,8,2,11,275,2186,1171,11,16,14
+Neuron-other,87,8,12,4,42,22,5169,5,75,24
+OPC,99,15,1,17,129,16,42,1201,131,27
+Oligodendrocyte,96,39,1,35,198,6,54,11,9216,16
+VLMC,120,150,658,11,0,2,3,0,22,3136

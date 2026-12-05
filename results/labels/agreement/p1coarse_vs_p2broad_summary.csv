@@ -1,0 +1,5 @@
+section,n_cells,frac_same_name,ari
+Human_heart_nondis_xenium,25726,0.6152,0.3147
+Mouse_brain_coronal_xenium_57,58642,0.888,0.8334
+Human_tonsil_xenium_2,825469,0.7051,0.4865
+Human_breast_idc_xenium_rep2,857356,0.7807,0.5682

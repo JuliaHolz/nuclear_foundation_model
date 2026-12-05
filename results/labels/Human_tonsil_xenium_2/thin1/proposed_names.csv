@@ -1,0 +1,23 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,82540,T cell,T cell (TRAC/CD3E/IL7R),high,"TRAC, PTPRC, CD3E, CD3D, CD2, IL7R, CD28",
+1,20207,Unresolved,Unresolved (weak stromal MFAP5/OGN/MYH11),low,"CAVIN1, FBLN1, DPT, OGN, COL17A1, MFAP5, ASPN","20,207 cells, all markers logFC < 2"
+2,1082,Unresolved,Unresolved (MS4A1 with stromal markers),low,"MS4A1, CD34, MYH11, ACTA2, FBLN1, FBN1, IGF1","1,082 cells"
+3,22738,T cell,T cell with stromal transcripts (TRAC; DPT/FBLN1),low,"TRAC, DPT, FBLN1, PDGFRB, OGN, GPC3, C7","TRAC strong, fibroblast markers weak: spill-over or doublets"
+4,35252,Myeloid,Myeloid DC/monocyte (MPEG1/AIF1/CLEC10A/MNDA),med,"PTPRC, MPEG1, FGL2, MS4A6A, AIF1, CD4, CLEC10A",
+5,47718,B cell,B cell (MS4A1/BANK1/CD19),high,"MS4A1, BANK1, CD79A, PLCG2, CD19, CD83, TCL1A",
+6,22534,Fibroblast,Fibroblast (PTGDS/DPT/PDGFRB),high,"PTGDS, DPT, FBLN1, CTSK, PDGFRB, GPC3, C7",
+7,4754,Mural,Smooth muscle (ACTG2/MYH11/CNN1/DES),high,"ACTG2, ACTA2, MYH11, MYLK, CAVIN1, CNN1, PDGFRB",
+8,112125,B cell,B cell with T-cell transcripts (MS4A1/BANK1; TRAC),med,"MS4A1, BANK1, TRAC, CD79A, CXCR4, PLCG2, CD19","112,125 cells; as in A-half cluster 18: spill-over"
+9,94085,Plasma cell,Plasma cell (MZB1/PRDM1/TNFRSF17),high,"TENT5C, MZB1, CD79A, SLAMF7, PRDM1, FKBP11, PECAM1",
+10,5771,Plasma cell,"Plasma cell, weak (CD79A/MZB1)",low,"CD79A, MZB1, TENT5C, SLAMF7, PECAM1, FKBP11, PRDM1",
+11,51382,Epithelial,Squamous epithelium (EHF/AQP3/CLCA2),high,"EHF, AQP3, CLCA2, MALL, GPC1, FGFBP1, MDM2",
+12,7487,Epithelial,Squamous epithelium (S100A12/SERPINB3/KLK11),high,"MALL, EHF, AQP3, S100A12, SERPINB2, KLK11, SERPINB3",
+13,13666,Fibroblast,Fibroblast/FRC (CCL19/PDGFRB/TNC),med,"SERPINB9, PTGDS, CCL19, TNC, DPT, PDGFRB, CTSK",SERPINB9 top marker
+14,5158,Unresolved,Unresolved (CXCR4; weak mast CPA3/MS4A2),low,"CXCR4, CPA3, MS4A2, OGN, PROX1, AQP9, FCN2",
+15,25998,Endothelial,Endothelial (VWF/CD34/ADGRL4/ACKR1),high,"PECAM1, CD34, CAVIN1, VWF, ADGRL4, CD93, MMRN2",
+16,96312,T cell,"T cell (TRAC/CD3E/IL7R, SERPINB9)",high,"SERPINB9, TRAC, CD3E, IL7R, CD2, CD3D, PTPRC",
+17,80439,T cell,"T cell (TRAC/CD3E, CXCR4)",high,"CXCR4, TRAC, CD3E, IL7R, CD2, CD3D, PTPRC",
+18,74853,B cell,"B cell (MS4A1/BANK1, CXCR4)",high,"CXCR4, MS4A1, BANK1, CD79A, CD19, ADAM28, TCL1A",
+19,8591,Epithelial,Squamous epithelium (EHF/MALL/ALDH1A3),high,"EHF, MALL, AQP3, S100A12, KLK11, SERPINB2, C15orf48",
+20,12238,Unresolved,Unresolved (weak epithelial + smooth muscle),low,"CAVIN1, EHF, FBLN1, MYH11, CLCA2, AQP3, COL17A1","12,238 cells"
+21,539,Unresolved,Unresolved (TRAC/PTPRC with LYVE1/CLEC4E),low,"TRAC, PTPRC, GZMK, GZMA, SPIB, MS4A4A, CLEC4E",539 cells

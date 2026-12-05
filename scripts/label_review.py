@@ -44,9 +44,12 @@ def load(sec, h):
 
 def scatter(ax, emb, cats, title, legend):
     cs = sorted(pd.unique(cats), key=lambda s: (s.split(":")[0].isdigit() and int(s.split(":")[0])) if ":" in s else s)
-    cmap = plt.get_cmap("tab20")
-    col = {c: cmap(i % 20) for i, c in enumerate(cs)}
-    ax.scatter(emb[:, 0], emb[:, 1], c=[col[c] for c in cats], s=0.3, linewidths=0, rasterized=True)
+    # distinct neighbouring colours: tab10 for <= 10 categories, else tab20 reordered so paired shades are far apart
+    pal = list(plt.get_cmap("tab10").colors) if len(cs) <= 10 else \
+        [plt.get_cmap("tab20").colors[i] for i in list(range(0, 20, 2)) + list(range(1, 20, 2))]
+    col = {c: pal[i % len(pal)] for i, c in enumerate(cs)}
+    ax.scatter(emb[:, 0], emb[:, 1], c=[col[c] for c in cats], s=1.2 if len(emb) <= 60000 else 0.4, linewidths=0,
+               rasterized=True)
     for c in cs:
         m = np.median(emb[cats == c], 0)
         ax.text(m[0], m[1], c.split(":")[0] if ":" in c else c, fontsize=6.5, weight="bold", ha="center")

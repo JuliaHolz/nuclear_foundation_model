@@ -1,0 +1,16 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,2289,Cardiomyocyte,Cardiomyocyte MTRNR2L11/FHL2,med,"MTRNR2L11, FHL2, S100A1, PTGDS, DES, PLIN4",no classic CM markers in panel
+1,1046,Cardiomyocyte,Cardiomyocyte SMYD2/MTRNR2L11,med,"SMYD2, MTRNR2L11, S100A1, DES, FHL2, PTGDS",
+2,2299,Unresolved,Unresolved (weak S100A1/KIT/CPA3),low,"S100A1, DES, KIT, CPA3",KIT+CPA3 hint at mast cells but all logFC < 2
+3,741,Unresolved,Unresolved (CAVIN1/FHL2/EDNRB),low,"CAVIN1, FHL2, DES, S100A1, PTGDS, EDNRB",endothelial-like CAVIN1/EDNRB with CM-like FHL2
+4,3230,Cardiomyocyte,Cardiomyocyte DST/PLIN4/LPL/PROX1,med,"DST, PLIN4, FHL2, LPL, PROX1, SMYD2, MTRNR2L11",
+5,1558,Cardiomyocyte,Cardiomyocyte DST,low,"DST, FHL2, DES, S100A1, PTGDS",
+6,1454,Cardiomyocyte,Cardiomyocyte SMYD2,low,"SMYD2, FHL2, S100A1, DES, PTGDS, PCP4",
+7,1748,Cardiomyocyte,Cardiomyocyte LPL/SMYD2,med,"LPL, SMYD2, FHL2, DES, PTGDS, S100A1, PMP22",
+8,1490,Cardiomyocyte,Cardiomyocyte LPL/DST,low,"LPL, DST, FHL2, DES, S100A1, SMYD2, ACTG2",
+9,2269,Endothelial,Endothelial (VWF/PECAM1/CLEC14A),high,"VWF, TCIM, PECAM1, MMRN2, CD34, CD93, CLEC14A",
+10,1803,Mural,Smooth muscle (ACTA2/MYH11),high,"CAVIN1, ACTA2, MYH11, PECAM1, ADAMTS1, MYLK, VWF",PECAM1/VWF also present: vessel wall
+11,1188,Fibroblast,Fibroblast (FBN1/C7/PDGFRA),high,"FBN1, C7, FBLN1, CD34, PTN, PDGFRA, VCAN",
+12,2353,Unresolved,Unresolved (weak FHL2; GKN2/TFF2/FOXA1),low,"FHL2, DES, GKN2, TFF2, FOXA1",gastric transcripts are implausible in heart: likely probe noise
+13,2189,Fibroblast,"Fibroblast (FBLN1/DPT/C7), LYVE1+",high,"FBLN1, DPT, C7, FBN1, IGF1, PTN, CD34",LYVE1/FGL2 present: macrophages may be partly merged here
+14,69,Myeloid,Macrophage (LYVE1/MRC1/CD163),high,"LYVE1, MPEG1, MS4A6A, MS4A4A, MRC1, MAMDC2, FGL2",only 69 cells vs 920 in the all-gene labels

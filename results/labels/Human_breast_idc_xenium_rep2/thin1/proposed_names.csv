@@ -1,0 +1,18 @@
+fine_cluster,n_cells,coarse_proposed,fine_proposed,confidence,supporting_markers_half,note
+0,117235,Myeloid,"Myeloid (CD68/LYZ/CD14/FCGR3A), immune mixed",med,"FCER1G, CD68, LYZ, CD4, FCGR3A, PTPRC, CD14","PTPRC/CD4 high; lymphocytes probably merged here, as in the all-gene labels"
+1,15784,Fibroblast,"Fibroblast, weak (MMP2/LUM), TOMM7-high",low,"TOMM7, MMP2, LUM, POSTN, CXCL12, CCDC80, FBLN1",
+2,50136,Endothelial,Endothelial (VWF/CLEC14A/KDR),high,"ACTA2, CD93, PECAM1, CAV1, VWF, ANGPT2, AQP1",ACTA2 also high: vessels with mural cells
+3,11868,Fibroblast,Myofibroblast (ACTA2/MMP2/LUM),high,"ACTA2, MMP2, LUM, POSTN, CXCL12, FBLN1, SFRP4",
+4,29668,Unresolved,"Unresolved (weak stroma + mast CPA3/TPSAB1, CD3E)",low,"MMP2, POSTN, LUM, CXCL12, CPA3, TPSAB1, PDGFRA","29,668 cells"
+5,468,Unresolved,Unresolved (MDM2/GZMA/CD8A),low,"MDM2, ITGAX, LYZ, CD163, GZMA, PTPRC, APOC1",468 cells
+6,132298,Fibroblast,Fibroblast/CAF (LUM/MMP2/POSTN/CXCL12),high,"LUM, MMP2, POSTN, CXCL12, ACTA2, FBLN1, CCDC80",
+7,7929,Fibroblast,Fibroblast RUNX1+ (weak),low,"RUNX1, LUM, MMP2, POSTN, CXCL12, CPA3, TPSAB1",mast and CCL5 transcripts also present
+8,114627,Epithelial,"Epithelial, weak (TPD52/KRT7/GATA3)",low,"TPD52, DSP, KRT7, GATA3, S100A14, TACSTD2","114,627 cells, all markers logFC < 1.5"
+9,48042,Epithelial,Tumour epithelium (KRT8/KRT7/TACSTD2),med,"FAM107B, KRT8, S100A14, MDM2, KRT7, ENAH, TACSTD2",MDM2/FAM107B also high
+10,934,Unresolved,Unresolved (FCER1A/CD69/KLRB1),low,"SMS, LYZ, CD69, CD3E, FCER1A, FGL2, KLRB1",934 cells; mast/lymphoid mix
+11,123823,Epithelial,Epithelial with stromal transcripts (GATA3/FOXA1; POSTN/LUM),low,"POSTN, GATA3, S100A14, LUM, DSP, TPD52, FOXA1","123,823 cells: tumour-stroma boundary or doublets"
+12,125573,Epithelial,Tumour epithelium (GATA3/FOXA1/CCND1),high,"GATA3, FOXA1, CCND1, TPD52, DSP, TACSTD2, SCD",
+13,10200,T cell,"T/NK, weak (NKG7/GZMA/CD3E/TRAC)",low,"PTPRC, CPA3, CD3E, TPSAB1, TRAC, CCL5, GZMA",only lymphocyte cluster; markers logFC 1-2
+14,66070,Epithelial,Tumour epithelium (FOXA1/CDH1/ERBB2/CLIC6),high,"FOXA1, TACSTD2, CDH1, ERBB2, MDM2, CLIC6, S100A14",
+15,2326,Unresolved,Unresolved (MUC6/ANKRD30A/KLRF1),low,"LYZ, CPA3, MUC6, PTPRC, TPSAB1, KLRF1, TIMP4","2,326 cells"
+16,375,Unresolved,Unresolved (ADAM9/MUC6/CD4/MNDA),low,"ADAM9, CD4, MNDA, C1QC, APOC1, KIT, MUC6",375 cells

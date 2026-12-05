@@ -1,0 +1,9 @@
+section,label_set,purpose,n_cells,n_fine,n_lineages,frac_cells_unresolved,frac_cells_low_conf
+Human_heart_nondis_xenium,all,"P1 labels (all genes, full counts)",25726,10,6,0.0857,0.2141
+Human_heart_nondis_xenium,thin1,"P2 broad types (all genes, thinned half x1)",25726,15,6,0.2096,0.3846
+Mouse_brain_coronal_xenium_57,all,"P1 labels (all genes, full counts)",58642,27,10,0.0,0.1151
+Mouse_brain_coronal_xenium_57,thin1,"P2 broad types (all genes, thinned half x1)",58642,18,10,0.0,0.1154
+Human_tonsil_xenium_2,all,"P1 labels (all genes, full counts)",825469,14,8,0.0539,0.1627
+Human_tonsil_xenium_2,thin1,"P2 broad types (all genes, thinned half x1)",825469,22,9,0.0475,0.0821
+Human_breast_idc_xenium_rep2,all,"P1 labels (all genes, full counts)",857356,11,4,0.0,0.1701
+Human_breast_idc_xenium_rep2,thin1,"P2 broad types (all genes, thinned half x1)",857356,17,6,0.0394,0.3571

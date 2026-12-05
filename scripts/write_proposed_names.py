@@ -265,6 +265,89 @@ N[("Human_breast_idc_xenium_rep2", "all")] = {
 
 
 
+# ---- "thin1" = every panel gene on the first binomial half of the counts: P2 broad types (student decision 2026-12-04).
+# The coarse slot holds the broad lineage (= the P2 type). Drafted 2026-12-04 by the AI labels worker, same vocabulary as "all".
+N[("Human_heart_nondis_xenium", "thin1")] = {
+  0: ("Cardiomyocyte", "Cardiomyocyte MTRNR2L11/FHL2", "med", "no classic CM markers in panel"),
+  1: ("Cardiomyocyte", "Cardiomyocyte SMYD2/MTRNR2L11", "med", ""),
+  2: ("Unresolved", "Unresolved (weak S100A1/KIT/CPA3)", "low", "KIT+CPA3 hint at mast cells but all logFC < 2"),
+  3: ("Unresolved", "Unresolved (CAVIN1/FHL2/EDNRB)", "low", "endothelial-like CAVIN1/EDNRB with CM-like FHL2"),
+  4: ("Cardiomyocyte", "Cardiomyocyte DST/PLIN4/LPL/PROX1", "med", ""),
+  5: ("Cardiomyocyte", "Cardiomyocyte DST", "low", ""),
+  6: ("Cardiomyocyte", "Cardiomyocyte SMYD2", "low", ""),
+  7: ("Cardiomyocyte", "Cardiomyocyte LPL/SMYD2", "med", ""),
+  8: ("Cardiomyocyte", "Cardiomyocyte LPL/DST", "low", ""),
+  9: ("Endothelial", "Endothelial (VWF/PECAM1/CLEC14A)", "high", ""),
+  10: ("Mural", "Smooth muscle (ACTA2/MYH11)", "high", "PECAM1/VWF also present: vessel wall"),
+  11: ("Fibroblast", "Fibroblast (FBN1/C7/PDGFRA)", "high", ""),
+  12: ("Unresolved", "Unresolved (weak FHL2; GKN2/TFF2/FOXA1)", "low", "gastric transcripts are implausible in heart: likely probe noise"),
+  13: ("Fibroblast", "Fibroblast (FBLN1/DPT/C7), LYVE1+", "high", "LYVE1/FGL2 present: macrophages may be partly merged here"),
+  14: ("Myeloid", "Macrophage (LYVE1/MRC1/CD163)", "high", "only 69 cells vs 920 in the all-gene labels"),
+}
+N[("Mouse_brain_coronal_xenium_57", "thin1")] = {
+  0: ("VLMC", "Vascular leptomeningeal (Dcn/Aldh1a2/Slc13a4)", "high", ""),
+  1: ("OPC", "OPC (Pdgfra/Cspg4/Gpr17)", "high", ""),
+  2: ("Oligodendrocyte", "Oligodendrocyte (Mobp/Mbp)", "high", ""),
+  3: ("Astrocyte", "Astrocyte (Gja1/Ntsr2/Slc39a12)", "high", ""),
+  4: ("Neuron-excitatory", "Dentate gyrus granule (Prox1/Calb1)", "high", ""),
+  5: ("Endothelial", "Endothelial (Cldn5/Pecam1/Kdr)", "high", ""),
+  6: ("Oligodendrocyte", "Oligodendrocyte (Opalin/Cnp)", "high", ""),
+  7: ("Neuron-excitatory", "Excitatory upper-layer IT (Lamp5/Cux2/Satb2)", "high", ""),
+  8: ("Neuron-excitatory", "Excitatory deep-layer (Fezf2/Neurod6/Dkk3)", "med", ""),
+  9: ("Neuron-excitatory", "Excitatory (Hpcal1/Bhlhe22/Slc17a7)", "med", ""),
+  10: ("Neuron-inhibitory", "Inhibitory (Gad1/Gad2)", "high", ""),
+  11: ("Neuron-other", "Neuron, mixed (Vat1l/Gad1/Gad2/Calb2)", "low", "inhibitory markers with Tmem255a/Calb2; matches all-gene cluster 2"),
+  12: ("Neuron-excitatory", "Excitatory thalamic (Slc17a6/Ntng1)", "med", ""),
+  13: ("Microglia", "Microglia (P2ry12/Cx3cr1/Csf1r)", "high", ""),
+  14: ("Neuron-excitatory", "Excitatory hippocampal CA (Neurod6/Cabp7)", "med", ""),
+  15: ("Ependymal", "Ependymal (Spag16/Cd24a), Igf2+", "med", "Igf2 suggests some choroid/VLMC mixing"),
+  16: ("Neuron-excitatory", "Excitatory thalamic (Cbln1/Cbln4/Slc17a6)", "med", ""),
+  17: ("Neuron-excitatory", "Excitatory CA1 (Wfs1/Neurod6)", "high", ""),
+}
+N[("Human_tonsil_xenium_2", "thin1")] = {
+  0: ("T cell", "T cell (TRAC/CD3E/IL7R)", "high", ""),
+  1: ("Unresolved", "Unresolved (weak stromal MFAP5/OGN/MYH11)", "low", "20,207 cells, all markers logFC < 2"),
+  2: ("Unresolved", "Unresolved (MS4A1 with stromal markers)", "low", "1,082 cells"),
+  3: ("T cell", "T cell with stromal transcripts (TRAC; DPT/FBLN1)", "low", "TRAC strong, fibroblast markers weak: spill-over or doublets"),
+  4: ("Myeloid", "Myeloid DC/monocyte (MPEG1/AIF1/CLEC10A/MNDA)", "med", ""),
+  5: ("B cell", "B cell (MS4A1/BANK1/CD19)", "high", ""),
+  6: ("Fibroblast", "Fibroblast (PTGDS/DPT/PDGFRB)", "high", ""),
+  7: ("Mural", "Smooth muscle (ACTG2/MYH11/CNN1/DES)", "high", ""),
+  8: ("B cell", "B cell with T-cell transcripts (MS4A1/BANK1; TRAC)", "med", "112,125 cells; as in A-half cluster 18: spill-over"),
+  9: ("Plasma cell", "Plasma cell (MZB1/PRDM1/TNFRSF17)", "high", ""),
+  10: ("Plasma cell", "Plasma cell, weak (CD79A/MZB1)", "low", ""),
+  11: ("Epithelial", "Squamous epithelium (EHF/AQP3/CLCA2)", "high", ""),
+  12: ("Epithelial", "Squamous epithelium (S100A12/SERPINB3/KLK11)", "high", ""),
+  13: ("Fibroblast", "Fibroblast/FRC (CCL19/PDGFRB/TNC)", "med", "SERPINB9 top marker"),
+  14: ("Unresolved", "Unresolved (CXCR4; weak mast CPA3/MS4A2)", "low", ""),
+  15: ("Endothelial", "Endothelial (VWF/CD34/ADGRL4/ACKR1)", "high", ""),
+  16: ("T cell", "T cell (TRAC/CD3E/IL7R, SERPINB9)", "high", ""),
+  17: ("T cell", "T cell (TRAC/CD3E, CXCR4)", "high", ""),
+  18: ("B cell", "B cell (MS4A1/BANK1, CXCR4)", "high", ""),
+  19: ("Epithelial", "Squamous epithelium (EHF/MALL/ALDH1A3)", "high", ""),
+  20: ("Unresolved", "Unresolved (weak epithelial + smooth muscle)", "low", "12,238 cells"),
+  21: ("Unresolved", "Unresolved (TRAC/PTPRC with LYVE1/CLEC4E)", "low", "539 cells"),
+}
+N[("Human_breast_idc_xenium_rep2", "thin1")] = {
+  0: ("Myeloid", "Myeloid (CD68/LYZ/CD14/FCGR3A), immune mixed", "med", "PTPRC/CD4 high; lymphocytes probably merged here, as in the all-gene labels"),
+  1: ("Fibroblast", "Fibroblast, weak (MMP2/LUM), TOMM7-high", "low", ""),
+  2: ("Endothelial", "Endothelial (VWF/CLEC14A/KDR)", "high", "ACTA2 also high: vessels with mural cells"),
+  3: ("Fibroblast", "Myofibroblast (ACTA2/MMP2/LUM)", "high", ""),
+  4: ("Unresolved", "Unresolved (weak stroma + mast CPA3/TPSAB1, CD3E)", "low", "29,668 cells"),
+  5: ("Unresolved", "Unresolved (MDM2/GZMA/CD8A)", "low", "468 cells"),
+  6: ("Fibroblast", "Fibroblast/CAF (LUM/MMP2/POSTN/CXCL12)", "high", ""),
+  7: ("Fibroblast", "Fibroblast RUNX1+ (weak)", "low", "mast and CCL5 transcripts also present"),
+  8: ("Epithelial", "Epithelial, weak (TPD52/KRT7/GATA3)", "low", "114,627 cells, all markers logFC < 1.5"),
+  9: ("Epithelial", "Tumour epithelium (KRT8/KRT7/TACSTD2)", "med", "MDM2/FAM107B also high"),
+  10: ("Unresolved", "Unresolved (FCER1A/CD69/KLRB1)", "low", "934 cells; mast/lymphoid mix"),
+  11: ("Epithelial", "Epithelial with stromal transcripts (GATA3/FOXA1; POSTN/LUM)", "low", "123,823 cells: tumour-stroma boundary or doublets"),
+  12: ("Epithelial", "Tumour epithelium (GATA3/FOXA1/CCND1)", "high", ""),
+  13: ("T cell", "T/NK, weak (NKG7/GZMA/CD3E/TRAC)", "low", "only lymphocyte cluster; markers logFC 1-2"),
+  14: ("Epithelial", "Tumour epithelium (FOXA1/CDH1/ERBB2/CLIC6)", "high", ""),
+  15: ("Unresolved", "Unresolved (MUC6/ANKRD30A/KLRF1)", "low", "2,326 cells"),
+  16: ("Unresolved", "Unresolved (ADAM9/MUC6/CD4/MNDA)", "low", "375 cells"),
+}
+
 def main(halves=None):
     for (sec, h), names in N.items():
         if halves and h not in halves:
