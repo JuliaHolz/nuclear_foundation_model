@@ -880,3 +880,33 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 - `notebooks/fig2.py --source real` with partial P1 output now writes `_DRAFT_<sections>` file names and a "DRAFT – … ONLY" watermark, so it never writes the final file names.
 - **Bug fixed (figure only, no analysis affected):** in panel b, label colours were joined to UMAP points by embedding position instead of h5 row, so the colours were scrambled (all three UMAPs looked type-mixed). After the fix the mouse brain UMAPs show clear type structure. The P1 analysis joins on h5 `row` (`src/eval/p1.load_inputs`) and is unaffected; the earlier test-mode area colouring also joined by h5 row and was correct.
 - Panel b (mouse brain UMAPs) is final apart from NuSPIRe and is written under the final names.
+
+### 2026-12-07 ~13:35 [AI] P2 study runner built to the student's Q1–Q8 decisions; heart smoke and resume tests; full run submitted
+- **Code** (commit 8595c4a): `src/eval/p2.py` (stages compute_main / null_batches / combine), `scripts/p2_run.py` (main | null | combine | collect), `slurm/p2_run.sbatch` (GPU, mit_preemptable, --requeue), `slurm/p2_combine.sbatch` (CPU). Outputs go to `results/p2/<section>/` (gitignored).
+- **Implementing the decisions:**
+  - Types are the thin1 `coarse_proposed` lineage via `labels.parquet`. Unresolved cells are excluded and counted (`excluded.csv`; `n_unresolved_*` in verdict.csv). Only embedded nuclei are analysed (those with every embedding, the head and handcrafted features).
+  - Q1: 200 within-type shuffles per embedding row, saved in batches of 10. Empirical p = (1 + #null ≥ obs)/(1 + 200); BH over the detected genes, FDR 0.05 (`p_emp__*`, `q_bh__*`, `sig_fdr05__*` in per_gene.csv).
+  - Q2: `M1__head` = a_g + b_g·h on the training folds. `M2{,s,d}__head` = nuisance + b_g × (h residualised on the nuisance), the single-feature analogue of M2. This gives the head's ΔR², which the decision mentions without fixing the form. The uncalibrated `head` row is kept for its r.
+  - Q3: `M0d`/`M2d` use log1p(x1 total). No analysed nucleus has an x1 total of 0 in heart or tonsil (logged by the runner per section), so log1p vs log only shifts the covariate by a constant.
+  - Q4: the inclusion masks use the point-estimate ceiling. Undefined ceilings are excluded in every variant, including the no-ceiling-threshold sensitivity, where the fraction of ceiling would be undefined. Drop counts are in `dropped.csv`.
+  - Q5: rows are MAE pooled, expression pooled, random-init pooled, handcrafted (z-scored per column over the analysed nuclei) and the head. Pairs: B−A (rule), random vs A and B, handcrafted vs A and B, and head vs the B ridge.
+  - Q6 and Q7: `verdict.csv` per section, gathered into `results/p2/verdict.csv`. Half 2 = Δ_overall − Δ_within > 0 with the paired block-bootstrap CI lower bound > 0 (M1, top 50, primary inclusion). Sensitivity verdicts are given for the other two inclusions.
+  - **Half 1 needed a concrete reading.** PLAN.md says "median within-type r for both models below 0.5 × ceiling". It is implemented as median over included (type, gene ∈ top 50) of r_within/ceiling < 0.5 for both A and B, judged on the point estimate (the brief says to report within-type r as a fraction of √r_full). The bootstrap CI and a stricter "CI upper bound < 0.5" flag are reported alongside. The coordinator and student should confirm this reading before the verdict is used.
+- **Heart smoke test** (`results/p2_smoke/`, 20 shuffles; the real labels on heart):
+  - All stages ran end to end, and combine wrote every file with no NaN summaries.
+  - Analysed: 18,619 nuclei, K = 5, 73 detected genes, 4,699 embedded Unresolved cells excluded. Myeloid has 66 cells, so it is kept (≥ 50). 27 of 250 top-50 pairs have an undefined ceiling.
+  - Seeing these smoke numbers changed nothing; the design is fixed.
+- **Resume tests:**
+  - **Main:** killed after 13 predictor files were cached, then resubmitted. It reloaded the 13 files and continued from the MAE M3 (`linear 0s`).
+  - **Null:** tonsil random-init with 30 shuffles was killed during its third batch. On resubmit it reported 2 of 3 batches cached, computed only shuffles 20–29, and left no temp files.
+  - The analysed row set and types are hashed into meta.npz by main and into `null/digest__*.txt` by each null job, and combine refuses to run on a mismatch.
+- **Timing:**
+  - Heart main 8 min; heart null about 0.3 s per shuffle; heart combine 13 s.
+  - Tonsil null 5.4 s per shuffle, so 200 shuffles ≈ 18 min per embedding plus a 30 s load. Tonsil and breast main ≈ 35–45 min each (M3 dominates; 4 embeddings).
+  - Expected wall time once the jobs start: about 1 h; combine a few minutes per section.
+- **Submitted** (all mit_preemptable, --requeue; combine depends on afterok of its section's main and 4 nulls; collect on all four combines):
+  - Heart: main 32110246; nulls 32110249/50/51/52; combine 32110253.
+  - Mouse 57: main 32110255; nulls 32110256/57/58/60; combine 32110261.
+  - Tonsil 2: main 32110262; nulls 32110265/67/68/69; combine 32110270.
+  - Breast rep2: main 32110271; nulls 32110272/79/80/81; combine 32110282.
+  - Collect: 32110284.
