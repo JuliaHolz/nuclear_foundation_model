@@ -25,6 +25,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.ticker  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
@@ -38,7 +39,7 @@ MARKERS = {"Human_heart_nondis_xenium": "o", "Mouse_brain_coronal_xenium_57": "s
 # (tag in P2 outputs, display name, colour); colours shared with fig2/fig4
 PRED = [("full_mae_pooled", "A: MAE", "#1f77b4"),
         ("full_expr_pooled", "B: expression", "#d62728"),
-        ("head", "B head (calibrated)", "#8c564b"),
+        ("head", "B: expression head", "#8c564b"),
         ("random_init0_pooled", "Random init", "#7f7f7f"),
         ("features_handcrafted", "Handcrafted", "#2ca02c")]
 A, B = "full_mae_pooled", "full_expr_pooled"
@@ -98,6 +99,7 @@ def panel_a(axes, D):
             ax.scatter(x[top], y[top], s=11, marker=MARKERS[s], color=col, lw=0, alpha=0.8)
             lim = [min(lim[0], np.nanmin(x), np.nanmin(y)), max(lim[1], np.nanmax(x), np.nanmax(y))]
         ax.set_title(name, fontsize=9, color=col)
+        ax.set_ylabel("R²(M1): embedding alone", fontsize=8)
         ax.set_xlabel("R²(M0): cell type alone", fontsize=8)
         ax.tick_params(labelsize=7)
     pad = 0.03 * (lim[1] - lim[0])
@@ -106,8 +108,8 @@ def panel_a(axes, D):
         ax.set_xlim(lim[0] - pad, lim[1] + pad)
         ax.set_ylim(lim[0] - pad, lim[1] + pad)
         ax.set_aspect("equal")
-    axes[0].set_ylabel("R²(M1): embedding", fontsize=8)
-    axes[0].text(0.02, 0.98, "a", transform=axes[0].transAxes, weight="bold", va="top")
+    axes[0].text(-0.28, 1.12, "a   per-gene R², embedding vs cell type", transform=axes[0].transAxes, weight="bold",
+                 fontsize=8, va="bottom", ha="left")
 
 
 def panel_b(ax, D):
@@ -140,41 +142,51 @@ def panel_b(ax, D):
 
 
 def panel_c(ax, D):
+    """Slope plot of B - A (overall vs within type), one line per section, labelled at the left with the verdict.
+    The numeric Delta_overall - Delta_within [CI] values go in the caption (fig3_caption.txt), not on the axes."""
     secs = list(D)
-    lines, ys = [], [0.0]
-    for j, s in enumerate(secs):
+    ys = [0.0]
+    pts = []
+    for s in secs:
         v = D[s]["verdict"].iloc[0]
         ax.plot([0, 1], [v["Delta_overall"], v["Delta_within"]], color="0.5", lw=0.8)
         ax.plot([0], [v["Delta_overall"]], marker=MARKERS[s], color="k", ms=5, ls="")
         ax.plot([1], [v["Delta_within"]], marker=MARKERS[s], color="k", mfc="white", ms=5, ls="")
         ys += [v["Delta_overall"], v["Delta_within"]]
-        lines.append(f"{SHORT[s]}: {v['Delta_overall_minus_within']:+.4f} "
-                     f"[{v['ci_lo']:+.4f}, {v['ci_hi']:+.4f}] {'holds' if v['half2_holds'] else 'fails'}")
+        pts.append((v["Delta_overall"], f"{SHORT[s]} ({'holds' if v['half2_holds'] else 'fails'})"))
     lo, hi = min(ys), max(ys)
-    span = max(hi - lo, 0.25 * max(abs(hi), abs(lo)), 1e-3)
-    ax.set_ylim(lo - 0.15 * span, hi + 0.9 * span)  # head-room for the text box
+    span = max(hi - lo, 1e-3)
+    ax.set_ylim(lo - 0.1 * span, hi + 0.1 * span)
+    # label at the left of the overall points, nudged apart so labels never overlap
+    pts.sort()
+    gap = 0.075 * span
+    ylab = []
+    for y, _ in pts:
+        ylab.append(max(y, ylab[-1] + gap) if ylab else y)
+    for (y, t), yl in zip(pts, ylab):
+        ax.annotate(t, (0, y), xytext=(-0.12, yl), fontsize=7, ha="right", va="center",
+                    arrowprops=dict(arrowstyle="-", color="0.75", lw=0.5))
     ax.axhline(0, color="0.6", lw=0.5)
-    ax.set_xlim(-0.35, 1.35)
+    ax.set_xlim(-1.25, 1.3)
     ax.set_xticks([0, 1], ["overall r", "within-type r"], fontsize=7)
-    ax.set_ylabel("B − A in median r (M1, top-50)", fontsize=8)
-    ax.ticklabel_format(axis="y", style="sci", scilimits=(-2, 2))
+    ax.set_ylabel("B − A in median r (M1, top-50 genes)", fontsize=8)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%.2f"))
     ax.tick_params(labelsize=7)
-    ax.text(0.03, 0.97, "Δ_overall − Δ_within [95% CI]\n" + "\n".join(lines), transform=ax.transAxes,
-            fontsize=6, va="top", ha="left", bbox=dict(fc="white", ec="0.8", lw=0.5))
-    ax.set_title("c   rule, second half", fontsize=8, loc="left", weight="bold", pad=14)
+    ax.set_title("c   B − A, overall vs within type\n(rule half 2: holds if the gap shrinks, CI > 0)",
+                 fontsize=8, loc="left", weight="bold")
 
 
 def main_fig(D, root):
-    fig = plt.figure(figsize=(14, 4.4))
-    gs = fig.add_gridspec(1, 4, width_ratios=[1, 1, 1.9, 1.2], wspace=0.55)
-    axa = [fig.add_subplot(gs[0]), fig.add_subplot(gs[1])]
+    fig = plt.figure(figsize=(11, 8.2))
+    gs = fig.add_gridspec(2, 3, width_ratios=[1, 1, 1.25], height_ratios=[1, 1.05], wspace=0.45, hspace=0.55)
+    axa = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])]
     panel_a(axa, D)
-    panel_b(fig.add_subplot(gs[2]), D)
-    panel_c(fig.add_subplot(gs[3]), D)
+    panel_c(fig.add_subplot(gs[0, 2]), D)
+    panel_b(fig.add_subplot(gs[1, :]), D)
     h = [plt.Line2D([], [], color="k", marker=MARKERS[s], ls="", label=SHORT[s]) for s in D]
     h += [plt.Line2D([], [], color="0.3", marker="o", ls="", label="top-50 gene"),
           plt.Line2D([], [], color="0.65", marker="o", mfc="none", ls="", label="other detected gene")]
-    fig.legend(handles=h, loc="lower center", ncol=len(h), fontsize=7, frameon=False, bbox_to_anchor=(0.5, -0.06))
+    fig.legend(handles=h, loc="lower center", ncol=len(h), fontsize=7, frameon=False, bbox_to_anchor=(0.5, 0.0))
     watermark(fig, root, list(D))
     save(fig, "fig3_p2")
 
@@ -234,7 +246,7 @@ def caption(D, root):
             f"{int(t50['dropped_low_ceiling'])} (ceiling < 0.1); kept {int(t50['kept'])}. "
             f"All detected genes: kept {int(det['kept'])} of {int(det['pairs_total'])}. Null repeats: {v['null_repeats']}. "
             f"Rule: half 1 {'holds' if v['half1_holds'] else 'fails'} (A {v['half1_A_median_r_over_ceiling']:.3f}, "
-            f"B {v['half1_B_median_r_over_ceiling']:.3f}); half 2 {'holds' if v['half2_holds'] else 'fails'}; "
+            f"B {v['half1_B_median_r_over_ceiling']:.3f}); half 2 (Delta_overall - Delta_within {v['Delta_overall_minus_within']:+.4f} [{v['ci_lo']:+.4f}, {v['ci_hi']:+.4f}]) {'holds' if v['half2_holds'] else 'fails'}; "
             f"P2 rule {'holds' if v['p2_rule_holds'] else 'does not hold'}.")
     with open(f"{OUT}/fig3_caption{SUFFIX}.txt", "w") as fh:
         fh.write("\n".join(lines) + "\n")
