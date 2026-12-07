@@ -872,3 +872,6 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 - **Fig 4 stand-in:** `results/p3/Human_heart_nondis_xenium/` (the real heart P3 study output).
 - **Both scripts:** take `--sections`, watermark "DRAFT – HEART ONLY / PARTIAL" when fewer than 4 sections are present, and read only from `results/`.
 - **Final figures:** once all 4 sections finish, run `notebooks/fig3.py` (no `--root`) and `notebooks/fig4.py`; outputs then have no `_DRAFT` suffix.
+
+### 2026-12-07 [AI] Correction to the Q1 rationale (null repeats)
+- The 2026-12-05 entry, and my explanation to the student, said that with 20 shuffles BH at FDR 0.05 "can never reject". That is wrong. With m genes all at the minimum p = 1/21 ≈ 0.0476, BH's largest-rank threshold is 0.05 · m/m = 0.05 > 0.0476, so BH rejects all of them. This happened in the heart smoke run (~70 of 73 genes). The correct statement: with 20 shuffles, p-values are coarse (steps of 1/21), so BH can only reject when nearly every gene sits at the floor, and it can't separate genes with strong and moderate evidence. The student's decision (200 shuffles, p floor 0.005) stands and is still justified by that resolution argument; it was made before any real P2 result.
