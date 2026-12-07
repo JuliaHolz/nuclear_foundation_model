@@ -802,3 +802,14 @@ The scales differ a lot between encoders, so evaluation must standardise feature
 ### 2026-12-07 [Student] ⛔ Annotation review complete
 - The student reviewed the proposed P1 ("all") and P2 ("thin1") names for the 4 held-out sections and accepted them as drafted ("the cell types look good"). The names in `results/labels/<sec>/{all,thin1}/proposed_names.csv` are the reviewed labels. With them, the student accepted the labelling deviations they rest on: no per-gene scaling, and coarse labels taken from the named fine clusters.
 - [AI] Two items raised with the student before any metric is computed: (1) breast P1 "Myeloid" (151k cells, the only immune cluster; PTPRC/CD4 high, so lymphocytes are probably merged into it); (2) how Unresolved cells are handled (proposed: exclude from P1/P2, report counts). Heart P2 Myeloid (69 cells) is noted; it will be handled by the inclusion thresholds, not by relabelling.
+
+### 2026-12-07 [Student] Breast lineage rename and Unresolved handling; [AI] P1 study run started
+- [Student] Breast P1 cluster 0 (151,297 cells) coarse lineage renamed Myeloid → **Immune** (fine name "Immune, myeloid-dominant"). Name change only; no re-clustering. Applied in `scripts/write_proposed_names.py`; the other three sections' `all` names files are byte-identical after regeneration.
+- [Student] **Unresolved cells are excluded** from P1 and P2 at both label levels; counts are reported (`results/p1/<sec>/excluded.csv`).
+- [AI] P1 study runner `scripts/p1_run.py` + `slurm/p1_run.sbatch` (mit_preemptable, resumable per embedding).
+  - Labels: coarse = reviewed lineage; fine = reviewed fine cluster (no duplicate fine names in any section).
+  - Embeddings: MAE pooled + CLS, expression pooled, random-init pooled, handcrafted, CellProfiler. Feature tables are z-scored per column over the section (label-free) because cosine kNN depends on per-dimension scale; embeddings are used as in the tests.
+  - Null: labels permuted across cells (seeded) on MAE and expression pooled.
+  - Paired differences: primary B − A (expression pooled − MAE pooled), plus MAE CLS, random-init and both feature sets against A and B.
+  - CIs: uncorrected block bootstrap (student, 2026-12-05).
+  - Decision rule unchanged (PLAN.md): P1 supported if B beats A on kNN accuracy and balanced accuracy at both levels with CIs excluding 0.

@@ -250,7 +250,7 @@ N[("Human_tonsil_xenium_2", "all")] = {
   13: ("Endothelial", "Endothelial (VWF/CD34/ADGRL4)", "high", ""),
 }
 N[("Human_breast_idc_xenium_rep2", "all")] = {
-  0: ("Myeloid", "Myeloid (CD68/LYZ/CD14/FCGR3A), immune mixed", "med", "151,297 cells; PTPRC and CD4 high and no separate T- or B-cell cluster at this resolution, so lymphocytes are probably merged here"),
+  0: ("Immune", "Immune, myeloid-dominant (CD68/LYZ/CD14/FCGR3A)", "med", "151,297 cells; PTPRC and CD4 high and no separate T- or B-cell cluster at this resolution, so lymphocytes are probably merged here; coarse renamed Myeloid -> Immune by the student, 2026-12-07"),
   1: ("Fibroblast", "Fibroblast/CAF (LUM/POSTN/MMP2/PDGFRB)", "high", ""),
   2: ("Epithelial", "Tumour epithelium (KRT7/FOXA1/GATA3/ERBB2)", "high", ""),
   3: ("Fibroblast", "Fibroblast, weak (LUM/MMP2)", "low", "low logFC throughout; CPA3 present"),
