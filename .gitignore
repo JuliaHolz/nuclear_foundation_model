@@ -35,3 +35,5 @@ results/features/*/cellprofiler_chunks/
 results/predict/
 results/fig2/umap/
 results/p2_tests/
+results/shortcuts/section_id/embed/
+results/shortcuts/section_id/val_rows/*.np[yz]
