@@ -813,3 +813,9 @@ The scales differ a lot between encoders, so evaluation must standardise feature
   - Paired differences: primary B − A (expression pooled − MAE pooled), plus MAE CLS, random-init and both feature sets against A and B.
   - CIs: uncorrected block bootstrap (student, 2026-12-05).
   - Decision rule unchanged (PLAN.md): P1 supported if B beats A on kNN accuracy and balanced accuracy at both levels with CIs excluding 0.
+
+### 2026-12-07 [Student] P2 design decisions (1 of 8, in progress)
+Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before any P2 metric on real labels:
+- **Q1 null:** 200 within-type shuffles (not 20), so the smallest p-value is 1/201 ≈ 0.005 and BH at FDR 0.05 can reject; p from the empirical null. **Deviation from PLAN.md (20 repeats).** Run as one job per section × embedding to cut waiting time (estimate: ~3 h of extra compute in total).
+- **Q2 head conversion:** per-gene linear calibration Y ≈ a_g + b_g · log1p(ρ_g·1e4), fitted on the training folds and applied to the held-out fold, for the head row's R² and ΔR². **Deviation from PLAN.md** (plain log1p(ρ·1e4)), because that conversion is biased on sparse counts (head R² ≈ −3 with finite r). The uncalibrated correlations are reported as well.
+- Still open: Q3 depth control, Q4 thresholds, Q5 embeddings compared, Q6 operationalising "B−A smaller within type", Q7 per-section vs pooled, Q8 accepting the worker's implementation choices.
