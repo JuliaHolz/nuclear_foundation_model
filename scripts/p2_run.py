@@ -68,6 +68,21 @@ def prepare(section, out, write=False):
     return data, extra
 
 
+def _gpu_or_cpu(fn):
+    """Run a stage on the GPU; on CUDA out-of-memory (any GPU type may be allocated) rerun it on the CPU. The stage
+    resumes from its cache, and all maths is float64 on either device, so only the speed changes."""
+    import torch
+    if not torch.cuda.is_available():
+        return fn("cpu")
+    log(f"GPU {torch.cuda.get_device_name(0)}, {torch.cuda.get_device_properties(0).total_memory / 2**30:.0f} GB")
+    try:
+        return fn("cuda")
+    except torch.OutOfMemoryError as e:
+        log(f"CUDA out of memory ({str(e).splitlines()[0]}); continuing on the CPU from the cache")
+        torch.cuda.empty_cache()
+        return fn("cpu")
+
+
 def check_meta(data, out):
     meta = np.load(os.path.join(out, "meta.npz"), allow_pickle=True)
     if str(meta["digest"]) != p2.rows_digest(data):
@@ -113,7 +128,7 @@ def main():
             check_meta(data, out)
         else:
             p2.save_meta(data, out, extra)
-        p2.compute_main(data, out)
+        _gpu_or_cpu(lambda dev: p2.compute_main(data, out, device=dev))
         log(f"main done in {time.time() - t0:.0f}s")
     else:
         if a.spec not in SPECS:
@@ -123,7 +138,7 @@ def main():
         os.makedirs(os.path.join(out, "null"), exist_ok=True)
         with open(os.path.join(out, "null", f"digest__{p2.tag_of(a.spec)}.txt"), "w") as fh:
             fh.write(p2.rows_digest(data))
-        p2.null_batches(data, a.spec, out, a.n_null, batch=a.batch)
+        _gpu_or_cpu(lambda dev: p2.null_batches(data, a.spec, out, a.n_null, batch=a.batch, device=dev))
         log(f"null {a.spec} done in {time.time() - t0:.0f}s")
 
 

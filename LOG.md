@@ -910,3 +910,4 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
   - Tonsil 2: main 32110262; nulls 32110265/67/68/69; combine 32110270.
   - Breast rep2: main 32110271; nulls 32110272/79/80/81; combine 32110282.
   - Collect: 32110284.
+- [AI] 2026-12-07 ~15:15. The coordinator changed the pending p2_* jobs from an L40S pin to any GPU. Nothing in P2 assumes an L40S: the device is generic `cuda`, all maths is float64, and there is no bf16 or TF32. Estimated peak GPU memory on tonsil and breast is ~12 GB. `scripts/p2_run.py` now logs the GPU it gets and, on CUDA out-of-memory, reruns the stage on the CPU from its cache; float64 throughout, so only the speed changes. That change also gave the CPU-only combine and collect jobs a GPU request, so I removed it with `scontrol update TresPerNode=` on 32110261/70/82/84; dependencies are intact. Heart finished with 200 shuffles (main 6.6 min, nulls 0.6–2.1 min, combine 15 s).
