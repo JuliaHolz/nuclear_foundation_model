@@ -9,10 +9,14 @@ scheme), uncorrected. Paired B - A (expression pooled - MAE pooled) from the sam
 
 Resumable per panel: parts/<panel>.csv + parts/<panel>_draws.npz. Combine: results/shortcuts/section_id/section_id.csv,
 section_id_pairs.csv.
-Usage: .env/bin/python -m scripts.section_id
+Usage: .env/bin/python -m scripts.section_id [--panel P1] [--combine] [--workers 4]
+  --panel: run only that panel (one Slurm job per panel, slurm/section_id_panel.sbatch); the 4 embeddings run in
+  parallel processes (identical fits and seeds; parallelism only). --combine: combine existing parts only.
 """
+import argparse
 import os
 import time
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pandas as pd
@@ -50,39 +54,68 @@ def load_group(sections):
             np.concatenate(unit))
 
 
-def main():
+def _spec_oof(args):
+    spec, X, y, fold, threads = args
+    from threadpoolctl import threadpool_limits
+    with threadpool_limits(threads):
+        return spec, p1.logreg_oof(X, y, fold, 0)
+
+
+def groups_df():
     summ = pd.read_csv(os.path.join(D, "val_rows", "summary.csv"))
     groups = summ.groupby("panel")["section"].apply(list)
-    groups = groups[groups.apply(len) >= 2]
+    return groups[groups.apply(len) >= 2]
+
+
+def run_panel(panel, secs, parts, workers, threads):
+    t0 = time.time()
+    X, y, fold, unit = load_group(secs)
+    K = len(secs)
+    ucodes, uinv = np.unique(unit, return_inverse=True)
+    nb = len(ucodes)
+    W = p1.bootstrap_weights(nb, 1000, 0)
+    with ProcessPoolExecutor(workers) as ex:
+        oof = dict(ex.map(_spec_oof, [(s, X[s], y, fold, threads) for s in SPECS]))
+    rows, draws = [], {}
+    for spec in SPECS:
+        pred, chosen = oof[spec]
+        T, P, TP = p1.block_counts(y, pred, uinv, nb, K)
+        pt = p1.scores_from_counts(T.sum(0), P.sum(0), TP.sum(0))
+        bt = p1.scores_from_counts(W @ T, W @ P, W @ TP)
+        for m in ("balanced_accuracy", "accuracy", "macro_f1"):
+            lo, hi = np.percentile(bt[m], [2.5, 97.5])
+            draws[f"{spec}|{m}"] = bt[m]
+            rows.append(dict(panel=panel, n_sections=K, n=len(y), n_units=nb, embedding=spec, metric=m,
+                             value=float(pt[m]), ci_lo=float(lo), ci_hi=float(hi),
+                             chance=1.0 / K if m != "accuracy" else float(np.bincount(y).max() / len(y)),
+                             C_by_fold=str(chosen)))
+    pd.DataFrame(rows).to_csv(os.path.join(parts, f"{panel}.csv"), index=False)
+    np.savez(os.path.join(parts, f"{panel}_draws.npz"), keys=np.array(list(draws)),
+             draws=np.stack(list(draws.values())))
+    p1.log(f"{panel}: {K} sections, {len(y)} nuclei, {time.time() - t0:.0f}s")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--panel")
+    ap.add_argument("--combine", action="store_true")
+    ap.add_argument("--workers", type=int, default=4)
+    a = ap.parse_args()
+    threads = max(1, int(os.environ.get("SLURM_CPUS_PER_TASK", "16")) // a.workers)
+    groups = groups_df()
     parts = os.path.join(D, "parts")
     os.makedirs(parts, exist_ok=True)
-    for panel, secs in groups.items():
+    todo = [] if a.combine else ([a.panel] if a.panel else list(groups.index))
+    for panel in todo:
         if os.path.exists(os.path.join(parts, f"{panel}_draws.npz")):
             p1.log(f"skip {panel}")
             continue
-        t0 = time.time()
-        X, y, fold, unit = load_group(secs)
-        K = len(secs)
-        ucodes, uinv = np.unique(unit, return_inverse=True)
-        nb = len(ucodes)
-        W = p1.bootstrap_weights(nb, 1000, 0)
-        rows, draws = [], {}
-        for spec in SPECS:
-            pred, chosen = p1.logreg_oof(X[spec], y, fold, 0)
-            T, P, TP = p1.block_counts(y, pred, uinv, nb, K)
-            pt = p1.scores_from_counts(T.sum(0), P.sum(0), TP.sum(0))
-            bt = p1.scores_from_counts(W @ T, W @ P, W @ TP)
-            for m in ("balanced_accuracy", "accuracy", "macro_f1"):
-                lo, hi = np.percentile(bt[m], [2.5, 97.5])
-                draws[f"{spec}|{m}"] = bt[m]
-                rows.append(dict(panel=panel, n_sections=K, n=len(y), n_units=nb, embedding=spec, metric=m,
-                                 value=float(pt[m]), ci_lo=float(lo), ci_hi=float(hi),
-                                 chance=1.0 / K if m != "accuracy" else float(np.bincount(y).max() / len(y)),
-                                 C_by_fold=str(chosen)))
-        pd.DataFrame(rows).to_csv(os.path.join(parts, f"{panel}.csv"), index=False)
-        np.savez(os.path.join(parts, f"{panel}_draws.npz"), keys=np.array(list(draws)),
-                 draws=np.stack(list(draws.values())))
-        p1.log(f"{panel}: {K} sections, {len(y)} nuclei, {time.time() - t0:.0f}s")
+        run_panel(panel, groups[panel], parts, a.workers, threads)
+    if a.panel:
+        return
+    missing = [g for g in groups.index if not os.path.exists(os.path.join(parts, f"{g}_draws.npz"))]
+    if missing:
+        raise SystemExit(f"cannot combine; missing panels: {missing}")
 
     met, prs = [], []
     for panel in groups.index:

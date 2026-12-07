@@ -932,3 +932,8 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
   - Half 1 holds in every section, also by the stricter reading (CI upper bound < 0.5). So the open question about the half-1 reading (entry above) does not change any verdict.
 - **Inclusion** (top-50 pairs kept/total): heart 223/250 (27 undefined ceiling), mouse 497/500, tonsil 400/400, breast 249/250. No type fell below 50 cells. Unresolved cells excluded (embedded): heart 4,699, mouse 0, tonsil 31,325, breast 27,546.
 - **Observation only; nothing changed.** In every section almost every detected gene has a ΔR² significant against the 200-shuffle within-type null at FDR 0.05, for all four embedding rows including random-init. Heart 70–73 of 73 genes, mouse 239–246 of 246, tonsil 121/121, breast 144/144. So beating the null is not specific to trained encoders. The depth and size rows (dR2_depth, dR2_size in summary.csv) are the planned checks for what drives it.
+
+### 2026-12-07 17:20 [AI] Section-ID probe split into one job per panel
+- Single job 32104993 had finished 1 of 14 panels (P0, 89 min) after ~4 h and would not finish within its 12 h limit; cancelled at the student's request.
+- `scripts/section_id.py` gained `--panel` (one panel per job) and `--combine`; the 4 embeddings now run in parallel processes. Fits, folds, seeds, C grid, bootstrap and metrics are unchanged; P0 part kept.
+- P5 run in the interactive session as a test (44 s). Jobs: P1 32138193, P11 …195, P12 …196, P13 …197, P15 …198, P16 …199, P17 …201, P18 …202, P2 …203, P3 …205, P5 …206 (will skip), P6 …207, P8 …208; combine 32138209 (afterok all).
