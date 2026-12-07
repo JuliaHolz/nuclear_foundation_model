@@ -1,0 +1,51 @@
+prediction,role,component,section,statistic,value,ci_lo,ci_hi,criterion,met
+P1,rule (reading 1),"kNN accuracy, coarse",Heart,B - A,0.0335892067922772,0.0270749039622998,0.0402283617251248,CI > 0,True
+P1,rule (reading 1),"kNN accuracy, coarse",Mouse brain,B - A,0.1073825503355704,0.0965199221753057,0.1188074391947518,CI > 0,True
+P1,rule (reading 1),"kNN accuracy, coarse",Tonsil,B - A,0.0290806450306559,0.0258765982806706,0.0322709483726499,CI > 0,True
+P1,rule (reading 1),"kNN accuracy, coarse",Breast,B - A,0.0544323444196409,0.0528737280859957,0.0560466801364005,CI > 0,True
+P1,rule (reading 1),"kNN accuracy, coarse",Pooled (mean of 4),B - A,0.0561211866445361,0.05292947313642163,0.05953520653386317,CI > 0,True
+P1,rule (reading 1),"kNN balanced accuracy, coarse",Heart,B - A,0.0346492985160067,0.0272669342344943,0.0413491152931898,CI > 0,True
+P1,rule (reading 1),"kNN balanced accuracy, coarse",Mouse brain,B - A,0.1567807532412218,0.1473888656011102,0.1658813729077665,CI > 0,True
+P1,rule (reading 1),"kNN balanced accuracy, coarse",Tonsil,B - A,0.0334175232262459,0.0303499399060466,0.036606489891717,CI > 0,True
+P1,rule (reading 1),"kNN balanced accuracy, coarse",Breast,B - A,0.0495185932904325,0.0481803668958888,0.050802698077666,CI > 0,True
+P1,rule (reading 1),"kNN balanced accuracy, coarse",Pooled (mean of 4),B - A,0.06859154206847673,0.06551261849170417,0.07155729393410308,CI > 0,True
+P1,rule (reading 1),"kNN accuracy, fine",Heart,B - A,0.0281460804838334,0.0198237423825152,0.0359358725641889,CI > 0,True
+P1,rule (reading 1),"kNN accuracy, fine",Mouse brain,B - A,0.1126749760306807,0.1047884903782654,0.1217661006358914,CI > 0,True
+P1,rule (reading 1),"kNN accuracy, fine",Tonsil,B - A,0.0257828677568365,0.0233614567393215,0.0282566621431704,CI > 0,True
+P1,rule (reading 1),"kNN accuracy, fine",Breast,B - A,0.0383454171420449,0.0369724791452599,0.0398879635198067,CI > 0,True
+P1,rule (reading 1),"kNN accuracy, fine",Pooled (mean of 4),B - A,0.05123733535334887,0.04826465672905299,0.054358475767453424,CI > 0,True
+P1,rule (reading 1),"kNN balanced accuracy, fine",Heart,B - A,0.024354059788984,0.0166446783645883,0.0308690166750589,CI > 0,True
+P1,rule (reading 1),"kNN balanced accuracy, fine",Mouse brain,B - A,0.1053137719969193,0.0969910799604592,0.1139489184569604,CI > 0,True
+P1,rule (reading 1),"kNN balanced accuracy, fine",Tonsil,B - A,0.0231085408069756,0.0210493817574522,0.0252635004477455,CI > 0,True
+P1,rule (reading 1),"kNN balanced accuracy, fine",Breast,B - A,0.0325628832806968,0.0312608701249593,0.0338914311019646,CI > 0,True
+P1,rule (reading 1),"kNN balanced accuracy, fine",Pooled (mean of 4),B - A,0.04633481396839392,0.04330244805958249,0.04907756524520478,CI > 0,True
+P1,sensitivity (reading 2),"probe balanced accuracy, coarse",Heart,B - A,0.0070371526195787,-0.0017239910919704,0.0156433072437425,CI > 0,False
+P1,sensitivity (reading 2),"probe balanced accuracy, coarse",Mouse brain,B - A,0.0840155746927669,0.0758946805188608,0.0916792022370948,CI > 0,True
+P1,sensitivity (reading 2),"probe balanced accuracy, coarse",Tonsil,B - A,0.0233928304760299,0.0214815660858363,0.0251751896437141,CI > 0,True
+P1,sensitivity (reading 2),"probe balanced accuracy, coarse",Breast,B - A,0.0319309801897431,0.030951215037451,0.0329527682642194,CI > 0,True
+P1,sensitivity (reading 2),"probe balanced accuracy, coarse",Pooled (mean of 4),B - A,0.03659413449452965,0.0336605662793554,0.03947752950290819,CI > 0,True
+P1,sensitivity (reading 2),"probe balanced accuracy, fine",Heart,B - A,0.0076183860832254,0.0011765446849304,0.0143248587853557,CI > 0,True
+P1,sensitivity (reading 2),"probe balanced accuracy, fine",Mouse brain,B - A,0.0556358697611036,0.0484690476176928,0.0626066984740154,CI > 0,True
+P1,sensitivity (reading 2),"probe balanced accuracy, fine",Tonsil,B - A,0.0175470706137628,0.0158952595462997,0.0190166131886277,CI > 0,True
+P1,sensitivity (reading 2),"probe balanced accuracy, fine",Breast,B - A,0.0204569857845142,0.0190745380005494,0.0217672554467267,CI > 0,True
+P1,sensitivity (reading 2),"probe balanced accuracy, fine",Pooled (mean of 4),B - A,0.025314578060651502,0.022837577861993797,0.027805551832820682,CI > 0,True
+P2,rule,"half 1: median within-type r / ceiling, A (MAE)",Heart,median,0.2406820992545952,0.2243640458985442,0.2623284103439653,< 0.5,True
+P2,rule,"half 1: median within-type r / ceiling, B (expression)",Heart,median,0.2353151971020558,0.2271390565830636,0.2613521891398873,< 0.5,True
+P2,rule,half 2: (B - A) overall minus (B - A) within type,Heart,Delta_overall - Delta_within,1.8997591845620887e-06,-0.0071301351208493,0.0122378161262559,CI > 0,False
+P2,rule,"half 1: median within-type r / ceiling, A (MAE)",Mouse brain,median,0.2138055012876343,0.2030788972284258,0.2247334938736668,< 0.5,True
+P2,rule,"half 1: median within-type r / ceiling, B (expression)",Mouse brain,median,0.2288176200288159,0.2178509356214902,0.2400481456384838,< 0.5,True
+P2,rule,half 2: (B - A) overall minus (B - A) within type,Mouse brain,Delta_overall - Delta_within,0.035634439683061,0.0219624350131177,0.0463559610886802,CI > 0,True
+P2,rule,"half 1: median within-type r / ceiling, A (MAE)",Tonsil,median,0.2783865141534231,0.2694481215860928,0.2845037341729109,< 0.5,True
+P2,rule,"half 1: median within-type r / ceiling, B (expression)",Tonsil,median,0.2929833704543345,0.2857183475831786,0.3001996404107704,< 0.5,True
+P2,rule,half 2: (B - A) overall minus (B - A) within type,Tonsil,Delta_overall - Delta_within,0.001180121179066,-0.0017848103582209,0.008345202530124,CI > 0,False
+P2,rule,"half 1: median within-type r / ceiling, A (MAE)",Breast,median,0.2457855526847274,0.2379527861546913,0.2597722964739369,< 0.5,True
+P2,rule,"half 1: median within-type r / ceiling, B (expression)",Breast,median,0.2572259359619001,0.2496453422293785,0.2710280850297323,< 0.5,True
+P2,rule,half 2: (B - A) overall minus (B - A) within type,Breast,Delta_overall - Delta_within,0.013278204834518,0.0085223795260759,0.0185416680654163,CI > 0,True
+P3,rule,"R^2 A - B, integrated intensity",Heart,A - B,0.0642731168852153,0.0608134899030273,0.0687228495259424,CI > 0,True
+P3,rule,"R^2 A - B, GLCM contrast (d = 1)",Heart,A - B,0.0239726009246966,0.0222426665942953,0.0259575169103002,CI > 0,True
+P3,rule,"R^2 A - B, integrated intensity",Mouse brain,A - B,0.0738198511476472,0.0683102119979581,0.0803235381011024,CI > 0,True
+P3,rule,"R^2 A - B, GLCM contrast (d = 1)",Mouse brain,A - B,0.0471211785050482,0.0442311049080386,0.05043598515678,CI > 0,True
+P3,rule,"R^2 A - B, integrated intensity",Tonsil,A - B,0.0947979696577464,0.0905397563127714,0.0995348790980469,CI > 0,True
+P3,rule,"R^2 A - B, GLCM contrast (d = 1)",Tonsil,A - B,0.0445989394507295,0.0420478418096227,0.0479220701234244,CI > 0,True
+P3,rule,"R^2 A - B, integrated intensity",Breast,A - B,0.0731994950044786,0.0724696915059818,0.073981218543071,CI > 0,True
+P3,rule,"R^2 A - B, GLCM contrast (d = 1)",Breast,A - B,0.0524317943589736,0.0511265610979798,0.0539431856939275,CI > 0,True
