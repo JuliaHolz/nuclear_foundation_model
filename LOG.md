@@ -911,3 +911,24 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
   - Breast rep2: main 32110271; nulls 32110272/79/80/81; combine 32110282.
   - Collect: 32110284.
 - [AI] 2026-12-07 ~15:15. The coordinator changed the pending p2_* jobs from an L40S pin to any GPU. Nothing in P2 assumes an L40S: the device is generic `cuda`, all maths is float64, and there is no bf16 or TF32. Estimated peak GPU memory on tonsil and breast is ~12 GB. `scripts/p2_run.py` now logs the GPU it gets and, on CUDA out-of-memory, reruns the stage on the CPU from its cache; float64 throughout, so only the speed changes. That change also gave the CPU-only combine and collect jobs a GPU request, so I removed it with `scontrol update TresPerNode=` on 32110261/70/82/84; dependencies are intact. Heart finished with 200 shuffles (main 6.6 min, nulls 0.6–2.1 min, combine 15 s).
+
+### 2026-12-07 [AI] P2 study run complete: per-section verdicts (Q6/Q7 rule; reading of half 1 still to be confirmed)
+- **All 25 jobs completed**, with no requeues and no CUDA out-of-memory fallbacks. GPUs allocated: RTX PRO, L40S and L4 (22 GB). All 16 null jobs reached 200 shuffles. Outputs are in `results/p2/<section>/` and `results/p2/verdict.csv`.
+- **Wall times:**
+  - Main: heart 6.6 min, mouse 26 min, tonsil 66 min, breast 55 min.
+  - Null jobs: 0.6–44 min.
+  - Combine: under 3 min each.
+- **Verdict table** (M1, top-50 genes, primary inclusion; A = MAE pooled, B = expression pooled):
+
+  | Section | n | K | Median r/ceiling, A | Median r/ceiling, B | Half 1 | Δ_within | Δ_overall | Δ_overall − Δ_within [95% CI] | Half 2 | Rule |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Heart | 18,619 | 5 | 0.241 [0.224, 0.262] | 0.235 [0.227, 0.261] | holds | −0.0004 | −0.0004 | 0.0000 [−0.0071, 0.0122] | no | **no** |
+  | Mouse 57 | 52,150 | 10 | 0.214 [0.203, 0.225] | 0.229 [0.218, 0.240] | holds | 0.0053 | 0.0409 | 0.0356 [0.0220, 0.0464] | holds | **holds** |
+  | Tonsil 2 | 744,692 | 8 | 0.278 [0.269, 0.285] | 0.293 [0.286, 0.300] | holds | 0.0080 | 0.0092 | 0.0012 [−0.0018, 0.0083] | no | **no** |
+  | Breast rep2 | 760,423 | 5 | 0.246 [0.238, 0.260] | 0.257 [0.250, 0.271] | holds | 0.0032 | 0.0165 | 0.0133 [0.0085, 0.0185] | holds | **holds** |
+
+  - Under Q7, P2 is **not supported overall**: the rule holds in mouse 57 and breast rep2, and fails in heart and tonsil 2 because half 2 fails there. It is reported per section, as observed.
+  - The sensitivity inclusions (no ceiling threshold; ceiling ≥ 0.2) give the same verdicts in every section.
+  - Half 1 holds in every section, also by the stricter reading (CI upper bound < 0.5). So the open question about the half-1 reading (entry above) does not change any verdict.
+- **Inclusion** (top-50 pairs kept/total): heart 223/250 (27 undefined ceiling), mouse 497/500, tonsil 400/400, breast 249/250. No type fell below 50 cells. Unresolved cells excluded (embedded): heart 4,699, mouse 0, tonsil 31,325, breast 27,546.
+- **Observation only; nothing changed.** In every section almost every detected gene has a ΔR² significant against the 200-shuffle within-type null at FDR 0.05, for all four embedding rows including random-init. Heart 70–73 of 73 genes, mouse 239–246 of 246, tonsil 121/121, breast 144/144. So beating the null is not specific to trained encoders. The depth and size rows (dR2_depth, dR2_size in summary.csv) are the planned checks for what drives it.
