@@ -1,21 +1,21 @@
 panel,species,tissues,genes,train_sections,train_nuclei,val_nuclei,heldout_sections,heldout_nuclei,median_frac_excluded
-P0,human,breast,280,2,692273,14202,Human_breast_idc_xenium_rep2,787969,0.107
-P1,human,"heart, kidney, liver, lung, lymph, pancreas, skin, tonsil",377,11,1631253,34826,"Human_heart_nondis_xenium, Human_tonsil_xenium_2",799335,0.102
-P2,human,"liver, pancreatic",474,2,317129,6848,-,0,0.082
-P3,mouse,brain,347,5,247888,5329,Mouse_brain_coronal_xenium_57,52150,0.13
+P0,human,breast,280,2,692273,14202,"Human breast, invasive ductal carcinoma (replicate 2)",787969,0.107
+P1,human,"heart, kidney, liver, lung, lymph node, pancreas, skin, tonsil",377,11,1631253,34826,"Human heart, non-diseased; Human tonsil, follicular lymphoid hyperplasia",799335,0.102
+P2,human,"liver, pancreas",474,2,317129,6848,-,0,0.082
+P3,mouse,brain,347,5,247888,5329,"Mouse brain, coronal (wild type, 5.7 months)",52150,0.13
 P4,human,skin,282,1,98647,2059,-,0,0.059
 P5,human,brain,319,2,59427,1236,-,0,0.072
 P6,human,colon,325,2,602972,12849,-,0,0.099
 P7,human,brain,354,1,40052,862,-,0,0.09
 P8,human,breast,380,2,703821,14552,-,0,0.064
-P9,human,pancreatic,380,1,187744,3885,-,0,0.185
+P9,human,pancreas,380,1,187744,3885,-,0,0.185
 P10,human,skin,382,1,78689,1955,-,0,0.078
 P11,human,lung,392,2,618754,12788,-,0,0.098
 P12,human,colon,425,2,607873,13183,-,0,0.091
-P13,human,bone,477,3,242822,5224,-,0,0.513
+P13,human,bone marrow,477,3,242822,5224,-,0,0.513
 P14,human,brain,480,1,373950,7663,-,0,0.067
-P15,human,"colorectal, lung, ovarian",480,3,703957,15397,-,0,0.095
+P15,human,"colorectal, lung, ovary",480,3,703957,15397,-,0,0.095
 P16,mouse,brain,248,4,542011,11409,-,0,0.09
-P17,mouse,"colon, pup",379,2,544125,11313,-,0,0.123
+P17,mouse,"colon, whole pup",379,2,544125,11313,-,0,0.123
 P18,mouse,bone,479,3,747326,16744,-,0,0.1
 Total,,,,50,9040713,192324,4 sections,1639454,0.098
