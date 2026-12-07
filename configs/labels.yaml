@@ -1,6 +1,6 @@
 # Cell-type labelling of held-out sections (brief: Evaluation -> Cell-type labels). Same settings for every section.
 sections: [Human_heart_nondis_xenium, Mouse_brain_coronal_xenium_57, Human_tonsil_xenium_2, Human_breast_idc_xenium_rep2]
-halves: [A, B]            # cluster on half-A genes (evaluate on B), and vice versa; data/meta/gene_split.json
+halves: [A, B]            # superseded A/B gene-split design (LOG 955ee76); current label sets are "all" (P1) and "thin1" (P2)
 min_counts: 10            # all cells with >= 10 counts over the whole panel (same rule as extraction); not only stored crops
 target_sum: 10000         # normalise to total over the half's genes x 1e4, then log1p
 scale: false          # PCA on log-normalised data; unit-variance scaling made rare-gene islands (heart A test)

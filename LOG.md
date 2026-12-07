@@ -794,3 +794,7 @@ The scales differ a lot between encoders, so evaluation must standardise feature
   - CellProfiler vs handcrafted on the overlapping features: r = 1.0000, median ratio 1.000 for area, mean and integrated intensity, eccentricity, solidity and perimeter.
   - No probes of embeddings vs features yet (P3 waits for the annotation review).
 - Parquets are gitignored (handcrafted 5–153 MB per section, CellProfiler 24–654 MB).
+
+### 2026-12-07 [Student] Cell-typing QC threshold: keep min_counts = 10 for now
+- Context: counts-per-cell QC (`scripts/count_qc.py`, `results/labels/qc/`, 470da31). Low-count cells carry most Unresolved and low-confidence labels: tonsil P1 cells with 10–19 counts are 46% Unresolved against 0.3% at ≥ 50; breast P1 cells with 10–19 counts are 84% low-confidence against 8% at ≥ 50. Raising the minimum to 30 would affect about 13% of heart and tonsil cells and 6% of breast cells.
+- Decision: proceed with the existing labels (min_counts = 10, total panel counts; no size, gene-count or upper-bound filter). The student may raise the threshold later. If so, it must be logged as a change to the labelling settings, and any results computed before it must be identified as such.
