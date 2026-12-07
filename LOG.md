@@ -875,3 +875,8 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 
 ### 2026-12-07 [AI] Correction to the Q1 rationale (null repeats)
 - The 2026-12-05 entry, and my explanation to the student, said that with 20 shuffles BH at FDR 0.05 "can never reject". That is wrong. With m genes all at the minimum p = 1/21 ≈ 0.0476, BH's largest-rank threshold is 0.05 · m/m = 0.05 > 0.0476, so BH rejects all of them. This happened in the heart smoke run (~70 of 73 genes). The correct statement: with 20 shuffles, p-values are coarse (steps of 1/21), so BH can only reject when nearly every gene sits at the floor, and it can't separate genes with strong and moderate evidence. The student's decision (200 shuffles, p floor 0.005) stands and is still justified by that resolution argument; it was made before any real P2 result.
+
+### 2026-12-07 [AI] Fig 2: heart-only draft; UMAP colouring bug fixed
+- `notebooks/fig2.py --source real` with partial P1 output now writes `_DRAFT_<sections>` file names and a "DRAFT – … ONLY" watermark, so it never writes the final file names.
+- **Bug fixed (figure only, no analysis affected):** in panel b, label colours were joined to UMAP points by embedding position instead of h5 row, so the colours were scrambled (all three UMAPs looked type-mixed). After the fix the mouse brain UMAPs show clear type structure. The P1 analysis joins on h5 `row` (`src/eval/p1.load_inputs`) and is unaffected; the earlier test-mode area colouring also joined by h5 row and was correct.
+- Panel b (mouse brain UMAPs) is final apart from NuSPIRe and is written under the final names.

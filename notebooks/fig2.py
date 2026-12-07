@@ -66,6 +66,10 @@ def load(source):
             mets.append(pd.read_csv(f"{d}/metrics.csv"))
             pairs.append(pd.read_csv(f"{d}/pairs.csv").assign(section=sec))
         levels = REAL_LEVELS
+        done = [sec for sec in SHORT if os.path.exists(f"results/p1/{sec}/metrics.csv")]
+        if len(done) < len(SHORT):  # partial data: never write the final file names
+            PARTIAL["tag"] = "_DRAFT_" + "_".join(SHORT[x] for x in done).replace(" ", "")
+            PARTIAL["mark"] = "DRAFT – " + ", ".join(SHORT[x] for x in done).upper() + " ONLY"
     m, p = pd.concat(mets, ignore_index=True), pd.concat(pairs, ignore_index=True)
     levels = [l for l in levels if l in set(m["label"])]
     return m, p, levels
@@ -75,14 +79,17 @@ def embeddings(with_nuspire):
     return [e for e in EMB if with_nuspire or e[0] != NUSPIRE]
 
 
+PARTIAL = {"tag": "", "mark": ""}  # set by load() when --source real has fewer than all 4 sections
+
+
 def watermark(fig, source):
-    if source == "test":
-        fig.text(0.5, 0.5, WATERMARK, ha="center", va="center", rotation=25, fontsize=34, color="red",
+    if source == "test" or PARTIAL["mark"]:
+        fig.text(0.5, 0.5, WATERMARK if source == "test" else PARTIAL["mark"], ha="center", va="center", rotation=25, fontsize=34, color="red",
                  alpha=0.18, weight="bold", zorder=100)
 
 
 def save(fig, name, source, with_nuspire):
-    tag = ("" if with_nuspire else "_noNuSPIRe") + ("_TEST" if source == "test" else "")
+    tag = ("" if with_nuspire else "_noNuSPIRe") + ("_TEST" if source == "test" else PARTIAL["tag"])
     for ext in ("pdf", "png"):
         fig.savefig(f"{OUT}/{name}{tag}.{ext}", dpi=200, bbox_inches="tight")
     plt.close(fig)
@@ -203,12 +210,14 @@ def umap_panel(source, with_nuspire):
         lo, hi = colour.quantile([0.01, 0.99])
         cat = None
     else:
-        emb_ids = pd.Series(np.load(f"results/embed/{MOUSE}/full_mae.npz")["cell_id"].astype(str))
+        z = np.load(f"results/embed/{MOUSE}/full_mae.npz")
+        emb_ids = pd.Series(z["cell_id"].astype(str))
+        emb_rows = z["row"]  # h5 row of each embedding entry; the UMAP parquet's `row` is this h5 row
         lab = pd.read_parquet(f"results/labels/{MOUSE}/all/labels.parquet")
-        names = pd.read_csv(f"results/labels/{MOUSE}/all/proposed_names.csv")  # replace with the reviewed names file
+        names = pd.read_csv(f"results/labels/{MOUSE}/all/proposed_names.csv")  # reviewed names (review complete 2026-12-07)
         lab = lab.merge(names[["fine_cluster", "coarse_proposed"]], left_on="fine", right_on="fine_cluster")
         lab = pd.Series(lab["coarse_proposed"].values, index=lab["cell_id"].astype(str))
-        cat = pd.Series(lab.reindex(emb_ids).values)  # indexed by embedding row
+        cat = pd.Series(lab.reindex(emb_ids).values, index=emb_rows)  # indexed by h5 row (was positional: bug)
         cats = sorted(cat.dropna().unique())
         cmap = plt.get_cmap("tab20")
     fig, axes = plt.subplots(1, len(embs), figsize=(3.1 * len(embs), 3.3))
@@ -239,8 +248,12 @@ def umap_panel(source, with_nuspire):
         fig.legend(handles=h, loc="lower center", ncol=min(6, len(h)), fontsize=7, frameon=False,
                    bbox_to_anchor=(0.5, -0.1))
     fig.suptitle(f"{SHORT[MOUSE]} (held out)", fontsize=9, y=1.04)
-    watermark(fig, source)
+    if source == "test":
+        watermark(fig, source)
+    fig.text(0.5, -0.16, "Unresolved / unlabelled nuclei not shown" if cat is not None else "", ha="center", fontsize=7, color="0.4")
+    keep = dict(PARTIAL); PARTIAL.update(tag="", mark="")  # mouse-brain UMAP is complete regardless of P1 progress
     save(fig, "fig2b_umap", source, with_nuspire)
+    PARTIAL.update(keep)
 
 
 def supp_table(m, source):
@@ -249,7 +262,7 @@ def supp_table(m, source):
                                                        if pd.notna(r.ci_lo) else ""), axis=1)
     t["col"] = t["method"] + ":" + t["metric"]
     piv = t.pivot_table(index=["section", "label", "K", "embedding"], columns="col", values="cell", aggfunc="first")
-    tag = "_TEST" if source == "test" else ""
+    tag = "_TEST" if source == "test" else PARTIAL["tag"]
     piv.to_csv(f"{OUT}/fig2_supp_table{tag}.csv")
     with open(f"{OUT}/fig2_supp_table{tag}.md", "w") as f:
         if source == "test":
