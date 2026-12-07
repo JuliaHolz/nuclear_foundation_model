@@ -952,3 +952,8 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 ### 2026-12-07 [AI] EXPLORATORY gene ranking (student request; not pre-registered, no decision rule)
 - `notebooks/p2_gene_ranking.py` → `results/p2/gene_ranking/{<section>.csv, top_genes.md}`: per gene, dR2 of each embedding over cell type, over type + area, and over type + log counts (ranking key: B over type + log counts), from existing P2 outputs; no new fits.
 - Observations: proliferation genes (MKI67, TOP2A, CENPF, CDK1, PCNA) rank near the top in tonsil and breast with low R2(type); most other top genes are subtype markers within the coarse P2 types (e.g. mouse Prox1, Lamp5, Calb1; tonsil T-cell genes; breast stromal genes), i.e. residual cell identity rather than type-independent signal.
+
+### 2026-12-07 [AI] EXPLORATORY fine-cluster gene ranking (student request; not pre-registered)
+- `scripts/p2_fine_explore.py` (jobs 32140972–75): P2's M0/M2/M2s/M2d per embedding with the thin1 fine Leiden clusters (12–18 per section) as the type control; same rows as the P2 run (checked by digest), no head/M3/null/bootstrap. `notebooks/p2_gene_ranking_fine.py` → `results/p2_fine_explore/comparison.md`.
+- Share of B's summed dR2_depth that remains with fine clusters: heart 81%, mouse 38%, tonsil 81%, breast 63%.
+- Mouse: hippocampal/cortical/thalamic neuron-subtype genes collapse (Prox1 0.109→0.004); the top becomes vascular and glial genes (Cldn5, Gfap, Adgrl4, Opalin, Emcn) with unchanged R2(type), i.e. probably mixed/contaminated cells. Proliferation genes stay at or rise to the top in tonsil (MKI67 4, CDK1 8) and breast (TOP2A 1, CENPF 2, MKI67 7); breast stromal genes (LUM, POSTN, MMP2) drop.
