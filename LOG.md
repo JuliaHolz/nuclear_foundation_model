@@ -825,3 +825,9 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 - **Q7 per section vs pooled:** the P2 rule is applied in each section separately. P2 is supported only if it holds in all four; otherwise it is reported per section, as observed.
 - **Q8 implementation choices:** the seven choices listed in the 2026-12-05 ~02:10 entry (ridge/alpha by inner CV, unpenalised type effects in M2, M3 as probe probabilities × type means, M4 centred within type × fold, size alone with native area, gene selection on x2, zero-total cells) are accepted as the design.
 - All eight P2 questions are now decided; P2 runs on the reviewed thin1 labels with Unresolved excluded.
+
+### 2026-12-07 [Student] P3 and section-identity design (fixed before any P3 probe was run)
+- **A. Texture in the P3 rule:** one representative feature. The student asked the AI to choose; **[AI] chose GLCM contrast at distance 1 px (~0.18 µm), averaged over 4 angles, 32 grey levels**: the standard Haralick summary of fine-scale local DAPI variation (chromatin granularity). Chosen without looking at any embedding–feature result. The P3 rule reads: A's R² exceeds B's for integrated intensity and for GLCM contrast (1 px), with paired block-bootstrap CIs excluding 0. All 18 texture features (and area) are reported in the supplement.
+- **B. Within type:** P1 all-gene coarse lineages (reviewed), Unresolved excluded. Within-type R² = probing the feature after subtracting training-fold type means. Fine-level types are supplementary.
+- **C. Embeddings:** MAE pooled, MAE CLS, expression pooled, random-init pooled (+ NuSPIRe if embedded).
+- **D. Section identity:** validation nuclei of training sections (the 2% spatial-block validation split), grouped by shared panel, groups with ≥ 2 sections only. Logistic probe with P1's standardisation and C grid; balanced accuracy, chance = 1/n_sections; folds over validation blocks. Same embeddings as C.
