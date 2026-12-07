@@ -937,3 +937,9 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 - Single job 32104993 had finished 1 of 14 panels (P0, 89 min) after ~4 h and would not finish within its 12 h limit; cancelled at the student's request.
 - `scripts/section_id.py` gained `--panel` (one panel per job) and `--combine`; the 4 embeddings now run in parallel processes. Fits, folds, seeds, C grid, bootstrap and metrics are unchanged; P0 part kept.
 - P5 run in the interactive session as a test (44 s). Jobs: P1 32138193, P11 …195, P12 …196, P13 …197, P15 …198, P16 …199, P17 …201, P18 …202, P2 …203, P3 …205, P5 …206 (will skip), P6 …207, P8 …208; combine 32138209 (afterok all).
+
+### 2026-12-07 [Student] P1 decision rule: reading and pooling (decided after all P1 results were seen)
+- PLAN.md line 311 ("B beats A on kNN accuracy and balanced accuracy at both levels") is ambiguous: (1) kNN accuracy and kNN balanced accuracy; (2) kNN accuracy and probe balanced accuracy. The AI recommended (2), citing PLAN.md lines 276–277 (balanced accuracy defined for the probe) and the pre-results Fig 2 design (LOG line 424). **The student chose reading 1.**
+- **P1 is judged pooled over the four held-out sections** (student). The pooled statistic is not yet defined; the AI's proposal, pending student confirmation: the unweighted mean over sections of per-section B − A, CI from averaging the per-section block-bootstrap draws (sections independent).
+- Per section, all four sections' CIs exclude 0 for kNN accuracy and kNN balanced accuracy at both levels, so the reading-1 verdict does not depend on the pooling definition.
+- Sensitivity (to report in Table 2): under reading 2, heart coarse probe balanced accuracy B − A = +0.007 [−0.002, 0.016] includes 0; all other section × level comparisons exclude 0.
