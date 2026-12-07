@@ -943,3 +943,8 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 - **P1 is judged pooled over the four held-out sections** (student). The pooled statistic is not yet defined; the AI's proposal, pending student confirmation: the unweighted mean over sections of per-section B − A, CI from averaging the per-section block-bootstrap draws (sections independent).
 - Per section, all four sections' CIs exclude 0 for kNN accuracy and kNN balanced accuracy at both levels, so the reading-1 verdict does not depend on the pooling definition.
 - Sensitivity (to report in Table 2): under reading 2, heart coarse probe balanced accuracy B − A = +0.007 [−0.002, 0.016] includes 0; all other section × level comparisons exclude 0.
+
+### 2026-12-07 [Student] P2 half-1 reading confirmed (after P2 results were seen)
+- Half 1 = median over included (type, gene) pairs of within-type r ÷ √r_full, point estimate < 0.5, for A and B (reading a; the worker's implementation, unchanged).
+- Sensitivity (AI, from per_type_gene.csv): ratio of medians 0.208–0.289; share of pairs below 0.5 = 92–97%; CI upper bounds < 0.30. Every reading gives half 1 holds in all 4 sections, so the verdict does not depend on it.
+- P3 across sections was not pre-specified; Table 2 applies it per section like P2 (Q7). It holds in all 4, so pooled would agree.
