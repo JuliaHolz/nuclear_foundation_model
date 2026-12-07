@@ -1,0 +1,2 @@
+Fig 3 caption facts (source: results/p2_smoke)
+Heart: 18,619 nuclei, 5 types, 73 detected genes; Unresolved excluded: 4699 embedded nuclei. Top-50 (type, gene) pairs: 250 total, dropped 0 (type < 50 cells), 27 (undefined ceiling), 0 (ceiling < 0.1); kept 223. All detected genes: kept 317 of 365. Null repeats: {'full_mae:pooled': 20, 'full_expr:pooled': 20, 'random_init0:pooled': 20, 'features:handcrafted': 20}. Rule: half 1 holds (A 0.241, B 0.235); half 2 fails; P2 rule does not hold.

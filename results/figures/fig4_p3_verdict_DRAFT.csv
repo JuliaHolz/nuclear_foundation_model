@@ -1,0 +1,3 @@
+section,variant,role,intensity_integrated_A_minus_B,intensity_integrated_ci_lo,intensity_integrated_ci_hi,glcm_contrast_d1_A_minus_B,glcm_contrast_d1_ci_lo,glcm_contrast_d1_ci_hi,A_beats_B_on_both
+Human_heart_nondis_xenium,overall,rule,0.0642731168852153,0.0608134899030273,0.0687228495259424,0.0239726009246966,0.0222426665942953,0.0259575169103002,True
+Human_heart_nondis_xenium,within_coarse,supplementary,0.0643203206076381,0.0608186158281684,0.068871308039194,0.0240030222995436,0.0217472483365218,0.0262991559476205,True

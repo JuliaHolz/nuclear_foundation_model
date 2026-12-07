@@ -850,3 +850,25 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 - **Heart** (job 32104962, 1 min). Rule holds: A − B = +0.064 [0.061, 0.069] for integrated intensity and +0.024 [0.022, 0.026] for GLCM contrast d1. Same within coarse type. R² is near ceiling for every embedding (0.93–1.00 for intensity, including random-init at 1.000), so the differences are small in absolute terms.
 - **Note, not changed.** 141 of 1,560 alpha choices on heart sit at the lower grid edge (0.1). With n ≫ d (~17k × 384) and standardised inputs, 0.1 is effectively OLS, so a lower alpha would not change predictions materially. The grid is left as fixed before running.
 - **Submitted:** mouse 57 (32105244), tonsil (32105246), breast (32105247).
+
+### 2026-12-07 ~13:10 [AI] Fig 3 and Fig 4 scripts drafted (heart only; stand-in inputs)
+- **`notebooks/fig3.py` (P2).**
+  - Panels:
+    - (a) per-gene R²(M1) vs R²(M0) for A and B, top-50 genes filled, y = x;
+    - (b) within-type r / ceiling per (type, gene) pair for A, B, the calibrated head, random-init and handcrafted, with the summary median and its block-bootstrap CI (primary inclusion: type ≥ 50 cells, ceiling ≥ 0.1) and the rule's 0.5 line;
+    - (c) the rule's second half (Q6): B − A in median overall vs within-type r, with the CI of Δ_overall − Δ_within.
+  - Supplementary `fig3_supp_dR2`: median ΔR², ΔR² | size, ΔR² | depth, and the number of genes beating the shuffle null at BH FDR 0.05.
+  - `fig3_caption.txt` gives n, K, G, the pairs dropped by each threshold (from dropped.csv), the null repeats and the rule outcome.
+  - Reads the combine-stage outputs of `scripts/p2_run.py` under `--root` (default `results/p2`).
+- **Fig 3 stand-in:** `--root results/p2_smoke` (the P2 worker's heart smoke run: real thin1 labels, 20 shuffles, not the study run). Drafts are watermarked "DRAFT – HEART ONLY – SMOKE RUN" and written with a `_DRAFT` suffix, so they never overwrite final figures.
+- **`notebooks/fig4.py` (P3 + section ID).**
+  - Panels:
+    - (a/b) ridge R² for native area, integrated intensity and GLCM contrast d1, overall and within type;
+    - (c) B − A paired differences with CIs (< 0 means MAE keeps more);
+    - (d) section-ID balanced accuracy per panel group vs chance, read from `results/shortcuts/section_id/section_id.csv`. Until that file exists the panel says "pending".
+  - Supplementary: an R² heatmap of all handcrafted features × embeddings, plus `fig4_supp_table.csv` and `fig4_p3_verdict.csv`.
+  - With and without NuSPIRe.
+  - The R² axis in a/b is truncated to the data range (not from 0); the caption must say so.
+- **Fig 4 stand-in:** `results/p3/Human_heart_nondis_xenium/` (the real heart P3 study output).
+- **Both scripts:** take `--sections`, watermark "DRAFT – HEART ONLY / PARTIAL" when fewer than 4 sections are present, and read only from `results/`.
+- **Final figures:** once all 4 sections finish, run `notebooks/fig3.py` (no `--root`) and `notebooks/fig4.py`; outputs then have no `_DRAFT` suffix.
