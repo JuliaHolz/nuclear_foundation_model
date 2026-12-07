@@ -948,3 +948,7 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 - Half 1 = median over included (type, gene) pairs of within-type r ÷ √r_full, point estimate < 0.5, for A and B (reading a; the worker's implementation, unchanged).
 - Sensitivity (AI, from per_type_gene.csv): ratio of medians 0.208–0.289; share of pairs below 0.5 = 92–97%; CI upper bounds < 0.30. Every reading gives half 1 holds in all 4 sections, so the verdict does not depend on it.
 - P3 across sections was not pre-specified; Table 2 applies it per section like P2 (Q7). It holds in all 4, so pooled would agree.
+
+### 2026-12-07 [AI] EXPLORATORY gene ranking (student request; not pre-registered, no decision rule)
+- `notebooks/p2_gene_ranking.py` → `results/p2/gene_ranking/{<section>.csv, top_genes.md}`: per gene, dR2 of each embedding over cell type, over type + area, and over type + log counts (ranking key: B over type + log counts), from existing P2 outputs; no new fits.
+- Observations: proliferation genes (MKI67, TOP2A, CENPF, CDK1, PCNA) rank near the top in tonsil and breast with low R2(type); most other top genes are subtype markers within the coarse P2 types (e.g. mouse Prox1, Lamp5, Calb1; tonsil T-cell genes; breast stromal genes), i.e. residual cell identity rather than type-independent signal.
