@@ -837,3 +837,16 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 - **Groups.** 19 panels; 14 have ≥ 2 training sections (45 sections, 2–11 per group). Single-section panels (P4, P7, P9, P10, P14) are not probed.
 - **Fold rule (fixed now, before any probe).** The probe uses the 200 µm validation blocks (the only spatial unit the val split has; every section has ≥ 7 val blocks). Within each section, its val blocks are permuted with `stable_seed(0, "secid_folds", section)` and assigned to folds 0–4 round-robin, so every section appears in every fold's test and training sets. Out-of-fold predictions are pooled per group; balanced accuracy over sections; chance = 1/n_sections. CIs: block bootstrap over val blocks (1,000 draws, P1 weights scheme), uncorrected.
 - **Embedding job** 32104804 (`slurm/embed_val.sbatch`): 45 sections × {full_mae, full_expr, random_init0}, resumable.
+
+### 2026-12-07 [AI] P3 runner built; heart run done; other sections submitted
+- **Code.** `src/eval/p3.py`, `scripts/p3_run.py`, `slurm/p3_run.sbatch` (CPU, mit_preemptable, resumable per embedding). Protocol is in the p3.py docstring:
+  - Cells: embedded nuclei with a resolved P1 label (Unresolved excluded), the same set for overall and within-type probes.
+  - Targets: all 26 handcrafted columns on their raw scale.
+  - Ridge: closed form on the training-fold-standardised embedding; alpha per target by inner leave-one-fold-out CV over 1e-1…1e5 (13 values; ties go to the larger alpha).
+  - R² out of fold, with a paired block bootstrap (1,000 draws, P1's weights).
+  - Within type: target minus its training-fold type mean, at the coarse level (primary) and fine level (supplementary).
+  - `verdict.csv` applies the P3 rule to the overall probe, with within-coarse as a supplementary row.
+  - Synthetic check: a planted linear target recovers the expected R² (0.848 vs 0.849); a noise target gives −0.0008.
+- **Heart** (job 32104962, 1 min). Rule holds: A − B = +0.064 [0.061, 0.069] for integrated intensity and +0.024 [0.022, 0.026] for GLCM contrast d1. Same within coarse type. R² is near ceiling for every embedding (0.93–1.00 for intensity, including random-init at 1.000), so the differences are small in absolute terms.
+- **Note, not changed.** 141 of 1,560 alpha choices on heart sit at the lower grid edge (0.1). With n ≫ d (~17k × 384) and standardised inputs, 0.1 is effectively OLS, so a lower alpha would not change predictions materially. The grid is left as fixed before running.
+- **Submitted:** mouse 57 (32105244), tonsil (32105246), breast (32105247).
