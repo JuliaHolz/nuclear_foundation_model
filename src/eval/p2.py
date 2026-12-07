@@ -22,22 +22,31 @@ Models (all out-of-fold over the spatial-block folds of P1, results/folds/<secti
   M2s  as M2 with nuisance = type + area (shortcut check "size alone"): dR2_size = R2(M2s) - R2(M0s).
   M3   embedding -> type probabilities (logistic probe as in P1: standardised raw embedding, C by inner CV on <= 30k
        training nuclei, balanced accuracy) -> sum_k p_k * training-fold type mean_k.
-  head Model B's own head (results/predict/<section>/full_expr.npz): log1p(rho * 1e4); no fitting.
+  M2d  as M2 with nuisance = type + log1p(total counts of x1) (Q3 depth control): dR2_depth = R2(M2d) - R2(M0d).
+  head Model B's own head (results/predict/<section>/full_expr.npz), h = log1p(rho * 1e4). Q2: per-gene linear
+       calibration fitted on the training folds: M1__head = a_g + b_g h; M2{,s,d}__head = nuisance + b_g * (h
+       residualised on the nuisance). The uncalibrated row "head" is kept for its correlations.
   M4   within-type Pearson r per (type, gene) between Y and a model's prediction, centred within (type, fold) cells and
        pooled over folds (removes fold-to-fold offsets of OOF predictions). Computed for M1, M2 and the head.
   overall r per gene (for the B-A "within vs overall" rule): the same, centred within fold only.
 R^2 per gene: 1 - SSE / SST over all analysed nuclei (OOF), SST about their mean.
 
-Null: embeddings permuted among nuclei of the same type (whole section), n_null repeats (brief: 20); M1, M2 and M4(M1)
-refit on each. Per gene: p_emp = (1 + #{null dR2 >= obs}) / (1 + n_null) and a normal-approximation p_z from the null
-mean and sd; Benjamini-Hochberg q for both over the detected genes. (With 20 repeats p_emp >= 1/21 = 0.048, so BH at 0.05
-over many genes cannot reject: see the LOG entry; both are reported, nothing is chosen here.)
+Null (Q1): embeddings permuted among nuclei of the same type (whole section), 200 repeats, saved in batches; M1, M2 and
+M4(M1) refit on each. Per gene: p_emp = (1 + #{null dR2 >= obs}) / (1 + n_null); Benjamini-Hochberg over the detected
+genes, FDR 0.05.
+
+Inclusion (Q4): a (type, gene) pair enters the within-type / fraction-of-ceiling summaries and the rule's medians only
+if the type has >= 50 analysed cells and the (point-estimate) ceiling is >= 0.1; undefined ceilings (r_half <= 0) are
+always excluded. Sensitivity: no ceiling threshold, and 0.2. Counts dropped -> dropped.csv.
+Rule (PLAN.md; Q6, Q7), per section, M1, top-50 genes: half 1: median r_within / ceiling < 0.5 for A and B; half 2:
+Delta_overall - Delta_within > 0 with its paired block-bootstrap CI excluding 0 (Delta = B - A of median r).
 
 Uncertainty: paired bootstrap over spatial blocks (P1's bootstrap_weights, same seed rule; no refit), applied to per-block
 sufficient statistics, so every predictor is re-scored on the same draws. P1's student decision (2026-12-05): CIs are not
 widened.
 
-Resumable: per-predictor statistics, probe probabilities and null repeats are cached under out_dir and skipped if present.
+Stages (scripts/p2_run.py): compute_main (all predictors; stats cached per predictor), null_batches (per embedding,
+batches of 10 repeats), combine (bootstrap, null p/BH, inclusion, rule). Each stage resumes from its cache.
 """
 import os
 import time
@@ -127,7 +136,8 @@ def load_p2_inputs(section, embeddings, types, counts=None, head=True, area=True
     out = dict(section=section, row=df["row"].to_numpy(), cell_id=df["cell_id"].to_numpy(), fold=df["fold"].to_numpy(),
                block=df["block"].to_numpy(), type=tcodes, type_names=np.asarray(tnames), genes=np.asarray(genes)[gsel],
                detect_frac=np.asarray((X2 > 0).mean(0)).ravel()[gsel], Y=Y, Ya=Ya, Yb=Yb, X={},
-               x2_total=np.asarray(X2.sum(1)).ravel())
+               x2_total=np.asarray(X2.sum(1)).ravel(),
+               depth=np.log1p(np.asarray(x1[idx].sum(1)).ravel().astype(np.float64)))  # Q3: log total counts of x1
     for spec, (ix, Z) in emb_rows.items():
         out["X"][spec] = Z[ix.loc[out["row"]].to_numpy()].astype(np.float32)
     if head:
@@ -259,6 +269,11 @@ def logreg_proba_oof(X, y, fold, K, seed, inner_max=30000, c_grid=None, fixed_C=
 
 
 # ------------------------------------------------------------------ out-of-fold predictors
+# Nuisance variants (suffix -> extra covariate with one common slope, unpenalised): "" = type only (M0 / M2),
+# "s" = type + nuclear area (size alone), "d" = type + log total counts of x1 (Q3 depth control).
+NUIS = {"": None, "s": "area", "d": "depth"}
+
+
 def _onehot(t, K, device):
     D = torch.zeros((len(t), K + 1), dtype=DT, device=device)
     D[:, 0] = 1
@@ -266,35 +281,40 @@ def _onehot(t, K, device):
     return D
 
 
+def nuisance_design(data, suffix, device):
+    D = _onehot(data["type"], len(data["type_names"]), device)
+    cov = NUIS[suffix]
+    if cov is None:
+        return D
+    a = _t(data[cov], device)
+    return torch.cat([D, ((a - a.mean()) / a.std())[:, None]], 1)
+
+
+def nuis_available(data):
+    return [s for s, c in NUIS.items() if c is None or c in data]
+
+
 def oof_type_models(data, device):
-    """M0 and M0s (embedding-independent) OOF predictions."""
+    """M0, M0s, M0d OOF predictions (embedding-independent)."""
     Y = _t(data["Y"], device)
-    K = len(data["type_names"])
-    D = _onehot(data["type"], K, device)
-    out = {"M0": torch.zeros_like(Y)}
-    if "area" in data:
-        a = _t(data["area"], device)
-        Ds = torch.cat([D, ((a - a.mean()) / a.std())[:, None]], 1)
-        out["M0s"] = torch.zeros_like(Y)
     fold = torch.as_tensor(data["fold"], device=device)
-    for f in np.unique(data["fold"]):
-        tr, te = fold != f, fold == f
-        out["M0"][te] = D[te] @ nuisance_fit(D, Y, tr)
-        if "area" in data:
-            out["M0s"][te] = Ds[te] @ nuisance_fit(Ds, Y, tr)
-    return {k: v.cpu().numpy().astype(np.float32) for k, v in out.items()}, {}
+    out = {}
+    for sfx in nuis_available(data):
+        D = nuisance_design(data, sfx, device)
+        P = torch.zeros_like(Y)
+        for f in np.unique(data["fold"]):
+            tr, te = fold != f, fold == f
+            P[te] = D[te] @ nuisance_fit(D, Y, tr)
+        out["M0" + sfx] = P.cpu().numpy().astype(np.float32)
+    return out
 
 
-def oof_embedding_models(data, Z, device, which=("M1", "M2", "M2s")):
-    """OOF predictions for M1 / M2 / M2s from one embedding (numpy [N, d]); returns (preds, chosen alphas)."""
+def oof_embedding_models(data, Z, device, which=("M1", "M2", "M2s", "M2d")):
+    """OOF predictions for M1 and the M2 variants from one embedding (numpy [N, d]); returns (preds, alphas)."""
     Y = _t(data["Y"], device)
     Zt = _t(Z, device)
-    K = len(data["type_names"])
-    D = _onehot(data["type"], K, device)
-    nuis = {"M2": D}
-    if "M2s" in which and "area" in data:
-        a = _t(data["area"], device)
-        nuis["M2s"] = torch.cat([D, ((a - a.mean()) / a.std())[:, None]], 1)
+    avail = nuis_available(data)
+    nuis = {"M2" + s: nuisance_design(data, s, device) for s in avail if "M2" + s in which}
     fold_np = data["fold"]
     fold = torch.as_tensor(fold_np, device=device)
     folds = list(np.unique(fold_np))
@@ -309,8 +329,6 @@ def oof_embedding_models(data, Z, device, which=("M1", "M2", "M2s")):
             preds["M1"][te] = P[te] @ beta + b0
             alphas["M1"][int(f)] = al
         for m, Dm in nuis.items():
-            if m not in preds:
-                continue
             By = nuisance_fit(Dm, Y, tr)
             Bz = nuisance_fit(Dm, P, tr)
             Yr, Pr = Y - Dm @ By, P - Dm @ Bz
@@ -319,6 +337,37 @@ def oof_embedding_models(data, Z, device, which=("M1", "M2", "M2s")):
             alphas[m][int(f)] = al
         del P
     return {k: v.cpu().numpy().astype(np.float32) for k, v in preds.items()}, alphas
+
+
+def oof_head_models(data, device):
+    """Model B's head (Q2): per-gene linear calibration fitted on the training folds.
+    M1__head: Y ~ a_g + b_g h_g.  M2{,s,d}__head: nuisance (OLS, training folds) + b_g * (h_g residualised on the
+    nuisance), the single-feature analogue of M2. Genes without a head prediction (tests only) get NaN."""
+    Y = _t(data["Y"], device)
+    Hraw = data["head"]
+    have = np.isfinite(Hraw).all(0)
+    H = _t(np.nan_to_num(Hraw), device)
+    fold = torch.as_tensor(data["fold"], device=device)
+    out = {"M1": torch.zeros_like(Y)}
+    designs = {"M2" + s: nuisance_design(data, s, device) for s in nuis_available(data)}
+    out.update({m: torch.zeros_like(Y) for m in designs})
+    for f in np.unique(data["fold"]):
+        tr, te = fold != f, fold == f
+        h, y = H[tr], Y[tr]
+        hc, yc = h - h.mean(0), y - y.mean(0)
+        b = (hc * yc).sum(0) / torch.clamp((hc * hc).sum(0), min=1e-12)
+        out["M1"][te] = y.mean(0) + b * (H[te] - h.mean(0))
+        for m, D in designs.items():
+            By, Bh = nuisance_fit(D, Y, tr), nuisance_fit(D, H, tr)
+            Yr, Hr = Y - D @ By, H - D @ Bh
+            b = (Hr[tr] * Yr[tr]).sum(0) / torch.clamp((Hr[tr] ** 2).sum(0), min=1e-12)
+            out[m][te] = (D @ By)[te] + b * Hr[te]
+    res = {}
+    for k, v in out.items():
+        v = v.cpu().numpy().astype(np.float32)
+        v[:, ~have] = np.nan
+        res[k] = v
+    return res
 
 
 def oof_m3(data, Z, seed, fixed_C=None):
@@ -334,6 +383,8 @@ def oof_m3(data, Z, seed, fixed_C=None):
         mt = np.where(cnt[:, None] > 0, mt / np.maximum(cnt, 1)[:, None], gm[None])
         pred[te] = (P[te] @ mt).astype(np.float32)
     return pred, chosen
+
+
 
 
 # ------------------------------------------------------------------ sufficient statistics per block
@@ -413,6 +464,7 @@ def _bh(p):
 
 
 def _cached(path, fn):
+    """Load path if present, else compute fn() (a dict of arrays), write atomically and return it."""
     if os.path.exists(path):
         d = np.load(path, allow_pickle=True)
         return {k: d[k] for k in d.files}
@@ -423,190 +475,339 @@ def _cached(path, fn):
     return res
 
 
-def run_p2(data, out_dir, seed=0, n_boot=1000, n_null=20, do_m3=True, m3_fixed_C=None, device=None,
-           min_type_cells=0, min_ceiling=None, extra_predictors=None):
-    """Computes and caches everything for one section and label set; writes per_gene.csv, per_type_gene.csv,
-    summary.csv and pairs.csv under out_dir. extra_predictors: {name: OOF-free prediction [N, G]} (tests: oracle)."""
+def tag_of(spec):
+    return spec.replace(":", "_")
+
+
+def rows_digest(data):
+    import hashlib
+    return hashlib.sha256(np.ascontiguousarray(data["row"]).tobytes()
+                          + np.ascontiguousarray(data["type"]).tobytes()).hexdigest()[:16]
+
+
+def save_meta(data, out_dir, extra=None):
+    meta = dict(section=data["section"], genes=data["genes"], top=data["top"], type_names=data["type_names"],
+                type_n=np.bincount(data["type"], minlength=len(data["type_names"])), bf=block_fold(data),
+                within_var=data["within_var"], detect_frac=data["detect_frac"], n=len(data["Y"]),
+                specs=np.array(list(data["X"])), digest=rows_digest(data), has_head="head" in data)
+    meta.update(extra or {})
+    tmp = os.path.join(out_dir, "meta.tmp.npz")
+    np.savez(tmp, **meta)
+    os.replace(tmp, os.path.join(out_dir, "meta.npz"))
+
+
+def compute_main(data, out_dir, seed=0, do_m3=True, m3_fixed_C=None, device=None, extra_predictors=None):
+    """Everything except the null: ceiling, M0*, the head rows, and M1/M2*/M3 for every embedding. Each predictor's
+    block statistics are cached in out_dir/stats/<name>.npz, so a preempted job resumes at the next predictor."""
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-    os.makedirs(os.path.join(out_dir, "stats"), exist_ok=True)
-    os.makedirs(os.path.join(out_dir, "null"), exist_ok=True)
-    bf = block_fold(data)
-    nb = len(bf)
-    K, G = len(data["type_names"]), data["Y"].shape[1]
-    W = bootstrap_weights(nb, n_boot, seed)
-    W1 = np.ones((1, nb))
+    sd = os.path.join(out_dir, "stats")
+    os.makedirs(sd, exist_ok=True)
     Y = data["Y"]
 
-    # noise ceiling: within (type, fold) correlation of Ya and Yb
-    def _ceil():
-        _, wt = block_stats(data["Ya"], data["Yb"], data, device)
-        return {"wt": wt}
-    cst = _cached(os.path.join(out_dir, "stats", "ceiling.npz"), _ceil)["wt"]
+    def have(name):
+        return os.path.exists(os.path.join(sd, f"{name}.npz"))
 
-    preds_stats = {}
+    cached = sorted(f for f in os.listdir(sd) if f.endswith(".npz") and ".tmp" not in f)
+    log(f"resume: {len(cached)} cached predictor files {cached}" if cached else "fresh start")
 
-    def _stats_for(name, make):
+    def put(name, pred):
         def fn():
-            p = make()
-            ov, wt = block_stats(Y, p, data, device)
+            ov, wt = block_stats(Y, pred() if callable(pred) else pred, data, device)
             return {"ov": ov, "wt": wt}
-        preds_stats[name] = _cached(os.path.join(out_dir, "stats", f"{name}.npz"), fn)
+        _cached(os.path.join(sd, f"{name}.npz"), fn)
 
     t0 = time.time()
-    type_preds = None
-    for m in ("M0", "M0s"):
-        if m == "M0s" and "area" not in data:
-            continue
-        if not os.path.exists(os.path.join(out_dir, "stats", f"{m}.npz")) and type_preds is None:
-            type_preds, _ = oof_type_models(data, device)
-        _stats_for(m, lambda m=m: type_preds[m])
-    log(f"type models {time.time() - t0:.0f}s")
+    if not have("ceiling"):
+        _, wt = block_stats(data["Ya"], data["Yb"], data, device)
+        _cached(os.path.join(sd, "ceiling.npz"), lambda: {"wt": wt})
+    names0 = ["M0" + s for s in nuis_available(data)]
+    if not all(have(n) for n in names0):
+        tp = oof_type_models(data, device)
+        for n in names0:
+            put(n, tp[n])
     if "head" in data:
-        _stats_for("head", lambda: data["head"])
+        put("head", data["head"])  # uncalibrated log1p(rho * 1e4): its r is reported; its R^2 is not meaningful
+        hn = ["M1__head"] + [f"M2{s}__head" for s in nuis_available(data)]
+        if not all(have(n) for n in hn):
+            hp = oof_head_models(data, device)
+            for m, v in hp.items():
+                put(f"{m}__head", v)
     for name, p in (extra_predictors or {}).items():
-        _stats_for(name, lambda p=p: p)
-
-    alpha_log = {}
+        put(name, p)
+    log(f"ceiling, type and head rows {time.time() - t0:.0f}s")
     for spec, Z in data["X"].items():
-        tag = spec.replace(":", "_")
+        tag = tag_of(spec)
         t0 = time.time()
-        lin = [m for m in ("M1", "M2", "M2s") if m != "M2s" or "area" in data]
-        need = [m for m in lin if not os.path.exists(os.path.join(out_dir, "stats", f"{m}__{tag}.npz"))]
+        lin = ["M1"] + ["M2" + s for s in nuis_available(data)]
+        need = [m for m in lin if not have(f"{m}__{tag}")]
         if need:
             preds, al = oof_embedding_models(data, Z, device, which=tuple(need))
-            alpha_log[spec] = al
             for m in need:
-                _stats_for(f"{m}__{tag}", lambda m=m: preds[m])
+                put(f"{m}__{tag}", preds[m])
+            pd.Series({k: str(v) for k, v in al.items()}).to_csv(os.path.join(sd, f"alphas__{tag}.csv"))
             del preds
-        for m in lin:  # load the ones cached by an earlier (preempted) run
-            _stats_for(f"{m}__{tag}", lambda: None)
         t_lin = time.time() - t0
         t0 = time.time()
-        if do_m3:
-            _stats_for(f"M3__{tag}", lambda: oof_m3(data, Z, seed, m3_fixed_C)[0])
-        t_m3 = time.time() - t0
-        # null: within-type permutation of the embedding
+        if do_m3 and not have(f"M3__{tag}"):
+            pred, chosen = oof_m3(data, Z, seed, m3_fixed_C)
+            put(f"M3__{tag}", pred)
+            pd.Series(chosen).to_csv(os.path.join(sd, f"m3_C__{tag}.csv"))
+        log(f"{data['section']} {spec}: linear {t_lin:.0f}s, M3 {time.time() - t0:.0f}s")
+
+
+def null_perm(data, spec, r, seed=0):
+    rng = np.random.default_rng(stable_seed(seed, "p2null", data["section"], spec, r))
+    perm = np.arange(len(data["type"]))
+    for k in range(len(data["type_names"])):
+        ix = np.flatnonzero(data["type"] == k)
+        perm[ix] = ix[rng.permutation(len(ix))]
+    return perm
+
+
+def null_batches(data, spec, out_dir, n_null, batch=10, seed=0, device=None):
+    """Within-type shuffles of one embedding (Q1), saved in batches of `batch` repeats under out_dir/null/; a finished
+    batch is skipped, so a preempted job resumes at the next batch. Each repeat's permutation depends only on
+    (seed, section, spec, repeat), not on the batching."""
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    nd = os.path.join(out_dir, "null")
+    os.makedirs(nd, exist_ok=True)
+    tag = tag_of(spec)
+    bf = block_fold(data)
+    W1 = np.ones((1, len(bf)))
+    Z = data["X"][spec]
+    done = [s for s in range(0, n_null, batch) if os.path.exists(os.path.join(nd, f"{tag}_b{s:04d}.npz"))]
+    log(f"null {spec}: {len(done)} of {len(range(0, n_null, batch))} batches cached")
+    for start in range(0, n_null, batch):
+        reps = list(range(start, min(start + batch, n_null)))
+        path = os.path.join(nd, f"{tag}_b{start:04d}.npz")
+        if os.path.exists(path):
+            continue
         t0 = time.time()
-        for r in range(n_null):
-            def fn(r=r):
-                rng = np.random.default_rng(stable_seed(seed, "p2null", data["section"], spec, r))
-                perm = np.arange(len(Z))
-                for k in range(K):
-                    ix = np.flatnonzero(data["type"] == k)
-                    perm[ix] = ix[rng.permutation(len(ix))]
-                p, _ = oof_embedding_models(data, Z[perm], device, which=("M1", "M2"))
-                ov1, wt1 = block_stats(Y, p["M1"], data, device)
-                ov2, _ = block_stats(Y, p["M2"], data, device)
-                return {"r2_M1": r2_from(ov1, W1)[0], "r2_M2": r2_from(ov2, W1)[0],
-                        "rw_M1": centred_r(wt1, W1, bf)[0]}
-            _cached(os.path.join(out_dir, "null", f"{tag}_rep{r:02d}.npz"), fn)
-        log(f"{data['section']} {spec}: linear {t_lin:.0f}s, M3 {t_m3:.0f}s, null x{n_null} {time.time() - t0:.0f}s")
+        r2_1, r2_2, rw = [], [], []
+        for r in reps:
+            p, _ = oof_embedding_models(data, Z[null_perm(data, spec, r, seed)], device, which=("M1", "M2"))
+            ov1, wt1 = block_stats(data["Y"], p["M1"], data, device)
+            ov2, _ = block_stats(data["Y"], p["M2"], data, device)
+            r2_1.append(r2_from(ov1, W1)[0]), r2_2.append(r2_from(ov2, W1)[0]), rw.append(centred_r(wt1, W1, bf)[0])
+        _cached(path, lambda: {"reps": np.array(reps), "r2_M1": np.stack(r2_1), "r2_M2": np.stack(r2_2),
+                               "rw_M1": np.stack(rw)})
+        log(f"null {spec} reps {reps[0]}-{reps[-1]}: {time.time() - t0:.0f}s")
 
-    # ---------------------------------------------------------- scoring
-    ceil_r_half = centred_r(cst, np.vstack([W1, W]), bf)  # [1+B, K, G]
-    ceil, r_full = ceiling_from(ceil_r_half)
-    type_n = np.bincount(data["type"], minlength=K)
-    mask_tg = np.ones((K, G), bool)
-    mask_tg &= (type_n >= min_type_cells)[:, None]
-    if min_ceiling is not None:
-        mask_tg &= np.nan_to_num(ceil[0], nan=-1) >= min_ceiling
-    top = data["top"]
-    Wall = np.vstack([W1, W])
-    r2 = {k: r2_from(v["ov"], Wall) for k, v in preds_stats.items()}
-    rov = {k: overall_r_from(v["ov"], Wall, bf) for k, v in preds_stats.items()}
-    rw = {k: centred_r(v["wt"], Wall, bf) for k, v in preds_stats.items()}
 
-    def med_genes(a, genes):
+def load_null(out_dir, spec, n_null):
+    nd = os.path.join(out_dir, "null")
+    tag = tag_of(spec)
+    parts = sorted(f for f in os.listdir(nd) if f.startswith(tag + "_b") and f.endswith(".npz") and ".tmp" not in f) \
+        if os.path.isdir(nd) else []
+    if not parts:
+        return None
+    zs = [np.load(os.path.join(nd, f)) for f in parts]
+    reps = np.concatenate([z["reps"] for z in zs])
+    if sorted(reps.tolist()) != list(range(n_null)):
+        raise ValueError(f"null {spec}: have repeats {len(reps)}, expected 0..{n_null - 1}")
+    return {k: np.concatenate([z[k] for z in zs]) for k in ("r2_M1", "r2_M2", "rw_M1")}
+
+
+INCLUSIONS = {"primary": 0.1, "no_ceiling": None, "ceiling0.2": 0.2}  # Q4; min cells per type MIN_TYPE_CELLS always
+MIN_TYPE_CELLS = 50
+
+
+def combine(out_dir, n_null, pairs, rule_pair, n_boot=1000, seed=0, extra_names=()):
+    """Scores the cached statistics: bootstrap CIs, inclusion-filtered within-type summaries (+ sensitivity), the null
+    p-values with BH, paired differences, and the per-section P2 rule verdict. Writes summary.csv, pairs.csv,
+    per_gene.csv, per_type_gene.csv, dropped.csv, verdict.csv."""
+    meta = dict(np.load(os.path.join(out_dir, "meta.npz"), allow_pickle=True))
+    sec = str(meta["section"])
+    bf, top, G = meta["bf"], meta["top"], len(meta["genes"])
+    K = len(meta["type_names"])
+    type_n = meta["type_n"]
+    specs = [str(s) for s in meta["specs"]]
+    nb = len(bf)
+    W = bootstrap_weights(nb, n_boot, seed)
+    Wall = np.vstack([np.ones((1, nb)), W])
+    sd = os.path.join(out_dir, "stats")
+    cst = np.load(os.path.join(sd, "ceiling.npz"))["wt"]
+    r_half = centred_r(cst, Wall, bf)
+    ceil, r_full = ceiling_from(r_half)  # [1+B, K, G]
+    names = sorted(f[:-4] for f in os.listdir(sd) if f.endswith(".npz") and f != "ceiling.npz" and ".tmp" not in f)
+    st = {n: np.load(os.path.join(sd, f"{n}.npz")) for n in names}
+    r2 = {n: r2_from(st[n]["ov"], Wall) for n in names}
+    rov = {n: overall_r_from(st[n]["ov"], Wall, bf) for n in names}
+
+    def is_within(n):
+        return n.startswith(("M1", "M2", "head")) or n in extra_names
+
+    rw = {n: centred_r(st[n]["wt"], Wall, bf) for n in names if is_within(n)}
+
+    # Q4 inclusion masks on the point-estimate ceiling (pairs with undefined ceiling always excluded)
+    big = (type_n >= MIN_TYPE_CELLS)[:, None] & np.ones((K, G), bool)
+    defined = np.isfinite(ceil[0])
+    masks, drows = {}, []
+    for inc, thr in INCLUSIONS.items():
+        m = big & defined
+        if thr is not None:
+            m = m & (np.nan_to_num(ceil[0], nan=-1) >= thr)
+        masks[inc] = m
+        for gs, genes in (("top50", top), ("detected", np.arange(G))):
+            tot = K * len(genes)
+            sm = ~big[:, genes]
+            und = big[:, genes] & ~defined[:, genes]
+            low = big[:, genes] & defined[:, genes] & ~m[:, genes]
+            drows.append(dict(section=sec, inclusion=inc, min_type_cells=MIN_TYPE_CELLS, min_ceiling=thr, genes=gs,
+                              pairs_total=tot, dropped_small_type=int(sm.sum()), dropped_undefined_ceiling=int(und.sum()),
+                              dropped_low_ceiling=int(low.sum()), kept=int(m[:, genes].sum())))
+    pd.DataFrame(drows).to_csv(os.path.join(out_dir, "dropped.csv"), index=False)
+
+    def med_g(a, genes):
         return np.nanmedian(a[:, genes], axis=1)
 
-    def med_tg(a, genes):
-        m = mask_tg[:, genes]
-        return np.array([np.nanmedian(x[:, genes][m]) if m.any() else np.nan for x in a])
+    def med_tg(a, genes, inc):
+        m = masks[inc][:, genes]
+        if not m.any():
+            return np.full(a.shape[0], np.nan)
+        return np.nanmedian(a[:, :, genes][:, m], axis=1)
 
-    summ = {}  # (predictor, metric, geneset) -> [1+B]
-    for k in preds_stats:
-        for gs, genes in (("top50", top), ("detected", np.arange(G))):
-            summ[(k, "R2", gs)] = med_genes(r2[k], genes)
-            summ[(k, "r_overall", gs)] = med_genes(rov[k], genes)
-            if k.startswith(("M1", "M2__", "head")) or k in (extra_predictors or {}):
-                summ[(k, "r_within", gs)] = med_tg(rw[k], genes)
-                summ[(k, "r_within_over_ceiling", gs)] = med_tg(rw[k] / ceil, genes)
-            if k.startswith("M2__"):
-                summ[(k, "dR2", gs)] = med_genes(r2[k] - r2["M0"], genes)
-            if k.startswith("M2s__"):
-                summ[(k, "dR2_size", gs)] = med_genes(r2[k] - r2["M0s"], genes)
-    for gs, genes in (("top50", top), ("detected", np.arange(G))):
-        summ[("ceiling", "ceiling", gs)] = med_tg(ceil, genes)
+    GS = (("top50", top), ("detected", np.arange(G)))
+    summ = {}  # (predictor, metric, genes, inclusion) -> [1+B]
+    for n in names:
+        for gs, genes in GS:
+            summ[(n, "R2", gs, "all")] = med_g(r2[n], genes)
+            summ[(n, "r_overall", gs, "all")] = med_g(rov[n], genes)
+            for sfx, lab in (("", "dR2"), ("s", "dR2_size"), ("d", "dR2_depth")):
+                if n.startswith(f"M2{sfx}__") and f"M0{sfx}" in r2:
+                    summ[(n, lab, gs, "all")] = med_g(r2[n] - r2[f"M0{sfx}"], genes)
+            if n in rw:
+                for inc in INCLUSIONS:
+                    summ[(n, "r_within", gs, inc)] = med_tg(rw[n], genes, inc)
+                    summ[(n, "r_within_over_ceiling", gs, inc)] = med_tg(rw[n] / ceil, genes, inc)
+    for gs, genes in GS:
+        for inc in INCLUSIONS:
+            summ[("ceiling", "ceiling", gs, inc)] = med_tg(ceil, genes, inc)
+
+    def ci(v):
+        v = v[1:]
+        if not np.isfinite(v).any():
+            return np.nan, np.nan
+        return tuple(np.nanpercentile(v, [2.5, 97.5]))
+
     rows = []
-    for (k, metric, gs), v in summ.items():
-        lo, hi = np.nanpercentile(v[1:], [2.5, 97.5]) if np.isfinite(v[1:]).any() else (np.nan, np.nan)
-        rows.append(dict(section=data["section"], predictor=k, metric=metric, genes=gs, value=float(v[0]),
-                         ci_lo=float(lo), ci_hi=float(hi), n=len(Y), K=K, G=G))
-    summary = pd.DataFrame(rows)
-    summary.to_csv(os.path.join(out_dir, "summary.csv"), index=False)
+    for (n, metric, gs, inc), v in summ.items():
+        lo, hi = ci(v)
+        rows.append(dict(section=sec, predictor=n, metric=metric, genes=gs, inclusion=inc, value=float(v[0]),
+                         ci_lo=float(lo), ci_hi=float(hi), n=int(meta["n"]), K=K, G=G))
+    pd.DataFrame(rows).to_csv(os.path.join(out_dir, "summary.csv"), index=False)
 
-    # paired differences between embeddings (every ordered pair given by the caller via data["pairs"])
+    # paired differences (b - a) for every model shared by both specs
     prow = []
-    for a, b in data.get("pairs", []):
-        ta, tb = a.replace(":", "_"), b.replace(":", "_")
-        for (k, metric, gs), v in summ.items():
-            if "__" not in k or not k.endswith("__" + tb):
+    for a, b in pairs:
+        ta, tb = tag_of(a), tag_of(b)
+        for (n, metric, gs, inc), v in summ.items():
+            if not n.endswith("__" + tb):
                 continue
-            ka = k[: -len(tb)] + ta
-            if (ka, metric, gs) not in summ:
+            na = n[: -len(tb)] + ta
+            if (na, metric, gs, inc) not in summ:
                 continue
-            d = v - summ[(ka, metric, gs)]
-            lo, hi = np.nanpercentile(d[1:], [2.5, 97.5])
-            prow.append(dict(section=data["section"], model=k.split("__")[0], metric=metric, genes=gs, a=a, b=b,
-                             diff=float(d[0]), ci_lo=float(lo), ci_hi=float(hi), excludes_zero=bool(lo > 0 or hi < 0)))
-        # within-vs-overall: (B - A within type) - (B - A overall), M1, r medians
-        for gs in ("top50", "detected"):
-            kA, kB = f"M1__{ta}", f"M1__{tb}"
-            if (kA, "r_within", gs) in summ and (kB, "r_within", gs) in summ:
-                d = ((summ[(kB, "r_within", gs)] - summ[(kA, "r_within", gs)])
-                     - (summ[(kB, "r_overall", gs)] - summ[(kA, "r_overall", gs)]))
-                lo, hi = np.nanpercentile(d[1:], [2.5, 97.5])
-                prow.append(dict(section=data["section"], model="M1", metric="diff_within_minus_overall", genes=gs, a=a,
-                                 b=b, diff=float(d[0]), ci_lo=float(lo), ci_hi=float(hi),
-                                 excludes_zero=bool(lo > 0 or hi < 0)))
+            d = v - summ[(na, metric, gs, inc)]
+            lo, hi = ci(d)
+            prow.append(dict(section=sec, model=n.split("__")[0], metric=metric, genes=gs, inclusion=inc, a=a, b=b,
+                             diff=float(d[0]), ci_lo=float(lo), ci_hi=float(hi),
+                             excludes_zero=bool(lo > 0 or hi < 0)))
+    # Q6: Delta_overall - Delta_within (M1, top-50 genes), per inclusion
+    A, B = (tag_of(s) for s in rule_pair)
+    q6 = {}
+    for inc in INCLUSIONS:
+        for gs, _ in GS:
+            dw = summ[(f"M1__{B}", "r_within", gs, inc)] - summ[(f"M1__{A}", "r_within", gs, inc)]
+            do = summ[(f"M1__{B}", "r_overall", gs, "all")] - summ[(f"M1__{A}", "r_overall", gs, "all")]
+            d = do - dw
+            lo, hi = ci(d)
+            q6[(gs, inc)] = (dw, do, d, lo, hi)
+            prow.append(dict(section=sec, model="M1", metric="Delta_overall_minus_Delta_within", genes=gs, inclusion=inc,
+                             a=rule_pair[0], b=rule_pair[1], diff=float(d[0]), ci_lo=float(lo), ci_hi=float(hi),
+                             excludes_zero=bool(lo > 0 or hi < 0)))
     pd.DataFrame(prow).to_csv(os.path.join(out_dir, "pairs.csv"), index=False)
 
-    # per gene (point estimates) with the null
-    from scipy.stats import norm
-    pg = pd.DataFrame({"gene": data["genes"], "detect_frac": data["detect_frac"], "within_var": data["within_var"],
+    # per gene, with the null (Q1: empirical p, BH over the detected genes)
+    pg = pd.DataFrame({"gene": meta["genes"], "detect_frac": meta["detect_frac"], "within_var": meta["within_var"],
                        "top50": np.isin(np.arange(G), top)})
-    for k in preds_stats:
-        pg[f"R2__{k}"] = r2[k][0]
-        pg[f"r_overall__{k}"] = rov[k][0]
-    for spec in data["X"]:
-        tag = spec.replace(":", "_")
-        obs = r2[f"M2__{tag}"][0] - r2["M0"][0]
-        pg[f"dR2__{tag}"] = obs
-        files = [os.path.join(out_dir, "null", f"{tag}_rep{r:02d}.npz") for r in range(n_null)]
-        if n_null and all(os.path.exists(f) for f in files):
-            nd = np.stack([np.load(f)["r2_M2"] - r2["M0"][0] for f in files])  # [n_null, G]
-            pg[f"null_dR2_mean__{tag}"] = nd.mean(0)
-            pg[f"null_dR2_sd__{tag}"] = nd.std(0, ddof=1)
-            pg[f"p_emp__{tag}"] = (1 + (nd >= obs[None]).sum(0)) / (1 + n_null)
-            z = (obs - nd.mean(0)) / np.maximum(nd.std(0, ddof=1), 1e-12)
-            pg[f"p_z__{tag}"] = norm.sf(z)
-            pg[f"q_emp__{tag}"] = _bh(pg[f"p_emp__{tag}"])
-            pg[f"q_z__{tag}"] = _bh(pg[f"p_z__{tag}"])
-            nw = np.stack([np.load(f)["rw_M1"] for f in files])  # [n_null, K, G]
-            pg[f"null_r_within_M1_median__{tag}"] = np.nanmedian(np.where(mask_tg[None], nw, np.nan), axis=1).mean(0)
+    for n in names:
+        pg[f"R2__{n}"] = r2[n][0]
+        pg[f"r_overall__{n}"] = rov[n][0]
+    null_status = {}
+    for spec in specs:
+        tag = tag_of(spec)
+        for sfx, lab in (("", "dR2"), ("s", "dR2_size"), ("d", "dR2_depth")):
+            if f"M2{sfx}__{tag}" in r2 and f"M0{sfx}" in r2:
+                pg[f"{lab}__{tag}"] = r2[f"M2{sfx}__{tag}"][0] - r2[f"M0{sfx}"][0]
+        nl = load_null(out_dir, spec, n_null) if n_null else None
+        null_status[spec] = 0 if nl is None else len(nl["r2_M2"])
+        if nl is not None:
+            obs = pg[f"dR2__{tag}"].to_numpy()
+            ndr = nl["r2_M2"] - r2["M0"][0][None]
+            pg[f"null_dR2_mean__{tag}"] = ndr.mean(0)
+            pg[f"null_dR2_q95__{tag}"] = np.quantile(ndr, 0.95, axis=0)
+            pg[f"p_emp__{tag}"] = (1 + (ndr >= obs[None]).sum(0)) / (1 + len(ndr))
+            pg[f"q_bh__{tag}"] = _bh(pg[f"p_emp__{tag}"])
+            pg[f"sig_fdr05__{tag}"] = pg[f"q_bh__{tag}"] < 0.05
+            m = masks["primary"]
+            nw = np.array([np.nanmedian(x[:, top][m[:, top]]) if m[:, top].any() else np.nan for x in nl["rw_M1"]])
+            obs_w = summ[(f"M1__{tag}", "r_within", "top50", "primary")][0]
+            rows.append(dict(section=sec, predictor=f"null__M1__{tag}", metric="r_within", genes="top50",
+                             inclusion="primary", value=float(np.mean(nw)), ci_lo=float(np.quantile(nw, 0.025)),
+                             ci_hi=float(np.quantile(nw, 0.975)), n=int(meta["n"]), K=K, G=G,
+                             note=f"null distribution over {len(nw)} shuffles (not a bootstrap CI); observed "
+                                  f"{obs_w:.4f}, p_emp {(1 + (nw >= obs_w).sum()) / (1 + len(nw)):.4f}"))
+    pd.DataFrame(rows).to_csv(os.path.join(out_dir, "summary.csv"), index=False)
     pg.to_csv(os.path.join(out_dir, "per_gene.csv"), index=False)
 
-    # per (type, gene)
     tg = []
     for k in range(K):
-        d = pd.DataFrame({"type": data["type_names"][k], "n_cells": type_n[k], "gene": data["genes"],
-                          "top50": np.isin(np.arange(G), top), "r_half": ceil_r_half[0, k], "r_full": r_full[0, k],
-                          "ceiling": ceil[0, k], "included": mask_tg[k]})
-        for p in rw:
-            if p.startswith(("M1", "M2__", "head")) or p in (extra_predictors or {}):
-                d[f"r_within__{p}"] = rw[p][0, k]
+        d = pd.DataFrame({"type": meta["type_names"][k], "n_cells": type_n[k], "gene": meta["genes"],
+                          "top50": np.isin(np.arange(G), top), "r_half": r_half[0, k], "r_full": r_full[0, k],
+                          "ceiling": ceil[0, k]})
+        for inc in INCLUSIONS:
+            d[f"included__{inc}"] = masks[inc][k]
+        for n in rw:
+            d[f"r_within__{n}"] = rw[n][0, k]
         tg.append(d)
     pd.concat(tg).to_csv(os.path.join(out_dir, "per_type_gene.csv"), index=False)
-    if alpha_log:
-        pd.Series({k: str(v) for k, v in alpha_log.items()}).to_csv(os.path.join(out_dir, "alphas.csv"))
-    return summary
+
+    # P2 rule per section (PLAN.md; Q6, Q7). Half 1: median within-type r / ceiling < 0.5 for both A and B (M1, top-50,
+    # primary inclusion), judged on the point estimate; the CI upper bound is reported alongside.
+    v = dict(section=sec, n_analysed=int(meta["n"]), K=K, G=G, null_repeats=str(null_status))
+    for k in ("n_unresolved_embedded", "n_unresolved_all"):
+        if k in meta:
+            v[k] = int(meta[k])
+    h1 = True
+    h1_ci = True
+    for lab, t in (("A", A), ("B", B)):
+        x = summ[(f"M1__{t}", "r_within_over_ceiling", "top50", "primary")]
+        lo, hi = ci(x)
+        v[f"half1_{lab}_median_r_over_ceiling"] = float(x[0])
+        v[f"half1_{lab}_ci_lo"], v[f"half1_{lab}_ci_hi"] = float(lo), float(hi)
+        h1 &= bool(x[0] < 0.5)
+        h1_ci &= bool(hi < 0.5)
+    dw, do, d, lo, hi = q6[("top50", "primary")]
+    v.update(half1_holds=h1, half1_holds_ci_upper_below_0_5=h1_ci, Delta_within=float(dw[0]),
+             Delta_overall=float(do[0]), Delta_overall_minus_within=float(d[0]), ci_lo=float(lo), ci_hi=float(hi),
+             half2_holds=bool(d[0] > 0 and lo > 0))
+    v["p2_rule_holds"] = bool(v["half1_holds"] and v["half2_holds"])
+    for inc in ("no_ceiling", "ceiling0.2"):
+        _, _, d2, lo2, hi2 = q6[("top50", inc)]
+        v[f"sens_{inc}_half2_holds"] = bool(d2[0] > 0 and lo2 > 0)
+        x = [summ[(f"M1__{t}", "r_within_over_ceiling", "top50", inc)][0] for t in (A, B)]
+        v[f"sens_{inc}_half1_holds"] = bool(max(x) < 0.5)
+    pd.DataFrame([v]).to_csv(os.path.join(out_dir, "verdict.csv"), index=False)
+    return v
+
+
+def run_p2(data, out_dir, seed=0, n_boot=1000, n_null=20, do_m3=True, m3_fixed_C=None, device=None,
+           extra_predictors=None, pairs=(), rule_pair=("full_mae:pooled", "full_expr:pooled")):
+    """All stages in one process (tests)."""
+    os.makedirs(out_dir, exist_ok=True)
+    save_meta(data, out_dir)
+    compute_main(data, out_dir, seed, do_m3, m3_fixed_C, device, extra_predictors)
+    for spec in data["X"]:
+        null_batches(data, spec, out_dir, n_null, seed=seed, device=device)
+    return combine(out_dir, n_null, list(pairs) or list(data.get("pairs", [])), rule_pair, n_boot, seed,
+                   extra_names=tuple(extra_predictors or ()))

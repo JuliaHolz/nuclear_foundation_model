@@ -37,3 +37,6 @@ results/fig2/umap/
 results/p2_tests/
 results/shortcuts/section_id/embed/
 results/shortcuts/section_id/val_rows/*.np[yz]
+results/p2/
+results/p2_smoke/
+results/p2_smoke_resume/
