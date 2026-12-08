@@ -972,3 +972,13 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 
 ### 2026-12-07 [Student] NuSPIRe not added
 - NuSPIRe is not embedded or evaluated; figures use the `_noNuSPIRe` versions. Resolves the open decision. Student asked for tonight: exclusion-by-cell-type check, P2 nucleus-only robustness, and the age side project (segmentation may start without further check-in once data arrive).
+
+### 2026-12-07 [AI] Required check done: exclusion by cell type (held-out sections)
+- `scripts/exclusion_by_type.py` → `results/exclusion_by_type/{by_lineage.csv, by_fine.csv, summary.md}`. Labels: P1 "all" lineage and fine names; filters in pipeline order (R > 10 µm, other extraction reasons, area < 8 µm², dapi_stretched < 0.15). Kept and R-removed counts equal the extraction funnel exactly in all 4 sections.
+- Overall removed: heart 9.4%, mouse 11.1%, tonsil 6.0%, breast 8.1%. Pre-set flag (n ≥ 50, removed ≥ 25% and ≥ 2× section rate): **no lineage flagged**; one fine type flagged: mouse Excitatory L5/6 (Fezf2/Bcl11b/Nts), n = 92, 26% removed, almost all by the dim filter.
+- Pattern to report (not flagged): in mouse the dim filter removes neurons more than glia (excitatory 15.5%, other 13.3%, inhibitory 12.3% vs astrocyte 4.4%, oligodendrocyte 1.3%), so neurons are under-represented by ~15% relative to glia. Elsewhere the area filter dominates (heart Mural 11.7%, tonsil Fibroblast 9.9%, Unresolved 15–19%). R > 10 µm removes ≤ 0.9% of any lineage.
+
+### 2026-12-07 [AI] P2 robustness: nucleus-only target submitted
+- Code (commit after c34b07e): `src/eval/p2.py` `nucleus_x2` + `load_p2_inputs(target="nucleus")`; `scripts/p2_run.py --target nucleus` → `results/p2_nucleus/`. Only the target changes: x2_nuc = nuclear part of x2, drawn exactly as Hypergeometric(N, C−N, x2) per cell × gene (N = h5 counts_nucleus, C = whole-cell counts), so it depends on the x1 labels only through the same thinning. Labels, rows, folds, embeddings, depth covariate (log x1 total, whole cell), head rows, gene rule (≥ 5% detection) and decision rule unchanged; genes and top-50 are re-selected on x2_nuc.
+- Heart test: default path reproduces the study digest and genes; nucleus target keeps the same 23,318 rows, N ≤ C everywhere, 17.6% of counts nuclear, median x2 total 37 → 6, 25 genes pass detection (73 whole-cell), 792 nuclei with zero nuclear x2.
+- Jobs: main 32179811/827/848/859, 16 nulls, combines 32179824/41/57/66, collect 32179868 (all mit_preemptable, requeue).
