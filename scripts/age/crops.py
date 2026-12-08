@@ -68,8 +68,9 @@ def main():
         m = lab[sl] == i + 1
         yy, xx = np.nonzero(m)
         cy[i], cx[i], area[i] = yy.mean() + sl[0].start, xx.mean() + sl[1].start, len(yy)
-        by, bx = np.nonzero(find_boundaries(m, mode="inner"))
-        R[i] = np.sqrt(((by + sl[0].start - cy[i]) ** 2 + (bx + sl[1].start - cx[i]) ** 2).max()) * px
+        # pad by 1 px so pixels on the bounding-box edge count as boundary (and boxes the mask fills are not empty)
+        by, bx = np.nonzero(find_boundaries(np.pad(m, 1), mode="inner"))
+        R[i] = np.sqrt(((by - 1 + sl[0].start - cy[i]) ** 2 + (bx - 1 + sl[1].start - cx[i]) ** 2).max()) * px
     # nucleus centroid -> micron space: mosaic px = A @ [um, 1]; binned px = mosaic px / 2
     um_x = (cx * 2 - A[0, 2]) / A[0, 0]
     um_y = (cy * 2 - A[1, 2]) / A[1, 1]
