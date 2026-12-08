@@ -41,3 +41,4 @@ results/p2/
 results/p2_smoke/
 results/p2_smoke_resume/
 .globus_env/
+.cellpose_env/

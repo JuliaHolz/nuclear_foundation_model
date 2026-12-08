@@ -23,13 +23,17 @@ DEST_ROOT="${DEST_ROOT:-/orcd/data/edsun/001/jholz/claude_allowed/genai_project/
 BATCH="$DEST_ROOT/globus_batch.txt"
 : > "$BATCH"
 for EXP in "$@"; do
-  echo "/$EXP/experiment.json $DEST_ROOT/$EXP/experiment.json" >> "$BATCH"
-  for R in $(globus ls "$SRC:/$EXP/" | grep -E '^region_[0-9]+/?$' | tr -d '/'); do
+  TOP=$(globus ls "$SRC:/$EXP/")
+  # optional files (experiment.json, summary.png) are absent in some folders; Globus retries a missing file forever
+  echo "$TOP" | grep -qx experiment.json && echo "/$EXP/experiment.json $DEST_ROOT/$EXP/experiment.json" >> "$BATCH"
+  for R in $(echo "$TOP" | grep -E '^region_[0-9]+/?$' | tr -d '/'); do
+    RL=$(globus ls "$SRC:/$EXP/$R/")
     for f in "images/mosaic_DAPI_z${Z}.tif" images/manifest.json images/micron_to_mosaic_pixel_transform.csv \
              Cellpose_DAPI_polyT/cellpose_micron_space.parquet Cellpose_DAPI_polyT/cellpose_cell_metadata.csv \
-             Cellpose_DAPI_polyT/cellpose_cell_by_gene.csv summary.png; do
+             Cellpose_DAPI_polyT/cellpose_cell_by_gene.csv; do
       echo "/$EXP/$R/$f $DEST_ROOT/$EXP/$R/$f" >> "$BATCH"
     done
+    echo "$RL" | grep -qx summary.png && echo "/$EXP/$R/summary.png $DEST_ROOT/$EXP/$R/summary.png" >> "$BATCH"
   done
 done
 echo "wrote $(wc -l < "$BATCH") transfers to $BATCH"
