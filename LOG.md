@@ -980,3 +980,4 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 ### 2026-12-08 [Student] Age analysis pre-registered
 - `notes/age_prereg.md` (drafted by [AI] before any age result; approved by the student). H2 direction (A vs B) to be set by the student on Dec 8 before any age metric is computed. Pipeline steps up to embeddings/features may run; no age classifier or metric runs until H2 is filled in.
 - Globus: the email reporting task 44878a8d… as FAILED is the cancelled first attempt; the retry 2851a5ec… is the live transfer (0 faults).
+- [AI] 2026-12-08 ~00:45. Full-region segmentation test (A1 region_0, job 32182872 after a uint16→uint32 label-id fix): 59,595 nuclei, 221 blocks, 6.9 min on an L40S. Block-seam QC (`results/age/proto/seam_check.png`, densest block corner): nuclei crossing block edges intact, 0 fragmented labels. Waiter 32182873 is now released to submit the 6-slide chain when Globus task 2851a5ec… succeeds.
