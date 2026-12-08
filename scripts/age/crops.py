@@ -87,7 +87,7 @@ def main():
     # authors' annotation
     obs = []
     for f in H5AD:
-        if os.path.exists(f):
+        if os.path.exists(f + ".md5ok"):  # written only after the md5 matched the Zenodo record
             o = ad.read_h5ad(f, backed="r").obs[["mouse_id", "age", "cohort", "slide_id", "celltype", "region",
                                                    "subregion"]].copy()
             o["ent"] = o.index.str.rsplit("-", n=1).str[0].astype(np.int64)
