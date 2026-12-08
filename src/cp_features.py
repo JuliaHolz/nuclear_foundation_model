@@ -38,6 +38,11 @@ from cellprofiler.modules import (measuregranularity, measureobjectintensity, me
                                   measureobjectsizeshape, measuretexture)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Directory overrides (default: the study layout). The age side project sets NFM_H5_DIR=data/age/h5,
+# NFM_EMBED_DIR=results/age/embed, NFM_FEAT_DIR=results/age/features.
+H5_DIR = os.environ.get("NFM_H5_DIR", os.path.join(ROOT, "data/h5"))
+EMBED_DIR = os.environ.get("NFM_EMBED_DIR", os.path.join(ROOT, "results/embed"))
+FEAT_DIR = os.environ.get("NFM_FEAT_DIR", os.path.join(ROOT, "results/features"))
 IMG, OBJ = "DNA", "Nuclei"
 G, PAD, H = 32, 16, 112
 
@@ -135,17 +140,17 @@ def main():
     ap.add_argument("--limit", type=int)
     ap.add_argument("--out")
     a = ap.parse_args()
-    out_dir = os.path.join(ROOT, "results/features", a.section, "cellprofiler_chunks")
+    out_dir = os.path.join(FEAT_DIR, a.section, "cellprofiler_chunks")
     os.makedirs(out_dir, exist_ok=True)
     path = a.out or os.path.join(out_dir, f"{a.chunk:03d}.npz")
     if os.path.exists(path):
         print(f"skip {path}")
         return
-    rows = np.load(os.path.join(ROOT, "results/embed", a.section, "full_mae.npz"))["row"]
+    rows = np.load(os.path.join(EMBED_DIR, a.section, "full_mae.npz"))["row"]
     r = np.array_split(rows, a.n_chunks)[a.chunk]
     if a.limit:
         r = r[:a.limit]
-    with h5py.File(os.path.join(ROOT, "data/h5", f"{a.section}.h5"), "r") as f:
+    with h5py.File(os.path.join(H5_DIR, f"{a.section}.h5"), "r") as f:
         imgs = read_rows(f["images/dapi"], r)
         masks = read_rows(f["masks/nucleus"], r)
     mods = build_modules()

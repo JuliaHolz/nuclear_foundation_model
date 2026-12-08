@@ -37,6 +37,11 @@ from skimage.feature import graycomatrix, graycoprops
 from skimage.measure import regionprops
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Directory overrides (default: the study layout). The age side project sets NFM_H5_DIR=data/age/h5,
+# NFM_EMBED_DIR=results/age/embed, NFM_FEAT_DIR=results/age/features.
+H5_DIR = os.environ.get("NFM_H5_DIR", os.path.join(ROOT, "data/h5"))
+EMBED_DIR = os.environ.get("NFM_EMBED_DIR", os.path.join(ROOT, "results/embed"))
+FEAT_DIR = os.environ.get("NFM_FEAT_DIR", os.path.join(ROOT, "results/features"))
 PX = 20.0 / 112
 DISTS = (1, 2, 4)
 ANGLES = (0, np.pi / 4, np.pi / 2, 3 * np.pi / 4)
@@ -72,7 +77,7 @@ def nucleus_feats(img, mask):
 
 
 def section_rows(section):
-    d = np.load(os.path.join(ROOT, "results/embed", section, "full_mae.npz"))
+    d = np.load(os.path.join(EMBED_DIR, section, "full_mae.npz"))
     return d["row"], d["cell_id"]
 
 
@@ -89,7 +94,7 @@ def read_rows(ds, rows, block=4096):
 
 
 def run_chunk(section, chunk, n_chunks):
-    out_dir = os.path.join(ROOT, "results/features", section, "handcrafted_chunks")
+    out_dir = os.path.join(FEAT_DIR, section, "handcrafted_chunks")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, f"{chunk:03d}.parquet")
     if os.path.exists(path):
@@ -99,7 +104,7 @@ def run_chunk(section, chunk, n_chunks):
     assert np.all(np.diff(rows) > 0)
     sel = np.array_split(np.arange(len(rows)), n_chunks)[chunk]
     r = rows[sel]
-    with h5py.File(os.path.join(ROOT, "data/h5", f"{section}.h5"), "r") as f:
+    with h5py.File(os.path.join(H5_DIR, f"{section}.h5"), "r") as f:
         imgs = read_rows(f["images/dapi"], r)
         masks = read_rows(f["masks/nucleus"], r)
         area_nat = f["meta/mask_area_um2"][:][r]
@@ -115,7 +120,7 @@ def run_chunk(section, chunk, n_chunks):
 
 
 def merge(section, n_chunks, kind="handcrafted"):
-    d = os.path.join(ROOT, "results/features", section)
+    d = os.path.join(FEAT_DIR, section)
     ext = "npz" if kind == "cellprofiler" else "parquet"  # cellprofiler chunks come from src/cp_features.py (no pandas there)
     parts = [os.path.join(d, f"{kind}_chunks", f"{c:03d}.{ext}") for c in range(n_chunks)]
     missing = [p for p in parts if not os.path.exists(p)]
