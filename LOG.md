@@ -5,40 +5,28 @@ Decisions, surprises, and who wrote what (feeds the AI-use statement).
 
 ## CURRENT STATUS / HANDOFF
 
-**2026-12-05 (updated by [AI] after the resume).**
+**2026-12-08 ~01:00, updated by [AI].** Results freeze is Dec 8 (end of day); the student writes Dec 9–11. Older status blocks are in the dated entries below.
 
-**Done**
-- **Training:** `results/runs/full_mae` (449k steps) and `results/runs/full_expr` (361.5k steps).
-- **Held-out embeddings:** `results/embed/`, 4 sections × {MAE, expr, random}, pooled + CLS.
-- **Leakage:** substantial, so **the P2 labels are broad named lineages clustered on thinned half x1, and P2 is evaluated on x2** (student decision, 955ee76). The A/B gene-split labels are superseded.
-- **Labels:** P1 all-gene ("all") and P2 thin1 names for all 4 sections. Review pages are in `results/labels/<sec>/review.pdf`, with `results/labels/review_summary.csv` and agreement tables in `results/labels/agreement/`. Thinning reproduces the leakage run in all 4 sections.
-- **Features:** handcrafted features (`results/features/<sec>/handcrafted.parquet`) for all 4 sections. CellProfiler features (202 each) for heart, mouse 57 and breast. Tonsil's last chunk is running (array 31703458); merge, validation and summary update follow.
-- **Folds/P1:**
-  - Folds are in `results/folds/`.
-  - `src/eval/p1.py` passed tests on non-study labels: random labels at chance, area tertiles recovered, no spatial inflation. Outputs are in `results/p1_tests/`.
-  - kNN OOM on tonsil fixed via chunk budgeting.
-  - Study runtime about 3–5 h per large section.
-- **CIs:** the block-bootstrap CIs under-cover (88–89% on null labels). The student decided on 2026-12-05 to keep them uncorrected and report the under-coverage.
+**Verdicts (all 4 held-out sections; Table 2 = `results/tables/table2_*`):**
+- **P1 supported.** Reading 1 (kNN accuracy and balanced accuracy, judged pooled; student 2026-12-07). Pooled B − A: coarse +0.056 / +0.069, fine +0.051 / +0.046, all CIs exclude 0.
+- **P2 not supported.** Half 1 holds everywhere (median r ÷ ceiling 0.21–0.29); half 2 holds in mouse brain and breast, fails in heart and tonsil.
+- **P3 supported in 4/4.** A − B: integrated intensity 0.064–0.095, GLCM contrast 0.024–0.052.
+- **Section-ID (Fig 4d) done.** B − A balanced accuracy +0.043 on average (CI excludes 0 in 12/14 panels); both trained models exceed random-init in 14/14.
 
-**Also done 2026-12-05 (nothing is running now)**
-- **Features:** handcrafted (26) and CellProfiler (202) features for all 4 sections, row-aligned with the embeddings; see `results/features/summary.csv` (a697eeb). Tonsil chunk 51 hung twice on node2435 and was rerun elsewhere.
-- **P2:** `src/eval/p2.py` tested on random and planted labels (c04d4cf, e5c9b14). Expression-head predictions are in `results/predict/`. M1, head and overall r are label-independent; their test values are the study values and have been seen (logged).
-- **Fig 2:** UMAP coordinates in `results/fig2/umap/`; drafts in `results/figures/fig2*_TEST*` (fec8b35).
+**Figures/tables:** Fig 2 final (panel a = layout 1, student), Fig 3 final, Fig 4 final (a–d), Tables 1–2 final. NuSPIRe not added (student, 2026-12-07): use the `_noNuSPIRe` figure versions. **Fig 1: the student finishes it on Dec 8** (draft fixes, curated crop grid for panel a, schematic for panel c).
 
-**Blocking (student):**
-- ⛔ **The annotation review:** `results/labels/<sec>/review.pdf`, covering P1 "all" fine/coarse names and P2 thin1 broad names. No study metric runs on real labels until it is done.
-- Approval of the label deviations: scale false; coarse labels from named fine clusters.
-- Unresolved cells (suggestion: exclude and report counts).
-- P2 design questions (LOG entry e5c9b14): null repeats (20 cannot pass BH; suggest 200); head R² ≈ −3 from the log1p conversion bias (suggest per-gene calibration on training folds); depth leakage (suggest a log total counts control row).
-- Fig 2 panel A layout choice.
-- Blurry bone sections.
-- Figure 3 questions: ΔR² panel, the second half of the P2 rule, embeddings shown, pooled vs per-section, the noise-ceiling threshold.
-- Fig 1 draft fixes (x-axis 0–0.35, tissue names, "other"), plus Figure 4, which hasn't been discussed.
+**Running overnight (all mit_preemptable, requeue):**
+- **P2 nucleus-only robustness** (PLAN.md robustness item): 4 × (main → 4 nulls → combine), collect 32179868 → `results/p2_nucleus/verdict.csv`. To do once done: compare with `results/p2/verdict.csv`, LOG entry, RESULTS.md row. Exploratory/robustness only; does not change the P2 verdict.
+- **Age side project** (student request; outside PLAN.md, see the 2026-12-07/08 entries): Globus task 2851a5ec-f2c6-11f1-b4ed-0effc68fde15 (6 slides, ~100 GB); segmentation test on A1 region_0 = job 32182628; waiter 32182715 submits segment → crops per region, then embed, when the transfer succeeds (`data/age/SUBMITTED_<task>` records the job ids). Crops for A1 itself need `exercise.h5ad` (Zenodo download in progress).
 
-**Still open:** the deadline (assumed ~Dec 11, results freeze Dec 8); the NuSPIRe preprocessing recipe (to be proposed to the student before embedding).
+**Done tonight:** required exclusion-by-cell-type check (no lineage flagged; mouse neurons lose ~15% to the dim filter vs 1–4% for most glia), nucleus-only P2 code.
+
+**Still to do (AI) before the freeze:** RESULTS.md (every cited number + run path; does not exist yet), README one-command reruns, P2 nucleus-only write-up, remove `*_DRAFT*`/`*_TEST*` figure files once the student confirms.
+
+**Waiting on the student:** Fig 1; whether the age project gets a short pre-registration (predictions + pass/fail rules) before its results are looked at.
 
 ## Required checks (deferred until their inputs exist)
-- [ ] **Exclusion by cell type** (student, 2026-12-02): once held-out sections have coarse and fine labels, report the fraction
+- [x] **Exclusion by cell type** (student, 2026-12-02; DONE 2026-12-07, see that entry: no lineage flagged): once held-out sections have coarse and fine labels, report the fraction
   removed per cell type and section by each filter: R > 10 µm, area < 8 µm², dapi_stretched < 0.15 (mouse brain loses most to
   the last one). Excluded nuclei have no image crop, but they have expression, so they can be
   labelled with the same clustering. If any type loses a large share, ⛔ raise it with the student before evaluation.
@@ -982,3 +970,9 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 - Code (commit after c34b07e): `src/eval/p2.py` `nucleus_x2` + `load_p2_inputs(target="nucleus")`; `scripts/p2_run.py --target nucleus` → `results/p2_nucleus/`. Only the target changes: x2_nuc = nuclear part of x2, drawn exactly as Hypergeometric(N, C−N, x2) per cell × gene (N = h5 counts_nucleus, C = whole-cell counts), so it depends on the x1 labels only through the same thinning. Labels, rows, folds, embeddings, depth covariate (log x1 total, whole cell), head rows, gene rule (≥ 5% detection) and decision rule unchanged; genes and top-50 are re-selected on x2_nuc.
 - Heart test: default path reproduces the study digest and genes; nucleus target keeps the same 23,318 rows, N ≤ C everywhere, 17.6% of counts nuclear, median x2 total 37 → 6, 25 genes pass detection (73 whole-cell), 792 nuclei with zero nuclear x2.
 - Jobs: main 32179811/827/848/859, 16 nulls, combines 32179824/41/57/66, collect 32179868 (all mit_preemptable, requeue).
+
+### 2026-12-08 [AI] Age side project: segmentation choices (prototype on slide A1, mice OC4/OE3, both 19 mo; no age contrast)
+- **Data:** Zenodo 13883177 `aging_coronal.h5ad` (md5 matches the record). obs index = `<EntityID>-<mouse_id>`, same EntityID as the raw `cellpose_cell_metadata.csv`, with mouse_id, age, cohort, slide_id, celltype, region, subregion → region-to-mouse mapping is a join (crops.py requires ≥ 99% of matched cells from one mouse). Globus: only batch A (A1–A10) is on the source collection; first task stalled on 4 optional files missing at the source (3 experiment.json, 1 summary.png), cancelled and resubmitted without them (2851a5ec…); script now skips absent optional files.
+- **Plane:** z3. A Laplacian-variance focus metric picked z0 in 23/24 tiles, but by eye z0 is covered in small ring artefacts (beads/debris at the coverslip) with blurred nuclei; z3 nuclei are in focus. Metric rejected; z3 kept.
+- **Resolution:** 2×2 mean binning, 0.108 → 0.216 µm/px (Xenium DAPI 0.2125); crops then use the Xenium `Cropper` unchanged (20 µm → 112 px, dilation 2 px, zero outside, per-region 99.5th-percentile scale, dapi_stretched on 30 µm); R > 10 µm excluded; area/dim filters at load time.
+- **Segmentation:** Cellpose 3.1 `nuclei`, diameter 37 px (8 µm), default thresholds, 2048-px blocks with 96-px margin (`.cellpose_env/`, separate from `.env`). On a 332 µm tile every clearly visible nucleus is segmented, but only 51% of cells with ≥ 20 transcripts get exactly one in-plane nucleus (z2/z4 same; MIP z1–6 57%; CLAHE 58%; log/sqrt worse; looser flow/cellprob adds mostly debris). Unmatched cells are mostly large round (neuron-like) cell bodies with no or very dim in-plane DAPI. Kept the simplest setting; coverage is reported per region (`data/age/h5/*.funnel.json`). Consequence to report: dim/large (neuronal) nuclei are under-represented, as in the Xenium dim filter; each slide pairs a young and an old mouse, so the bias is shared across ages within a slide.
