@@ -59,10 +59,11 @@ def main():
     ap.add_argument("--rows", help=".npy of stored row indices (default: all rows passing the filters)")
     ap.add_argument("--filters", default=os.path.join(ROOT, "configs/data.yaml"))
     ap.add_argument("--out", required=True)
+    ap.add_argument("--h5", help="h5 path (default data/h5/<section>.h5); used for the age side project's MERSCOPE crops")
     a = ap.parse_args()
     if (a.encoder is None) == (a.random_init is None):
         raise SystemExit("give exactly one of --encoder / --random-init")
-    h5path = os.path.join(ROOT, "data/h5", f"{a.section}.h5")
+    h5path = a.h5 or os.path.join(ROOT, "data/h5", f"{a.section}.h5")
     with h5py.File(h5path, "r") as f:
         keep = np.flatnonzero(keep_mask(f["meta"], yaml.safe_load(open(a.filters))))
         cell_id = f["meta/cell_id"][:]
