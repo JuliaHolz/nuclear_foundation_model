@@ -957,3 +957,11 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 - `scripts/p2_fine_explore.py` (jobs 32140972–75): P2's M0/M2/M2s/M2d per embedding with the thin1 fine Leiden clusters (12–18 per section) as the type control; same rows as the P2 run (checked by digest), no head/M3/null/bootstrap. `notebooks/p2_gene_ranking_fine.py` → `results/p2_fine_explore/comparison.md`.
 - Share of B's summed dR2_depth that remains with fine clusters: heart 81%, mouse 38%, tonsil 81%, breast 63%.
 - Mouse: hippocampal/cortical/thalamic neuron-subtype genes collapse (Prox1 0.109→0.004); the top becomes vascular and glial genes (Cldn5, Gfap, Adgrl4, Opalin, Emcn) with unchanged R2(type), i.e. probably mixed/contaminated cells. Proliferation genes stay at or rise to the top in tonsil (MKI67 4, CDK1 8) and breast (TOP2A 1, CENPF 2, MKI67 7); breast stromal genes (LUM, POSTN, MMP2) drop.
+
+### 2026-12-07 [AI] Section-ID probe complete; Fig 4d filled
+- Per-panel jobs 32138193–208, combine 32138209 → `results/shortcuts/section_id/{section_id,section_id_pairs}.csv`; `notebooks/fig4.py` rerun.
+- Balanced accuracy above chance, 14 panels: random-init 0.02–0.31; A (pooled) 0.06–0.55; B 0.06–0.61. B − A mean +0.043 (CI excludes 0 in 12/14, min −0.002); both trained models exceed random-init in 14/14. Section identity is decodable from every embedding, more so from B.
+
+### 2026-12-07 [AI] Age side project (student request; outside PLAN.md): MERFISH brain-aging data scoping
+- `scripts/globus_merfish_batch.sh`: per region, one DAPI z-plane + Cellpose cell tables + transform (~16 GB / 2-region experiment vs 647 GB full). Globus CLI in separate venv `.globus_env/` (kept out of `.env`).
+- Table S4 (`data/merfish_mousebrain/2023-12-22736D-TableS4_SampleInformation.xlsx`): 50 mice, 2 per slide in most cohorts. Downloaded folder = slide A1, OC4 + OE3, both 19 mo (no age contrast). region_0/region_1 → mouse mapping is not recorded in the raw folder (experiment.json names them "Region 2"/"Region 1").
