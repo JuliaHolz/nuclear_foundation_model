@@ -966,3 +966,6 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 - `scripts/globus_merfish_batch.sh`: per region, one DAPI z-plane + Cellpose cell tables + transform (~16 GB / 2-region experiment vs 647 GB full). Globus CLI in separate venv `.globus_env/` (kept out of `.env`).
 - Table S4 (`data/merfish_mousebrain/2023-12-22736D-TableS4_SampleInformation.xlsx`): 50 mice, 2 per slide in most cohorts. Downloaded folder = slide A1, OC4 + OE3, both 19 mo (no age contrast). region_0/region_1 → mouse mapping is not recorded in the raw folder (experiment.json names them "Region 2"/"Region 1").
 - Globus task 44878a8d-f2c0-11f1-a30d-0effc68fde15 (student approved): slides A8 (1-46), A9 (7-42), A7 (11-38), A10 (14-33), A6 (19-30), A3 (YC3-OC3); DAPI z3 + Cellpose tables per region, 90 files, ~100 GB. Only batch A (A1–A10) is on the source collection. Zenodo 13883177 aging_coronal.h5ad + exercise.h5ad → data/merfish_mousebrain/zenodo_13883177/.
+
+### 2026-12-07 [Student] Fig 2 panel a: layout 1
+- Final panel a = `results/figures/fig2a_layout1[_noNuSPIRe].{pdf,png}`. Fig 1 fixes: student, Dec 8.
