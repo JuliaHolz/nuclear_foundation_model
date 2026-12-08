@@ -131,7 +131,14 @@ Source: `results/p2/verdict.csv`; per-gene: `results/p2/<section>/`
 
 ### Robustness: nucleus-only counts
 
-Not finished yet (jobs listed in LOG.md).
+Source: `results/p2_nucleus/verdict.csv` (same rows/labels; target = nuclear part of x2; LOG 2026-12-07)
+
+| section | genes | half 1: A | half 1: B | Δ_overall − Δ_within [CI] | half 2 | rule |
+|---|---|---|---|---|---|---|
+| Heart | 25 | 0.317 | 0.339 | 0.0185 [0.0002, 0.0293] | True | True |
+| Mouse brain | 162 | 0.311 | 0.334 | 0.0145 [0.0079, 0.0355] | True | True |
+| Tonsil | 76 | 0.336 | 0.348 | 0.0004 [-0.0039, 0.0045] | False | False |
+| Breast | 99 | 0.361 | 0.362 | 0.0100 [0.0037, 0.0134] | True | True |
 
 ## P3: what each objective discards (Fig 4a–c)
 Source: `results/figures/fig4_p3_verdict.csv`
