@@ -47,7 +47,7 @@ def make_types(section):
     return lab
 
 
-def prepare(section, out, write=False):
+def prepare(section, out, write=False, target="cell"):
     lab = make_types(section)
     folds = pd.read_parquet(os.path.join(ROOT, "results/folds", f"{section}.parquet"))
     emb_ids = set(folds.loc[folds.in_embed, "cell_id"])
@@ -58,7 +58,7 @@ def prepare(section, out, write=False):
         ex["excluded_from_p2"] = ex["lineage"].eq("Unresolved")
         ex.to_csv(os.path.join(out, "excluded.csv"), index=False)
     types = lab.loc[~unres, ["cell_id"]].assign(type=lab.loc[~unres, "lineage"].to_numpy())
-    data = p2.load_p2_inputs(section, SPECS, types)
+    data = p2.load_p2_inputs(section, SPECS, types, target=target)
     X = data["X"]["features:handcrafted"]
     sd = X.std(0)
     data["X"]["features:handcrafted"] = ((X - X.mean(0)) / np.where(sd > 0, sd, 1)).astype(np.float32)
@@ -97,8 +97,11 @@ def main():
     ap.add_argument("--n-null", type=int, default=200)
     ap.add_argument("--batch", type=int, default=10)
     ap.add_argument("--n-boot", type=int, default=1000)
-    ap.add_argument("--out-root", default=os.path.join(ROOT, "results/p2"))
+    ap.add_argument("--target", choices=["cell", "nucleus"], default="cell",
+                    help="nucleus = ROBUSTNESS run on nucleus-only x2 (PLAN.md); default out-root results/p2_nucleus")
+    ap.add_argument("--out-root", default=None)
     a = ap.parse_args()
+    a.out_root = a.out_root or os.path.join(ROOT, "results/p2" if a.target == "cell" else "results/p2_nucleus")
     if a.stage == "collect":
         vs = [pd.read_csv(os.path.join(a.out_root, s, "verdict.csv")) for s in SECTIONS
               if os.path.exists(os.path.join(a.out_root, s, "verdict.csv"))]
@@ -120,7 +123,9 @@ def main():
         v = p2.combine(out, a.n_null, PAIRS, RULE_PAIR, a.n_boot)
         log(f"combined: {v}")
         return
-    data, extra = prepare(sec, out, write=a.stage == "main")
+    data, extra = prepare(sec, out, write=a.stage == "main", target=a.target)
+    if data.get("nuc_stats"):
+        extra = dict(extra, **{"nuc_" + k: v for k, v in data["nuc_stats"].items()})
     log(f"{sec}: {len(data['row'])} nuclei, K={len(data['type_names'])} {list(data['type_names'])}, "
         f"{len(data['genes'])} detected genes; loaded in {time.time() - t0:.0f}s")
     if a.stage == "main":

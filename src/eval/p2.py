@@ -95,6 +95,41 @@ def thin2(X2, section):
     return A, B
 
 
+def nucleus_x2(X, x1, x2, cell_ids, genes, section):
+    """ROBUSTNESS (PLAN.md: nucleus-only counts). The nuclear part of x2, drawn exactly.
+    N = nucleus-only counts from the section h5 (transcripts.parquet, overlaps_nucleus == 1, qv >= 20; src/extract.py).
+    If each of a cell's C transcripts went to half 1 or 2 independently, then given x1 the x2 = C - x1 half-2 transcripts
+    are a uniform random subset, and the nuclear ones among them are Hypergeometric(ngood=N, nbad=C-N, nsample=x2).
+    So x2_nuc depends on the labels (x1) only through the same thinning as x2, as in the main run. Entries with N > C
+    (nuclear transcripts not counted in the cell matrix) are clipped to C and counted; cells absent from the h5 (not
+    extracted) get zero nuclear counts and are never analysed (analysed nuclei must have embeddings, i.e. be in the h5).
+    Returns (x2_nuc CSR, stats dict)."""
+    import h5py
+    with h5py.File(os.path.join(ROOT, "data/h5", f"{section}.h5"), "r") as f:
+        hid = np.asarray(f["meta/cell_id"]).astype(str)
+        hg = np.asarray(f["expr/genes"]).astype(str)
+        Nh = np.asarray(f["expr/counts_nucleus"])
+    gpos = pd.Series(np.arange(len(hg)), index=hg)
+    if not set(genes) <= set(hg):
+        raise ValueError("P2 genes missing from h5 expr/genes")
+    rpos = pd.Series(np.arange(len(hid)), index=hid).reindex(np.asarray(cell_ids).astype(str))
+    have = rpos.notna().to_numpy()
+    N = np.zeros((len(cell_ids), len(genes)), np.int64)
+    N[have] = Nh[rpos[have].astype(int).to_numpy()][:, gpos.loc[np.asarray(genes)].to_numpy()]
+    C = sp.csr_matrix(X).astype(np.int64).toarray()
+    over = N > C
+    N = np.minimum(N, C)
+    X2d = sp.csr_matrix(x2).astype(np.int64).toarray()
+    rng = np.random.default_rng(stable_seed(0, "thin_nuc", section))
+    nz = X2d > 0
+    out = np.zeros_like(X2d)
+    out[nz] = rng.hypergeometric(N[nz], (C - N)[nz], X2d[nz])
+    stats = dict(n_cells=int(len(cell_ids)), n_cells_in_h5=int(have.sum()), n_entries_N_gt_C=int(over.sum()),
+                 frac_counts_nuclear_in_h5_cells=float(N[have].sum() / max(C[have].sum(), 1)),
+                 frac_x2_kept=float(out[have].sum() / max(X2d[have].sum(), 1)))
+    return sp.csr_matrix(out), stats
+
+
 def load_counts(section, labels_cfg=None):
     from src.eval.labels import build_adata
     cfg = yaml.safe_load(open(labels_cfg or os.path.join(ROOT, "configs/labels.yaml")))
@@ -102,12 +137,18 @@ def load_counts(section, labels_cfg=None):
     return np.asarray(a.obs_names), np.asarray(a.var_names), sp.csr_matrix(a.X)
 
 
-def load_p2_inputs(section, embeddings, types, counts=None, head=True, area=True):
+def load_p2_inputs(section, embeddings, types, counts=None, head=True, area=True, target="cell"):
     """types: DataFrame (cell_id, type); rows with null type are dropped. counts: optional (cell_ids, genes, X) to use
     instead of the section's counts (tests only). Keeps nuclei present in the counts, folds, types, every embedding,
     the head predictions and the area table; returns aligned arrays (sorted by h5 row)."""
     cell_ids, genes, X = counts if counts is not None else load_counts(section)
     x1, x2 = thin(X, section)
+    nuc_stats = None
+    if target == "nucleus":  # robustness: evaluate on the nuclear part of x2 (labels and depth covariate unchanged)
+        x2, nuc_stats = nucleus_x2(X, x1, x2, cell_ids, genes, section)
+        log(f"nucleus target: {nuc_stats}")
+    elif target != "cell":
+        raise ValueError(target)
     x2a, x2b = thin2(x2, section)
     folds = pd.read_parquet(os.path.join(ROOT, "results/folds", f"{section}.parquet"))[["row", "cell_id", "fold", "block"]]
     df = pd.DataFrame({"cell_id": cell_ids, "i": np.arange(len(cell_ids))}).merge(folds, on="cell_id")
@@ -137,7 +178,8 @@ def load_p2_inputs(section, embeddings, types, counts=None, head=True, area=True
                block=df["block"].to_numpy(), type=tcodes, type_names=np.asarray(tnames), genes=np.asarray(genes)[gsel],
                detect_frac=np.asarray((X2 > 0).mean(0)).ravel()[gsel], Y=Y, Ya=Ya, Yb=Yb, X={},
                x2_total=np.asarray(X2.sum(1)).ravel(),
-               depth=np.log1p(np.asarray(x1[idx].sum(1)).ravel().astype(np.float64)))  # Q3: log total counts of x1
+               depth=np.log1p(np.asarray(x1[idx].sum(1)).ravel().astype(np.float64)),  # Q3: log total counts of x1
+               target=target, nuc_stats=nuc_stats)
     for spec, (ix, Z) in emb_rows.items():
         out["X"][spec] = Z[ix.loc[out["row"]].to_numpy()].astype(np.float32)
     if head:
