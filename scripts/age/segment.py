@@ -96,7 +96,7 @@ def main():
                 sel = keep[m]
                 cur = np.asarray(lab[y0:y1, x0:x1])
                 put = sel & (cur == 0)
-                cur[put] = (i * 100000 + m[put]).astype(np.uint32)
+                cur[put] = np.uint32(i) * np.uint32(100000) + m[put].astype(np.uint32)
                 lab[y0:y1, x0:x1] = cur
                 n_new += int(core.sum())
         lab.flush()
