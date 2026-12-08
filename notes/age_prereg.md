@@ -1,7 +1,9 @@
-# Age from nuclear morphology: analysis plan — DRAFT for the student (not approved; nothing analysed yet)
+# Age from nuclear morphology: pre-registered analysis plan
 
-Written by [AI] 2026-12-08 before any age result has been computed. Edit, approve or discard; if approved, freeze it
-in git before the first age metric is run.
+**Status: PRE-REGISTERED.** Drafted by [AI] 2026-12-08 before any age result was computed; approved by [Student]
+2026-12-08. **Open item: H2's direction (A vs B) is set by the student on 2026-12-08, before any age metric is run;
+no age metric may be computed until H2 below is filled in.** Any later change is logged in LOG.md as a post-registration
+deviation, with the reason and whether results had been seen.
 
 ## Question
 Do nuclear-morphology representations separate young from old mouse brain cells within a cell type, and does the
@@ -35,7 +37,7 @@ For each representation and each of the 4 most abundant authors' cell types with
 **Predictions (to fix before running):**
 - H1 (signal exists): for at least one trained encoder, ≥ 6/6 slides correct in a pooled-over-types analysis
   (one-sided sign test p = 1/64 ≈ 0.016) and mean within-slide AUROC > 0.5 with a slide-bootstrap CI excluding 0.5.
-- H2 (A vs B): direction stated by the student before running [AI note: the study found B carries more cell-type
+- H2 (A vs B): **[TO BE SET BY THE STUDENT before any age metric]** [AI note: the study found B carries more cell-type
   and section signal and less texture/intensity signal than A; chromatin texture is a known ageing correlate, which
   would favour A; there is no basis to pre-commit to a direction from our results].
 - Controls are results: random-init and handcrafted features are reported in the same table; a representation that
