@@ -16,8 +16,8 @@
 # regions work. The batch file is written to data/merfish_mousebrain/globus_batch.txt for inspection before submit.
 set -euo pipefail
 export PATH="$(cd "$(dirname "$0")/.." && pwd)/.globus_env/bin:$PATH"   # Globus CLI lives in the project venv .globus_env
-: "${SRC:?set SRC to the source collection UUID}"
-: "${DST:?set DST to the destination collection UUID}"
+SRC="${SRC:-ccc7987e-7a52-443d-a8c1-e286f4c2186b}"   # "MERFISH brain aging dataset 1" (from the student's Globus URL)
+DST="${DST:-ec54b570-cac5-47f7-b2a1-100c2078686f}"   # MIT ORCD Engaging Collection
 Z="${Z:-3}"
 DEST_ROOT="${DEST_ROOT:-/orcd/data/edsun/001/jholz/claude_allowed/genai_project/nuclear_foundation_model/data/merfish_mousebrain}"
 BATCH="$DEST_ROOT/globus_batch.txt"
@@ -33,4 +33,5 @@ for EXP in "$@"; do
   done
 done
 echo "wrote $(wc -l < "$BATCH") transfers to $BATCH"
+[ "${DRY_RUN:-0}" = 1 ] && { echo "DRY_RUN=1: not submitted"; exit 0; }
 globus transfer "$SRC" "$DST" --batch "$BATCH" --sync-level checksum --label "merfish_aging_dapi_z${Z}"
