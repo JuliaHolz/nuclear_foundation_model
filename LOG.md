@@ -969,3 +969,6 @@ Answers to the open P2 questions in the 2026-12-05 ~02:10 entry, all made before
 
 ### 2026-12-07 [Student] Fig 2 panel a: layout 1
 - Final panel a = `results/figures/fig2a_layout1[_noNuSPIRe].{pdf,png}`. Fig 1 fixes: student, Dec 8.
+
+### 2026-12-07 [Student] NuSPIRe not added
+- NuSPIRe is not embedded or evaluated; figures use the `_noNuSPIRe` versions. Resolves the open decision. Student asked for tonight: exclusion-by-cell-type check, P2 nucleus-only robustness, and the age side project (segmentation may start without further check-in once data arrive).
