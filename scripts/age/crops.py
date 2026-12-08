@@ -90,12 +90,19 @@ def main():
     for f in H5AD:
         if os.path.exists(f + ".md5ok"):  # written only after the md5 matched the Zenodo record
             o = ad.read_h5ad(f, backed="r").obs[["mouse_id", "age", "cohort", "slide_id", "celltype", "region",
-                                                   "subregion"]].copy()
+                                                   "subregion", "center_x", "center_y"]].copy()
             o["ent"] = o.index.str.rsplit("-", n=1).str[0].astype(np.int64)
             o["source"] = os.path.basename(f)
             obs.append(o)
     obs = pd.concat(obs)
-    hit = obs[obs.ent.isin(cells.EntityID)]
+    # EntityIDs are not unique across regions/slides: match on EntityID AND position (authors' center_x/y vs this
+    # region's cell metadata, < 1 um). Checked on A10 r0 (100% of the right mouse, 0 others) and A6 r0 / A8 r1.
+    meta = pd.read_csv(os.path.join(rd, "Cellpose_DAPI_polyT/cellpose_cell_metadata.csv"),
+                       usecols=["EntityID", "center_x", "center_y"])
+    hit = obs.reset_index().merge(meta, left_on="ent", right_on="EntityID", suffixes=("", "_m"))
+    hit = hit[np.hypot(hit.center_x - hit.center_x_m, hit.center_y - hit.center_y_m) < 1.0]
+    hit = hit[hit.ent.isin(cells.EntityID)].set_index(obs.index.name or "index")
+    funnel["annotated_rejected_by_position"] = int(obs.ent.isin(cells.EntityID).sum() - len(hit))
     mice = hit.mouse_id.astype(str).value_counts()
     if len(mice) == 0 or mice.iloc[0] / mice.sum() < 0.99:
         raise SystemExit(f"region does not map to one mouse: {mice.head().to_dict()}")
